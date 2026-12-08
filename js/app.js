@@ -1,93 +1,120 @@
-// بيانات تجريبية أولية للفصل الأول (سنستبدلها بملف الكتاب الرسمي الكامل في المرحلة القادمة)
-const bio1Lessons = [
-  {
-    id: 1,
-    title: "١-١ مدخل إلى علم الأحياء",
-    goal: "يوضح الطالب خصائص المخلوقات الحية ودور علماء الأحياء.",
-    body: `
-      <p>يهتم <span class="term-chip" onclick="showTerm('علم الأحياء', 'العلم الذي يعنى بدراسة أصل الحياة وتاريخها وكل ما كان حياً يوماً ما، وتراكيب المخلوقات الحية وكيف تقوم بوظائفها.')">علم الأحياء</span> بدراسة تنوع الحياة وفهم كيف تتفاعل المخلوقات الحية مع بيئاتها.</p>
-      <p>تشترك جميع المخلوقات الحية في ثماني خصائص أساسية، منها <span class="term-chip" onclick="showTerm('الاتزان الداخلي', 'تنظيم الظروف الداخلية للمخلوق الحي من أجل الحفاظ على حياته، مثل تنظيم درجة حرارة الجسم.')">الاتزان الداخلي</span>، والاستجابة للمثيرات، والقدرة على <span class="term-chip" onclick="showTerm('التكيف', 'أي صفة موروثة تنتج عن تغير في تركيب جسم المخلوق الحي لملاءمة الوظيفة التي يؤديها ومساعدته على البقاء.')">التكيف</span> مع البيئة.</p>
-    `,
-    qa: [
-      {
-        q: "س: اضغط على أي مصطلح متقطع بالأخضر في الدرس — ما الفائدة من الاتزان الداخلي للمخلوق الحي؟",
-        a: "ج: يحافظ على استقرار الظروف الداخلية للجسم (مثل درجة الحرارة والماء) لضمان استمرار الحياة."
-      },
-      {
-        q: "س: لماذا لا تُعد السيارة مخلوقاً حياً رغم أنها تتحرك وتستهلك الوقود؟",
-        a: "ج: لأنها لا تتكون من خلايا، ولا تنمو، ولا تتكاثر، ولا تحقق جميع خصائص المخلوقات الحية الثماني."
-      }
-    ],
-    quiz: {
-      question: "تنظيم الظروف الداخلية للفرد من أجل الحفاظ على حياته يُسمى:",
-      options: [
-        { text: "التكيف", correct: false },
-        { text: "الاتزان الداخلي", correct: true },
-        { text: "التعضي الخلوي", correct: false }
-      ]
-    }
-  },
-  {
-    id: 2,
-    title: "١-٢ طبيعة العلم وطرائقه",
-    goal: "يستخدم الطالب الطرائق العلمية في حل المشكلات وبناء الفرضيات.",
-    body: `
-      <p>يبدأ البحث العلمي دائماً بجمع الملاحظات وطرح الأسئلة، ثم صياغة <span class="term-chip" onclick="showTerm('الفرضية', 'تفسير قابل للاختبار يضعه العالم بناءً على ملاحظات ومعرفة سابقة.')">الفرضية</span> لاختبارها عبر تجربة مضبوطة.</p>
-      <p>عند تصميم تجربة علمية، نقارن بين المجموعة الضابطة والمجموعة التجريبية مع تحديد <span class="term-chip" onclick="showTerm('المتغير المستقل', 'العامل الذي نريد اختباره ونقوم بتغييره عمداً أثناء التجربة.')">المتغير المستقل</span> والمتغير التابع.</p>
-    `,
-    qa: [
-      {
-        q: "س: ما الفرق بين المتغير المستقل والمتغير التابع في التجربة؟",
-        a: "ج: المتغير المستقل هو العامل الذي نغيره ونختبره، أما المتغير التابع فهو النتيجة التي نقيسها وتعتمد عليه."
-      }
-    ],
-    quiz: {
-      question: "التفسير القابل للاختبار في الطريقة العلمية هو:",
-      options: [
-        { text: "الاستنتاج", correct: false },
-        { text: "المجموعة الضابطة", correct: false },
-        { text: "الفرضية", correct: true }
-      ]
-    }
-  }
-];
-
+let currentCourse = null;
+let currentLessonTerms = {};
+let activeLessonId = null;
 let currentFontSize = 18;
 
-// التنقل بين الرئيسية والمقرر
-function openCourse(courseId) {
-  if (courseId === "bio1") {
+// فتح مقرر وتحميل بياناته من مجلد data/
+async function openCourse(courseId) {
+  try {
+    const res = await fetch(`data/${courseId}.json`);
+    if (!res.ok) throw new Error("لم يتم العثور على ملف المقرر");
+    currentCourse = await res.json();
+
     document.getElementById("homeView").classList.add("hidden");
     document.getElementById("lessonView").classList.remove("hidden");
-    renderSidebar();
-    loadLesson(0);
+    document.getElementById("searchInput").value = "";
+
+    renderSidebar(currentCourse.chapters);
+
+    if (currentCourse.chapters.length && currentCourse.chapters[0].lessons.length) {
+      loadLesson(currentCourse.chapters[0].lessons[0].id);
+    }
     window.scrollTo(0, 0);
+  } catch (err) {
+    showToast("تأكد من فتح الموقع من رابط Cloudflare (أو Live Server) لقراءة ملفات البيانات");
+    console.error(err);
   }
 }
 
 function goHome() {
+  destroyBio3DViewer();
   document.getElementById("lessonView").classList.add("hidden");
   document.getElementById("homeView").classList.remove("hidden");
   document.body.classList.remove("reading-mode");
   window.scrollTo(0, 0);
 }
 
-// بناء قائمة الدروس
-function renderSidebar() {
-  const list = document.getElementById("lessonsList");
-  list.innerHTML = bio1Lessons
-    .map((lesson, i) => `<li id="nav-${i}" onclick="loadLesson(${i})">${lesson.title}</li>`)
-    .join("");
+// بناء قائمة الفصول والدروس في الشريط الجانبي
+function renderSidebar(chapters) {
+  const nav = document.getElementById("chaptersNav");
+  if (!chapters.length) {
+    nav.innerHTML = `<p class="empty-search">لا توجد نتائج مطابقة للبحث</p>`;
+    return;
+  }
+
+  nav.innerHTML = chapters.map(ch => `
+    <div class="chapter-group">
+      <h3>${ch.title}</h3>
+      <ul>
+        ${ch.lessons.map(lesson => `
+          <li id="nav-${lesson.id}" class="${lesson.id === activeLessonId ? "active" : ""}" onclick="loadLesson('${lesson.id}')">
+            ${lesson.title}
+          </li>
+        `).join("")}
+      </ul>
+    </div>
+  `).join("");
 }
 
-// عرض الدرس
-function loadLesson(index) {
-  const lesson = bio1Lessons[index];
-  document.querySelectorAll("#lessonsList li").forEach(li => li.classList.remove("active"));
-  const activeLi = document.getElementById(`nav-${index}`);
+// البحث الفوري في الدروس والمصطلحات
+function filterLessons(query) {
+  if (!currentCourse) return;
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    renderSidebar(currentCourse.chapters);
+    return;
+  }
+
+  const filtered = currentCourse.chapters
+    .map(ch => ({
+      ...ch,
+      lessons: ch.lessons.filter(l => {
+        const textPool = [
+          l.title,
+          l.goal,
+          ...(l.body || []),
+          ...Object.keys(l.terms || {})
+        ].join(" ").toLowerCase();
+        return textPool.includes(q);
+      })
+    }))
+    .filter(ch => ch.lessons.length > 0);
+
+  renderSidebar(filtered);
+}
+
+// البحث عن الدرس بالمعرف وعرضه
+function findLessonById(lessonId) {
+  if (!currentCourse) return null;
+  for (const ch of currentCourse.chapters) {
+    const found = ch.lessons.find(l => l.id === lessonId);
+    if (found) return found;
+  }
+  return null;
+}
+
+function formatParagraphs(paragraphs) {
+  return (paragraphs || []).map(p => {
+    const parsed = p.replace(/\[\[(.*?)\]\]/g, (_, termName) => {
+      const safeAttr = termName.replace(/"/g, """);
+      return `<span class="term-chip" data-term="${safeAttr}">${termName}</span>`;
+    });
+    return `<p>${parsed}</p>`;
+  }).join("");
+}
+
+function loadLesson(lessonId) {
+  const lesson = findLessonById(lessonId);
+  if (!lesson) return;
+
+  activeLessonId = lessonId;
+  currentLessonTerms = lesson.terms || {};
+
+  document.querySelectorAll("#chaptersNav li").forEach(li => li.classList.remove("active"));
+  const activeLi = document.getElementById(`nav-${lessonId}`);
   if (activeLi) activeLi.classList.add("active");
 
-  const qaHtml = lesson.qa.map((item, idx) => `
+  const qaHtml = (lesson.qa || []).map(item => `
     <div class="qa-item">
       <div class="qa-q">${item.q}</div>
       <button class="qa-btn" onclick="toggleAnswer(this)">إظهار الإجابة</button>
@@ -95,7 +122,7 @@ function loadLesson(index) {
     </div>
   `).join("");
 
-  const quizHtml = `
+  const quizHtml = lesson.quiz ? `
     <div class="quiz-box">
       <h4>اختبر فهمك السريع</h4>
       <p style="margin-top:6px;">${lesson.quiz.question}</p>
@@ -106,21 +133,36 @@ function loadLesson(index) {
       </div>
       <div class="quiz-feedback" id="quizFeedback"></div>
     </div>
-  `;
+  ` : "";
 
   document.getElementById("lessonContent").innerHTML = `
     <h2>${lesson.title}</h2>
     <div class="lesson-meta">الهدف: ${lesson.goal} · <small>(اضغط على المصطلحات المحددة بالأخضر لعرض بطاقتها)</small></div>
-    <div class="lesson-block">${lesson.body}</div>
+    ${lesson.model3d ? `<div id="viewer3dMount"></div>` : ""}
+    <div class="lesson-block">${formatParagraphs(lesson.body)}</div>
     <div class="lesson-block">
       <h4>أسئلة التقويم وحلولها</h4>
       ${qaHtml}
     </div>
     ${quizHtml}
   `;
+
+  if (lesson.model3d) {
+    initBio3DViewer("viewer3dMount", lesson.model3d, lesson.modelTitle);
+  } else {
+    destroyBio3DViewer();
+  }
 }
 
-// أدوات التفاعل
+// فتح بطاقة المصطلح عند الضغط على أي مصطلح أخضر
+document.getElementById("lessonContent").addEventListener("click", (e) => {
+  const chip = e.target.closest(".term-chip");
+  if (!chip) return;
+  const termName = chip.dataset.term;
+  const desc = currentLessonTerms[termName];
+  if (desc) showTerm(termName, desc);
+});
+
 function toggleAnswer(btn) {
   const ans = btn.nextElementSibling;
   const isHidden = ans.classList.toggle("hidden");
@@ -164,6 +206,9 @@ function toggleTheme() {
 
 function toggleReadingMode() {
   document.body.classList.toggle("reading-mode");
+  if (bio3dState.resizeHandler) {
+    setTimeout(bio3dState.resizeHandler, 50);
+  }
 }
 
 function changeFontSize(delta) {
@@ -183,5 +228,5 @@ function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.remove("hidden");
-  setTimeout(() => t.classList.add("hidden"), 2500);
+  setTimeout(() => t.classList.add("hidden"), 2800);
 }
