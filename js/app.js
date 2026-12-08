@@ -1,563 +1,1001 @@
-const appState = {
-  course: null,
-  flatLessons: [],
-  activeIndex: 0,
-  activeTab: "study",
-  fontSize: 17.5,
-  quizIndex: 0,
-  quizScore: 0,
-  quizAnswered: false,
-  completed: JSON.parse(localStorage.getItem("bioksa_completed") || "[]")
-};
+(() => {
+  'use strict';
 
-document.addEventListener("DOMContentLoaded", () => {
-  if (typeof initBioParticles === "function") initBioParticles();
-  updateHomeProgress();
+  /* ========== أدوات مساعدة ========== */
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
+  const body = document.body;
+  const rootEl = document.documentElement;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const desktop = window.matchMedia('(min-width: 1100px)');
 
-  // تقليب الدروس بالأسهم في الكيبورد
-  document.addEventListener("keydown", (e) => {
-    if (document.getElementById("lessonView").classList.contains("hidden")) return;
-    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
-    if (e.key === "ArrowLeft") navigateLesson(1);
-    if (e.key === "ArrowRight") navigateLesson(-1);
-  });
-});
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const plain = (v) => String(v ?? '').replace(/\[\[(.+?)\]\]/g, '$1');
+  const num = (n) => Number(n).toLocaleString('ar-SA');
+  const icon = (name) => `<svg><use href="#i-${name}"/></svg>`;
 
-function saveCompleted(lessonId) {
-  if (!appState.completed.includes(lessonId)) {
-    appState.completed.push(lessonId);
-    localStorage.setItem("bioksa_completed", JSON.stringify(appState.completed));
+  const store = {
+    get(key, fallback) {
+      try {
+        const v = localStorage.getItem('bio.' + key);
+        return v === null ? fallback : JSON.parse(v);
+      } catch (e) { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem('bio.' + key, JSON.stringify(value)); } catch (e) { /* التخزين غير متاح */ }
+    }
+  };
+
+  const state = {
+    course: null,
+    lessons: [],
+    index: -1,
+    tab: 'learn',
+    viewerOn: false,
+    token: 0,
+    progress: store.get('progress', {})
+  };
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
-  updateProgressUI();
-}
 
-function updateHomeProgress() {
-  const total = 2;
-  const done = appState.completed.filter(id => id.startsWith("1-")).length;
-  const pct = Math.min(100, Math.round((done / total) * 100));
-  const bar = document.getElementById("bio1Bar");
-  const text = document.getElementById("bio1Text");
-  const badge = document.getElementById("homeProgressBadge");
-  if (bar) bar.style.width = `${pct}%`;
-  if (text) text.textContent = `${done} من ${total} دروس مكتملة`;
-  if (badge) badge.textContent = `إنجازك في أحياء ١: ${pct}%`;
-}
-
-function updateProgressUI() {
-  updateHomeProgress();
-  if (!appState.flatLessons.length) return;
-  const done = appState.flatLessons.filter(l => appState.completed.includes(l.id)).length;
-  const pct = Math.round((done / appState.flatLessons.length) * 100);
-  const sBar = document.getElementById("sidebarBar");
-  const sPct = document.getElementById("sidebarPct");
-  if (sBar) sBar.style.width = `${pct}%`;
-  if (sPct) sPct.textContent = `${pct}%`;
-  renderSidebar(appState.course.chapters);
-}
-
-async function openCourse(courseId) {
-  try {
-    const res = await fetch(`data/${courseId}.json`);
-    if (!res.ok) throw new Error("لم يتم العثور على ملف المقرر");
-    appState.course = await res.json();
-    appState.flatLessons = [];
-    appState.course.chapters.forEach(ch => {
-      ch.lessons.forEach(l => appState.flatLessons.push({ ...l, chapterTitle: ch.title }));
+  /* ========== البيانات ========== */
+  const cache = {};
+  function sourceOf(courseId) {
+    const card = $$('[data-course]').find((c) => c.dataset.course === courseId);
+    return card ? card.dataset.src : null;
+  }
+  function loadCourse(courseId) {
+    const src = sourceOf(courseId);
+    if (!src) return Promise.reject(new Error('المقرر غير متاح'));
+    if (!cache[courseId]) {
+      cache[courseId] = fetch(src, { cache: 'no-cache' })
+        .then((r) => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .catch((err) => {
+          delete cache[courseId];
+          throw err;
+        });
+    }
+    return cache[courseId];
+  }
+  function flatten(course) {
+    const list = [];
+    (course.chapters || []).forEach((chapter, ci) => {
+      (chapter.lessons || []).forEach((lesson) => list.push({ chapter, ci, lesson }));
     });
-
-    document.getElementById("homeView").classList.add("hidden");
-    document.getElementById("lessonView").classList.remove("hidden");
-    document.getElementById("sidebarCourseTitle").textContent = appState.course.title;
-    document.getElementById("searchInput").value = "";
-
-    updateProgressUI();
-    loadLessonByIndex(0);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } catch (err) {
-    showToast("تعذّر تحميل ملف البيانات data/bio1.json");
-    console.error(err);
+    return list;
   }
-}
 
-function goHome() {
-  if (typeof destroyBio3DViewer === "function") destroyBio3DViewer();
-  document.getElementById("lessonView").classList.add("hidden");
-  document.getElementById("homeView").classList.remove("hidden");
-  document.body.classList.remove("reading-mode");
-  closeMobileSidebar();
-  updateHomeProgress();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function scrollToCourses() {
-  goHome();
-  setTimeout(() => {
-    const el = document.getElementById("coursesSection");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  }, 60);
-}
-
-function renderSidebar(chapters) {
-  const nav = document.getElementById("chaptersNav");
-  if (!chapters.length) {
-    nav.innerHTML = `<p class="empty-search">لا توجد دروس مطابقة للبحث</p>`;
-    return;
+  /* ========== التقدم ========== */
+  const keyOf = (courseId, lessonId) => `${courseId}/${lessonId}`;
+  const recordOf = (courseId, lessonId) => state.progress[keyOf(courseId, lessonId)] || {};
+  function saveRecord(courseId, lessonId, patch) {
+    state.progress[keyOf(courseId, lessonId)] = { ...recordOf(courseId, lessonId), ...patch };
+    store.set('progress', state.progress);
   }
-  const activeLesson = appState.flatLessons[appState.activeIndex];
-  nav.innerHTML = chapters.map(ch => `
-    <div class="chapter-group">
-      <h3>${ch.title}</h3>
-      <ul>
-        ${ch.lessons.map(l => {
-          const idx = appState.flatLessons.findIndex(item => item.id === l.id);
-          const isActive = activeLesson && activeLesson.id === l.id;
-          const isDone = appState.completed.includes(l.id);
-          return `
-            <li class="${isActive ? "active" : ""}" onclick="loadLessonByIndex(${idx})">
-              <span>${l.title}</span>
-              ${isDone ? `<span class="done-check">✓</span>` : ""}
-            </li>`;
-        }).join("")}
-      </ul>
-    </div>
-  `).join("");
-}
-
-function filterLessons(query) {
-  if (!appState.course) return;
-  const q = query.trim().toLowerCase();
-  if (!q) { renderSidebar(appState.course.chapters); return; }
-
-  const filtered = appState.course.chapters
-    .map(ch => ({
-      ...ch,
-      lessons: ch.lessons.filter(l => {
-        const pool = [l.title, l.mainIdea, ...(l.goals || []), ...Object.keys(l.terms || {})].join(" ").toLowerCase();
-        return pool.includes(q);
-      })
-    }))
-    .filter(ch => ch.lessons.length > 0);
-  renderSidebar(filtered);
-}
-
-function loadLessonByIndex(index) {
-  if (index < 0 || index >= appState.flatLessons.length) return;
-  appState.activeIndex = index;
-  appState.activeTab = "study";
-  appState.quizIndex = 0;
-  appState.quizScore = 0;
-  appState.quizAnswered = false;
-  closeMobileSidebar();
-
-  const lesson = appState.flatLessons[index];
-  document.getElementById("hudBreadcrumb").textContent = `${appState.course.title} · ${lesson.title}`;
-  document.getElementById("prevLessonBtn").disabled = index === 0;
-  document.getElementById("nextLessonBtn").disabled = index === appState.flatLessons.length - 1;
-
-  document.getElementById("lessonHeader").innerHTML = `
-    <div class="lesson-banner">
-      <div class="lesson-tags">
-        <span class="lesson-tag">${lesson.chapterTitle}</span>
-        <span class="lesson-tag">${appState.completed.includes(lesson.id) ? "✓ مكتمل" : "درس تفاعلي"}</span>
-      </div>
-      <h2>${lesson.title}</h2>
-      <div class="main-idea"><strong>الفكرة الرئيسية:</strong> ${lesson.mainIdea}</div>
-      <div class="goals-list">
-        ${(lesson.goals || []).map(g => `<span class="goal-pill">🎯 ${g}</span>`).join("")}
-      </div>
-    </div>
-  `;
-
-  renderSidebar(appState.course.chapters);
-  switchTab("study");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function navigateLesson(step) {
-  const next = appState.activeIndex + step;
-  if (next >= 0 && next < appState.flatLessons.length) loadLessonByIndex(next);
-}
-
-function switchTab(tabName) {
-  appState.activeTab = tabName;
-  document.querySelectorAll(".stage-tab").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.tab === tabName);
-  });
-
-  if (tabName !== "lab" && typeof destroyBio3DViewer === "function") destroyBio3DViewer();
-
-  const lesson = appState.flatLessons[appState.activeIndex];
-  const body = document.getElementById("stageBody");
-
-  if (tabName === "study") renderStudyTab(lesson, body);
-  else if (tabName === "lab") renderLabTab(lesson, body);
-  else if (tabName === "cards") renderCardsTab(lesson, body);
-  else if (tabName === "quiz") renderQuizTab(lesson, body);
-}
-
-function formatRichText(text) {
-  return (text || "").replace(/\[\[(.*?)\]\]/g, (_, term) => {
-    return `<span class="term-chip" data-term="${encodeURIComponent(term)}">${term}</span>`;
-  });
-}
-
-/* 1) محطة الشرح والمقارنات */
-function renderStudyTab(lesson, container) {
-  const sectionsHtml = (lesson.sections || []).map(sec => `
-    <div class="study-section">
-      <h3>${sec.heading}</h3>
-      ${(sec.paragraphs || []).map(p => `<p>${formatRichText(p)}</p>`).join("")}
-      ${sec.cards ? `
-        <div class="concept-grid">
-          ${sec.cards.map(c => `
-            <div class="concept-card">
-              <span class="c-icon">${c.icon || "🔹"}</span>
-              <h4>${c.title}</h4>
-              <p>${formatRichText(c.desc)}</p>
-            </div>`).join("")}
-        </div>` : ""}
-    </div>
-  `).join("");
-
-  const compHtml = lesson.comparison ? `
-    <div class="study-section">
-      <h3>📊 ${lesson.comparison.title}</h3>
-      <div class="table-wrap">
-        <table class="bio-table">
-          <thead><tr>${lesson.comparison.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
-          <tbody>
-            ${lesson.comparison.rows.map(r => `<tr>${r.map(cell => `<td>${cell}</td>`).join("")}</tr>`).join("")}
-          </tbody>
-        </table>
-      </div>
-    </div>` : "";
-
-  const tipHtml = lesson.examTip ? `
-    <div class="exam-tip">
-      <strong>💡 نقطة مهمة للاختبار:</strong>
-      ${lesson.examTip}
-    </div>` : "";
-
-  container.innerHTML = `
-    <p style="font-size:14px;color:var(--muted);margin-bottom:18px;">تلميح: اضغط على أي مصطلح مميز بالأخضر لعرض بطاقته العلمية فوراً.</p>
-    ${sectionsHtml}
-    ${compHtml}
-    ${tipHtml}
-  `;
-}
-
-/* 2) محطة مختبر الـ 3D والتجربة التفاعلية */
-function renderLabTab(lesson, container) {
-  container.innerHTML = `
-    ${lesson.model3d ? `<div id="viewer3dMount"></div>` : ""}
-    <div id="interactiveLabMount"></div>
-  `;
-
-  if (lesson.model3d && typeof initBio3DViewer === "function") {
-    initBio3DViewer("viewer3dMount", lesson.model3d, lesson.modelTitle);
+  function courseProgress(courseId, list) {
+    const done = list.filter((x) => recordOf(courseId, x.lesson.id).done).length;
+    return { done, total: list.length, pct: list.length ? Math.round((done / list.length) * 100) : 0 };
   }
-  mountVirtualLab(lesson.lab, document.getElementById("interactiveLabMount"));
-}
+  const lessonUrl = (courseId, lessonId) => `#/lesson/${encodeURIComponent(courseId)}/${encodeURIComponent(lessonId)}`;
 
-function mountVirtualLab(labType, mount) {
-  if (!mount) return;
-  if (labType === "homeostasis") {
-    mount.innerHTML = `
-      <div class="sim-card">
-        <span class="viewer3d-badge">تجربة تفاعلية تنفذها بنفسك</span>
-        <h4>محاكي الاتزان الداخلي لدرجة حرارة الإنسان</h4>
-        <p class="sim-desc">غيّر درجة حرارة البيئة الخارجية وراقب كيف يحافظ جسم الإنسان تلقائياً على ثبات حرارته الداخلية عند 37°C.</p>
-        <div class="sim-control-row">
-          <label><span>درجة حرارة الجو الخارجي</span><strong id="envTempVal">25°C</strong></label>
-          <input type="range" class="sim-slider" id="envTempSlider" min="0" max="50" value="25" oninput="updateHomeostasisSim(this.value)">
-        </div>
-        <div class="sim-metrics">
-          <div class="sim-metric"><span>حرارة الجسم الداخلية</span><strong id="bodyTempOut">37.0°C</strong></div>
-          <div class="sim-metric"><span>استجابة الأوعية الدموية</span><strong id="vesselOut">طبيعية</strong></div>
-          <div class="sim-metric"><span>الآلية الحيوية</span><strong id="mechOut">اتزان مستقر</strong></div>
-        </div>
-        <div class="sim-status" id="homeoExplain">البيئة معتدلة؛ الجسم في حالة راحة ولا يحتاج لبذل طاقة إضافية للتبريد أو التدفئة.</div>
-      </div>`;
-  } else if (labType === "experiment") {
-    mount.innerHTML = `
-      <div class="sim-card">
-        <span class="viewer3d-badge">تجربة تفاعلية تنفذها بنفسك</span>
-        <h4>محاكي التجربة العلمية المضبوطة (نمو النبات)</h4>
-        <p class="sim-desc">تحكّم في <strong>المتغير المستقل</strong> (جرعة السماد العضوي للمجموعة التجريبية) وقارن نموها مع <strong>المجموعة الضابطة</strong> بعد 14 يوماً مع تثبيت الماء والضوء.</p>
-        <div class="sim-control-row">
-          <label><span>المتغير المستقل (جرعة السماد للمجموعة التجريبية)</span><strong id="fertVal">20 جرام</strong></label>
-          <input type="range" class="sim-slider" id="fertSlider" min="0" max="50" step="5" value="20" oninput="updateExpSim(this.value)">
-        </div>
-        <div class="sim-bars">
-          <div class="sim-bar-box">
-            <strong>المجموعة الضابطة (بدون سماد)</strong>
-            <div class="bar-stage"><div class="bar-col control" id="barControl" style="height:52px"></div></div>
-            <span id="valControl">الطول: 14 سم</span>
+  /* ========== المصطلحات ========== */
+  const norm = (s) => String(s ?? '')
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي');
+  const bare = (s) => norm(s).trim().replace(/^ال/, '');
+
+  function findDefinition(name) {
+    const current = state.lessons[state.index];
+    const pools = [current && current.lesson.terms, ...state.lessons.map((x) => x.lesson.terms)];
+    for (const terms of pools) {
+      if (!terms) continue;
+      const key = Object.keys(terms).find((k) => k === name || bare(k) === bare(name));
+      if (key) return terms[key];
+    }
+    return null;
+  }
+
+  // يحوّل [[المصطلح]] إلى زر تفاعلي مع تأمين بقية النص
+  function rich(text) {
+    return String(text ?? '').split(/\[\[(.+?)\]\]/g).map((part, i) => {
+      if (i % 2 === 0) return esc(part);
+      return findDefinition(part)
+        ? `<button type="button" class="term" data-term="${esc(part)}">${esc(part)}</button>`
+        : esc(part);
+    }).join('');
+  }
+
+  let popTrigger = null;
+  function openPopover(btn) {
+    if (popTrigger === btn) return closePopover();
+    closePopover();
+    const pop = $('#popover');
+    $('#popTitle').textContent = btn.dataset.term;
+    $('#popBody').textContent = plain(findDefinition(btn.dataset.term));
+    pop.hidden = false;
+    popTrigger = btn;
+    btn.classList.add('open');
+
+    const r = btn.getBoundingClientRect();
+    const w = pop.offsetWidth;
+    const h = pop.offsetHeight;
+    let top = r.bottom + 10;
+    if (top + h > window.innerHeight - 12) top = Math.max(12, r.top - h - 10);
+    pop.style.top = top + 'px';
+    pop.style.left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), window.innerWidth - w - 12) + 'px';
+  }
+  function closePopover() {
+    $('#popover').hidden = true;
+    if (popTrigger) popTrigger.classList.remove('open');
+    popTrigger = null;
+  }
+
+  /* ========== التوجيه ========== */
+  function showView(name) {
+    body.dataset.view = name;
+    ['home', 'course', 'lesson'].forEach((v) => { $('#view-' + v).hidden = v !== name; });
+    helix.toggle(name === 'home');
+  }
+
+  function stateBox(el, message, retry) {
+    el.innerHTML = retry
+      ? `<div class="state"><h2>تعذّر تحميل المحتوى</h2><p>${esc(message)}</p><button class="btn primary" data-act="retry">إعادة المحاولة</button></div>`
+      : `<div class="state"><div class="spinner"></div><p>${esc(message)}</p></div>`;
+  }
+
+  async function route() {
+    const token = ++state.token;
+    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map((p) => {
+      try { return decodeURIComponent(p); } catch (e) { return p; }
+    });
+    const [page, courseId, lessonId] = parts;
+
+    destroyViewer();
+    closePopover();
+    closeSearch();
+    body.classList.remove('drawer-open');
+
+    if (page !== 'course' && page !== 'lesson') {
+      state.index = -1;
+      body.classList.remove('focus');
+      $('[data-act="focus"]').setAttribute('aria-pressed', 'false');
+      $('#crumb').textContent = 'المملكة العربية السعودية';
+      document.title = 'مناهج الأحياء السعودية | أ. وليد أمير العبدلي';
+      showView('home');
+      window.scrollTo(0, 0);
+      refreshHome();
+      return;
+    }
+
+    const view = $('#view-' + page);
+    showView(page);
+    stateBox(view, 'جارٍ تحميل المحتوى…');
+
+    try {
+      const course = await loadCourse(courseId);
+      if (token !== state.token) return;
+      state.course = course;
+      state.courseId = courseId;
+      state.lessons = flatten(course);
+
+      if (page === 'course') {
+        state.index = -1;
+        renderCourse();
+      } else {
+        const i = state.lessons.findIndex((x) => String(x.lesson.id) === lessonId);
+        if (i < 0) {
+          location.replace('#/course/' + encodeURIComponent(courseId));
+          return;
+        }
+        state.index = i;
+        renderLesson();
+      }
+      window.scrollTo(0, 0);
+      updateReadBar();
+    } catch (err) {
+      if (token !== state.token) return;
+      console.error(err);
+      stateBox(view, 'تحقق من الاتصال ومن وجود ملف البيانات ثم أعد المحاولة.', true);
+    }
+  }
+
+  /* ========== الرئيسية ========== */
+  async function refreshHome() {
+    const last = store.get('last', null);
+    const resume = $('#resumeBtn');
+    if (last) {
+      resume.href = lessonUrl(last.course, last.lesson);
+      resume.hidden = false;
+    }
+    for (const card of $$('a[data-course]')) {
+      try {
+        const course = await loadCourse(card.dataset.course);
+        const list = flatten(course);
+        const p = courseProgress(card.dataset.course, list);
+        $('.course-meta', card).textContent =
+          `الفصول: ${num((course.chapters || []).length)} · الدروس: ${num(list.length)} · الإنجاز ${num(p.pct)}٪`;
+        $('.bar i', card).style.width = p.pct + '%';
+      } catch (e) { /* تبقى البطاقة بنصها الأصلي */ }
+    }
+  }
+
+  /* ========== صفحة المقرر ========== */
+  function renderCourse() {
+    const { course, courseId, lessons } = state;
+    const p = courseProgress(courseId, lessons);
+    $('#crumb').textContent = course.title;
+    document.title = `${course.title} | مناهج الأحياء`;
+    $('#view-course').innerHTML = `
+      <div class="course-hero">
+        <h1>${esc(course.title)}</h1>
+        <p>أنجزت ${num(p.done)} من ${num(p.total)} (${num(p.pct)}٪)</p>
+        <div class="bar"><i style="width:${p.pct}%"></i></div>
+      </div>
+      ${(course.chapters || []).map((ch, ci) => `
+        <div class="chapter">
+          <h2><span class="chapter-num">${num(ci + 1)}</span>${esc(plain(ch.title))}</h2>
+          <div class="lesson-grid">
+            ${(ch.lessons || []).map((l) => `
+              <a class="lesson-card reveal" href="${lessonUrl(courseId, l.id)}">
+                <small>الدرس ${esc(l.id)}</small>
+                <h3>${esc(plain(l.title))}</h3>
+                <p>${esc(plain(l.mainIdea))}</p>
+                ${recordOf(courseId, l.id).done ? '<span class="done-mark">✓ مكتمل</span>' : ''}
+              </a>`).join('')}
           </div>
-          <div class="sim-bar-box">
-            <strong>المجموعة التجريبية (تحت الاختبار)</strong>
-            <div class="bar-stage"><div class="bar-col" id="barExp" style="height:92px"></div></div>
-            <span id="valExp">الطول: 24 سم</span>
-          </div>
+        </div>`).join('')}`;
+    observe($('#view-course'));
+  }
+
+  /* ========== القائمة الجانبية ========== */
+  function renderSidebar() {
+    const { course, courseId, lessons, index } = state;
+    const current = lessons[index];
+    const p = courseProgress(courseId, lessons);
+    $('#sideTitle').textContent = course.title;
+    $('#sideProgressText').textContent = `الإنجاز ${num(p.pct)}٪`;
+    $('#sideBar').style.width = p.pct + '%';
+    $('#sideNav').innerHTML = (course.chapters || []).map((ch) => `
+      <details ${ch === current.chapter ? 'open' : ''}>
+        <summary>${esc(plain(ch.title))}</summary>
+        ${(ch.lessons || []).map((l) => `
+          <a href="${lessonUrl(courseId, l.id)}"
+             class="${l === current.lesson ? 'active' : ''} ${recordOf(courseId, l.id).done ? 'done' : ''}">
+            <span class="dot">${recordOf(courseId, l.id).done ? icon('check') : ''}</span>
+            <span>${esc(plain(l.title))}</span>
+          </a>`).join('')}
+      </details>`).join('');
+  }
+
+  /* ========== الدرس ========== */
+  const TABS = [
+    { id: 'learn', icon: '📖', label: 'الشرح' },
+    { id: 'lab', icon: '🔬', label: 'المختبر' },
+    { id: 'review', icon: '🃏', label: 'المراجعة' },
+    { id: 'quiz', icon: '🎯', label: 'الاختبار' }
+  ];
+
+  function renderLesson() {
+    const { courseId, lessons, index } = state;
+    const { chapter, lesson } = lessons[index];
+    const prev = lessons[index - 1];
+    const next = lessons[index + 1];
+    state.tab = 'learn';
+
+    $('#crumb').textContent = plain(lesson.title);
+    document.title = `${plain(lesson.title)} | ${state.course.title}`;
+    store.set('last', { course: courseId, lesson: lesson.id });
+
+    $('#view-lesson').innerHTML = `
+      <article class="studio">
+        <header class="lesson-hero">
+          <span class="kicker">${esc(plain(chapter.title))} · الدرس ${esc(lesson.id)}</span>
+          <h1>${esc(plain(lesson.title))}</h1>
+          ${lesson.mainIdea ? `<div class="main-idea"><b>الفكرة الرئيسية</b>${rich(lesson.mainIdea)}</div>` : ''}
+          <ul class="goals">${(lesson.goals || []).map((g) => `<li>${icon('check')}<span>${rich(g)}</span></li>`).join('')}</ul>
+        </header>
+
+        <div class="tabs" role="tablist">
+          ${TABS.map((t) => `
+            <button type="button" class="tab" role="tab" id="tab-${t.id}" data-tab="${t.id}"
+              aria-controls="panel-${t.id}" aria-selected="${t.id === 'learn'}">
+              <span>${t.icon}</span>${t.label}
+            </button>`).join('')}
         </div>
-        <div class="sim-status" id="expExplain"><strong>المتغير التابع (طول النبات):</strong> أدت الجرعة المعتدلة (20 جم) إلى زيادة ملحوظة في النمو مقارنة بالمجموعة الضابطة، مما يدعم الفرضية.</div>
-      </div>`;
-  }
-}
 
-function updateHomeostasisSim(temp) {
-  const t = Number(temp);
-  document.getElementById("envTempVal").textContent = `${t}°C`;
-  const bodyEl = document.getElementById("bodyTempOut");
-  const vesselEl = document.getElementById("vesselOut");
-  const mechEl = document.getElementById("mechOut");
-  const expEl = document.getElementById("homeoExplain");
+        ${TABS.map((t) => `<div class="tab-panel" role="tabpanel" id="panel-${t.id}" aria-labelledby="tab-${t.id}" ${t.id === 'learn' ? '' : 'hidden'}></div>`).join('')}
 
-  if (t >= 34) {
-    bodyEl.textContent = t > 45 ? "37.4°C" : "37.1°C";
-    vesselEl.textContent = "توسّع الأوعية";
-    mechEl.textContent = "إفراز العرق للتبريد";
-    expEl.innerHTML = "<strong>استجابة الحر (تغذية راجعة سلبية):</strong> يرسل الدماغ إشارات لتوسيع الأوعية الدموية القريبة من الجلد وتنشيط الغدد العرقية، فيتبخر العرق ويبرد الجسم.";
-  } else if (t <= 14) {
-    bodyEl.textContent = t < 5 ? "36.7°C" : "36.9°C";
-    vesselEl.textContent = "انقباض الأوعية";
-    mechEl.textContent = "ارتعاش العضلات";
-    expEl.innerHTML = "<strong>استجابة البرد:</strong> تنقبض الأوعية السطحية لتقليل فقد الحرارة، وتبدأ العضلات بالارتعاش اللاإرادي لإنتاج طاقة حرارية تحفظ درجة الجسم.";
-  } else {
-    bodyEl.textContent = "37.0°C";
-    vesselEl.textContent = "طبيعية";
-    mechEl.textContent = "اتزان مستقر";
-    expEl.innerHTML = "البيئة معتدلة؛ يحافظ الجسم على توازنه الداخلي عند 37°C بسهولة ودون إجهاد.";
-  }
-}
+        <footer class="lesson-foot">
+          <button type="button" class="btn primary complete-btn" data-act="complete"></button>
+          <nav class="pager" aria-label="التنقل بين الدروس">
+            ${next ? `<a class="next" href="${lessonUrl(courseId, next.lesson.id)}"><span><small>الدرس التالي</small><b>${esc(plain(next.lesson.title))}</b></span>${icon('next')}</a>` : ''}
+            ${prev ? `<a class="prev" href="${lessonUrl(courseId, prev.lesson.id)}">${icon('prev')}<span><small>الدرس السابق</small><b>${esc(plain(prev.lesson.title))}</b></span></a>` : ''}
+          </nav>
+          <p class="hint">اختصارات: ← التالي · → السابق · / بحث · F تركيز · B القائمة</p>
+        </footer>
+      </article>`;
 
-function updateExpSim(dose) {
-  const d = Number(dose);
-  document.getElementById("fertVal").textContent = `${d} جرام`;
-  const controlHeight = 14;
-  // النمو يزيد حتى 25 جم ثم يضر التربة بزيادة الملوحة
-  let expHeight = 14;
-  let note = "";
-  if (d === 0) {
-    expHeight = 14;
-    note = "لم يُضف متغير مستقل؛ تساوت المجموعة التجريبية مع الضابطة تماماً (14 سم).";
-  } else if (d <= 30) {
-    expHeight = Math.round(14 + d * 0.52);
-    note = `<strong>بيانات كمية داعمة للفرضية:</strong> أدت إضافة ${d} جم إلى نمو النبات بمقدار +${expHeight - controlHeight} سم عن المجموعة الضابطة.`;
-  } else {
-    expHeight = Math.max(8, Math.round(30 - (d - 30) * 0.85));
-    note = `<strong>ملاحظة علمية دقيقة:</strong> الإفراط في السماد (${d} جم) رفع ملوحة التربة وأضعف النمو (${expHeight} سم)، مما يوضح أهمية تكرار التجربة وتحديد الجرعة المثلى.`;
+    renderLearn(lesson);
+    renderLab(lesson);
+    renderReview(lesson);
+    renderQuiz(lesson);
+    renderSidebar();
+    paintComplete();
+    observe($('#view-lesson'));
   }
 
-  document.getElementById("barControl").style.height = `${controlHeight * 3.6}px`;
-  document.getElementById("barExp").style.height = `${Math.min(115, expHeight * 3.6)}px`;
-  document.getElementById("valControl").textContent = `الطول: ${controlHeight} سم`;
-  document.getElementById("valExp").textContent = `الطول: ${expHeight} سم`;
-  document.getElementById("expExplain").innerHTML = note;
-}
+  function renderLearn(lesson) {
+    const sections = (lesson.sections || []).map((s) => `
+      <section class="block">
+        ${s.heading ? `<h2>${rich(s.heading)}</h2>` : ''}
+        ${(s.paragraphs || []).map((p) => `<p>${rich(p)}</p>`).join('')}
+        ${s.cards && s.cards.length ? `<div class="info-cards">${s.cards.map((c) => `
+          <div class="info-card reveal">
+            <span class="info-icon">${esc(c.icon)}</span>
+            <h3>${rich(c.title)}</h3>
+            <p>${rich(c.desc)}</p>
+          </div>`).join('')}</div>` : ''}
+      </section>`).join('');
 
-/* 3) محطة بطاقات الاستذكار وحلول الكتاب */
-function renderCardsTab(lesson, container) {
-  const termsEntries = Object.entries(lesson.terms || {});
-  const cardsHtml = termsEntries.map(([term, def]) => `
-    <div class="flashcard" onclick="this.classList.toggle('flipped')">
-      <div class="flash-inner">
-        <div class="flash-front">
-          <strong>${term}</strong>
-          <small>اضغط لقلب البطاقة ↻</small>
+    const cmp = lesson.comparison;
+    const table = cmp && cmp.rows && cmp.rows.length ? `
+      <div class="panel-card reveal">
+        <header class="card-head"><span class="head-icon">⚖️</span><h3>${rich(cmp.title)}</h3></header>
+        <div class="table-wrap"><table>
+          <thead><tr>${(cmp.headers || []).map((h) => `<th>${rich(h)}</th>`).join('')}</tr></thead>
+          <tbody>${cmp.rows.map((row) => `<tr>${row.map((cell, i) =>
+            `<td data-label="${esc(plain((cmp.headers || [])[i]))}">${rich(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table></div>
+      </div>` : '';
+
+    const tip = lesson.examTip
+      ? `<aside class="exam-tip reveal"><span>💡</span><div><b>تنبيه للاختبار</b>${rich(lesson.examTip)}</div></aside>`
+      : '';
+
+    $('#panel-learn').innerHTML = sections + table + tip;
+  }
+
+  /* ========== المختبر ========== */
+  function renderLab(lesson) {
+    const panel = $('#panel-lab');
+    panel.innerHTML = lesson.model3d ? `
+      <div class="panel-card">
+        <header class="card-head">
+          <span class="head-icon">${lesson.model3d === 'dna' ? '🧬' : '🦠'}</span>
+          <div><h3>${esc(plain(lesson.modelTitle))}</h3><p>اسحب للتدوير وقرّب للاستكشاف</p></div>
+        </header>
+        <div id="viewer3dMount"></div>
+      </div>` : '';
+
+    const tpl = lesson.lab && document.getElementById('tpl-' + lesson.lab);
+    if (tpl) {
+      panel.appendChild(tpl.content.cloneNode(true));
+      if (lesson.lab === 'homeostasis') initHomeostasis(panel);
+      if (lesson.lab === 'experiment') initExperiment(panel, lesson);
+    }
+    if (!panel.children.length) panel.innerHTML = '<p class="empty">لا يوجد مختبر لهذا الدرس.</p>';
+  }
+
+  function startViewer() {
+    const entry = state.lessons[state.index];
+    const mount = $('#viewer3dMount');
+    if (!entry || !mount || state.viewerOn) return;
+    const lesson = entry.lesson;
+    const fail = () => { mount.innerHTML = '<div class="mount-msg">تعذّر تشغيل المجسم ثلاثي الأبعاد على هذا الجهاز.</div>'; };
+    if (typeof window.initBio3DViewer !== 'function' && typeof initBio3DViewer !== 'function') return fail();
+    state.viewerOn = true;
+    // ننتظر إطاراً حتى تأخذ الحاوية أبعادها الفعلية
+    requestAnimationFrame(() => {
+      if (!state.viewerOn || !mount.isConnected) return;
+      try {
+        initBio3DViewer("viewer3dMount", lesson.model3d, lesson.modelTitle);
+      } catch (err) {
+        console.error(err);
+        fail();
+      }
+    });
+  }
+
+  function destroyViewer() {
+    if (!state.viewerOn) return;
+    state.viewerOn = false;
+    try {
+      if (typeof destroyBio3DViewer === 'function') destroyBio3DViewer();
+    } catch (err) { console.error(err); }
+    const mount = $('#viewer3dMount');
+    if (mount) mount.innerHTML = '';
+  }
+
+  function initHomeostasis(panel) {
+    const sim = $('.sim', panel);
+    const env = $('[data-in="env"]', sim);
+    const dial = $('.dial', sim);
+    const status = $('[data-out="status"]', sim);
+    let activity = 0;
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+
+    function update() {
+      const t = Number(env.value);
+      const load = (t - 24) / 18 + activity * 0.45;
+      const meters = {
+        sweat: clamp(load),
+        shiver: clamp(-load),
+        vessel: clamp(0.5 + load / 2),
+        breath: clamp(0.2 + activity * 0.35 + Math.max(0, load) * 0.1)
+      };
+      Object.entries(meters).forEach(([k, v]) => { $(`[data-m="${k}"]`, sim).style.width = Math.round(v * 100) + '%'; });
+      const bodyTemp = 37 + Math.max(-0.4, Math.min(0.6, load * 0.25));
+      $('[data-out="env"]', sim).textContent = t + '°';
+      $('[data-out="body"]', sim).textContent = bodyTemp.toFixed(1) + '°';
+      const mode = load > 0.25 ? 'hot' : load < -0.25 ? 'cold' : 'ok';
+      status.textContent = status.dataset[mode];
+      dial.style.setProperty('--c', mode === 'hot' ? 'var(--gold)' : mode === 'cold' ? 'var(--cyan)' : 'var(--em)');
+      dial.style.setProperty('--p', Math.round(clamp(0.5 + load / 3) * 100));
+    }
+
+    env.addEventListener('input', update);
+    $('[data-in="activity"]', sim).addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      activity = Number(btn.dataset.v);
+      $$('button', btn.parentElement).forEach((b) => b.classList.toggle('active', b === btn));
+      update();
+    });
+    update();
+  }
+
+  function initExperiment(panel, lesson) {
+    const book = $('.notebook', panel);
+    const key = 'exp.' + keyOf(state.courseId, lesson.id);
+    const saved = store.get(key, {});
+    const areas = $$('textarea', book);
+
+    function paint() {
+      let filled = 0;
+      areas.forEach((a) => {
+        const has = a.value.trim().length > 0;
+        a.closest('li').classList.toggle('filled', has);
+        if (has) filled++;
+      });
+      $('[data-exp-bar]', book).style.width = (filled / areas.length) * 100 + '%';
+    }
+    areas.forEach((a) => {
+      a.value = saved[a.dataset.k] || '';
+      a.addEventListener('input', () => {
+        saved[a.dataset.k] = a.value;
+        store.set(key, saved);
+        paint();
+      });
+    });
+    $('[data-exp="copy"]', book).addEventListener('click', () => {
+      const report = [plain(lesson.title), ...areas.map((a) => `${a.parentElement.firstChild.textContent.trim()}:\n${a.value.trim() || '—'}`)].join('\n\n');
+      if (!navigator.clipboard) return toast('النسخ غير متاح في هذا المتصفح');
+      navigator.clipboard.writeText(report).then(() => toast('تم نسخ التقرير'), () => toast('تعذّر النسخ'));
+    });
+    $('[data-exp="reset"]', book).addEventListener('click', () => {
+      if (!window.confirm('هل تريد مسح كل ما كتبته؟')) return;
+      areas.forEach((a) => { a.value = ''; delete saved[a.dataset.k]; });
+      store.set(key, saved);
+      paint();
+    });
+    paint();
+  }
+
+  /* ========== البطاقات والتقويم ========== */
+  function renderReview(lesson) {
+    const terms = Object.entries(lesson.terms || {});
+    const qa = lesson.qa || [];
+    const deck = terms.length ? `
+      <div class="deck-head">
+        <h2>بطاقات الاستذكار</h2>
+        <div class="row-actions">
+          <button type="button" class="btn ghost sm" data-act="shuffle">خلط</button>
+          <button type="button" class="btn ghost sm" data-act="flip-all">قلب الكل</button>
         </div>
-        <div class="flash-back">${def}</div>
       </div>
-    </div>
-  `).join("");
+      <div class="deck">${terms.map(([term, def]) => `
+        <div class="flip" role="button" tabindex="0" aria-pressed="false">
+          <div class="flip-inner">
+            <div class="face front"><small>المصطلح</small><strong>${esc(term)}</strong><small>اضغط للقلب</small></div>
+            <div class="face back" aria-hidden="true"><small>التعريف</small><p>${rich(def)}</p></div>
+          </div>
+        </div>`).join('')}
+      </div>` : '';
 
-  const qaHtml = (lesson.qa || []).map(item => `
-    <div class="qa-item">
-      <div class="qa-q">${item.q}</div>
-      <button class="qa-btn" onclick="toggleAnswer(this)">إظهار الإجابة النموذجية</button>
-      <div class="qa-ans hidden">${item.a}</div>
-    </div>
-  `).join("");
+    const answers = qa.length ? `
+      <div class="deck-head"><h2>حلول التقويم</h2></div>
+      ${qa.map((item, i) => `
+        <details class="qa">
+          <summary><span class="chapter-num">${num(i + 1)}</span><span>${rich(item.q)}</span></summary>
+          <div class="answer">${rich(item.a)}</div>
+        </details>`).join('')}` : '';
 
-  container.innerHTML = `
-    <div class="study-section">
-      <h3>🃏 بطاقات الاستذكار السريعة (اضغط للقلب)</h3>
-      <div class="flash-grid">${cardsHtml}</div>
-    </div>
-    <div class="study-section">
-      <h3>📝 حلول أسئلة التقويم والمراجعة</h3>
-      ${qaHtml}
-    </div>
-  `;
-}
-
-/* 4) محطة الاختبار الذكي متعدد الأسئلة */
-function renderQuizTab(lesson, container) {
-  const questions = lesson.quiz || [];
-  if (!questions.length) {
-    container.innerHTML = `<p>لا توجد أسئلة اختبار لهذا الدرس حالياً.</p>`;
-    return;
+    $('#panel-review').innerHTML = deck + answers || '<p class="empty">لا توجد مراجعة لهذا الدرس بعد.</p>';
   }
 
-  if (appState.quizIndex >= questions.length) {
-    const pct = Math.round((appState.quizScore / questions.length) * 100);
-    if (pct >= 50) saveCompleted(lesson.id);
-    container.innerHTML = `
-      <div class="quiz-result">
-        <div class="score-ring">${pct}%</div>
-        <h3>${pct >= 75 ? "أداء رائع ومتميز!" : "محاولة جيدة، يمكنك التحسن!"}</h3>
-        <p style="color:var(--muted);margin:8px 0 20px;">أجبت على ${appState.quizScore} من ${questions.length} أسئلة بشكل صحيح.</p>
-        <button class="btn-primary" onclick="restartQuiz()">إعادة الاختبار ↺</button>
-      </div>`;
-    return;
+  function setFlipped(card, flipped) {
+    card.classList.toggle('flipped', flipped);
+    card.setAttribute('aria-pressed', String(flipped));
+    $('.front', card).setAttribute('aria-hidden', String(flipped));
+    $('.back', card).setAttribute('aria-hidden', String(!flipped));
   }
 
-  const q = questions[appState.quizIndex];
-  const progress = Math.round(((appState.quizIndex + 1) / questions.length) * 100);
+  /* ========== الاختبار ========== */
+  function renderQuiz(lesson) {
+    const panel = $('#panel-quiz');
+    const questions = lesson.quiz || [];
+    if (!questions.length) {
+      panel.innerHTML = '<p class="empty">لا يوجد اختبار لهذا الدرس بعد.</p>';
+      return;
+    }
+    const letters = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+    const courseId = state.courseId;
+    let i = 0;
+    let score = 0;
 
-  container.innerHTML = `
-    <div class="quiz-head">
-      <span>السؤال ${appState.quizIndex + 1} من ${questions.length}</span>
-      <strong>النتيجة الحالية: ${appState.quizScore}</strong>
-    </div>
-    <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
-    <div class="quiz-question">${q.question}</div>
-    <div class="quiz-options">
-      ${q.options.map((opt, idx) => `
-        <button class="quiz-opt" onclick="answerQuiz(${idx})">${opt.text}</button>
-      `).join("")}
-    </div>
-    <div id="quizExplainMount"></div>
-  `;
-}
+    function question() {
+      const q = questions[i];
+      panel.innerHTML = `
+        <div class="panel-card">
+          <div class="quiz-top"><span>السؤال ${num(i + 1)} من ${num(questions.length)}</span><span>النقاط: ${num(score)}</span></div>
+          <div class="bar"><i style="width:${(i / questions.length) * 100}%"></i></div>
+          <h3 class="quiz-q">${rich(q.question)}</h3>
+          <div class="options">
+            ${(q.options || []).map((o, k) => `
+              <button type="button" class="option" data-k="${k}"><kbd>${letters[k] || k + 1}</kbd><span>${esc(plain(o.text))}</span></button>`).join('')}
+          </div>
+          <div class="feedback" aria-live="polite"></div>
+        </div>`;
 
-function answerQuiz(optIdx) {
-  if (appState.quizAnswered) return;
-  appState.quizAnswered = true;
+      const buttons = $$('.option', panel);
+      buttons.forEach((btn) => btn.addEventListener('click', () => {
+        const chosen = q.options[Number(btn.dataset.k)];
+        buttons.forEach((b) => {
+          b.disabled = true;
+          if (q.options[Number(b.dataset.k)].correct) b.classList.add('right');
+        });
+        if (chosen.correct) score++;
+        else btn.classList.add('wrong');
+        const last = i === questions.length - 1;
+        $('.feedback', panel).innerHTML = `
+          <div class="explain"><b>${chosen.correct ? '✅ إجابة صحيحة' : '❌ إجابة غير صحيحة'}</b>${q.explain ? `<p>${rich(q.explain)}</p>` : ''}</div>
+          <button type="button" class="btn primary">${last ? 'عرض النتيجة' : 'السؤال التالي'}</button>`;
+        $('.feedback .btn', panel).addEventListener('click', () => {
+          i++;
+          if (i < questions.length) question();
+          else result();
+        });
+      }));
+    }
 
-  const lesson = appState.flatLessons[appState.activeIndex];
-  const q = lesson.quiz[appState.quizIndex];
-  const btns = document.querySelectorAll(".quiz-opt");
+    function result() {
+      const pct = Math.round((score / questions.length) * 100);
+      const record = recordOf(courseId, lesson.id);
+      const best = Math.max(pct, record.best || 0);
+      saveRecord(courseId, lesson.id, { best, done: record.done || pct >= 60 });
+      renderSidebar();
+      paintComplete();
+      panel.innerHTML = `
+        <div class="panel-card result">
+          <div class="dial" style="--p:${pct}"><div><b>${num(pct)}٪</b><small>${num(score)} من ${num(questions.length)}</small></div></div>
+          <h3>${pct >= 90 ? 'أداء متميز 🏆' : pct >= 60 ? 'أحسنت، اجتزت الدرس 👏' : 'راجع الدرس وحاول مرة أخرى 💪'}</h3>
+          <p class="hint">أفضل نتيجة لك: ${num(best)}٪</p>
+          <button type="button" class="btn primary">إعادة الاختبار</button>
+        </div>`;
+      $('.btn', panel).addEventListener('click', () => { i = 0; score = 0; question(); });
+    }
 
-  btns.forEach((btn, i) => {
-    btn.disabled = true;
-    if (q.options[i].correct) btn.classList.add("correct");
-    else if (i === optIdx) btn.classList.add("wrong");
+    question();
+  }
+
+  function paintComplete() {
+    const btn = $('.complete-btn');
+    const entry = state.lessons[state.index];
+    if (!btn || !entry) return;
+    const done = !!recordOf(state.courseId, entry.lesson.id).done;
+    btn.classList.toggle('is-done', done);
+    btn.textContent = done ? '✓ أتممت هذا الدرس' : 'تعليم الدرس كمكتمل';
+  }
+
+  function switchTab(id) {
+    if (state.tab === id) return;
+    if (state.tab === 'lab') destroyViewer();
+    state.tab = id;
+    closePopover();
+    $$('.tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === id)));
+    $$('.tab-panel').forEach((p) => { p.hidden = p.id !== 'panel-' + id; });
+    if (id === 'lab') startViewer();
+    const panel = $('#panel-' + id);
+    if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView();
+    updateReadBar();
+  }
+
+  /* ========== البحث الفوري ========== */
+  let searchIndex = null;
+  let searchSel = 0;
+
+  async function buildSearchIndex() {
+    const items = [];
+    for (const card of $$('a[data-course]')) {
+      const courseId = card.dataset.course;
+      const course = await loadCourse(courseId);
+      flatten(course).forEach(({ chapter, lesson }) => {
+        const url = lessonUrl(courseId, lesson.id);
+        const where = `${course.title} · ${plain(chapter.title)}`;
+        const add = (kind, title, text) => items.push({
+          url, where: `${kind} · ${where}`, title: plain(title), text: plain(text),
+          nt: norm(plain(title)), nx: norm(plain(text))
+        });
+        const content = (lesson.sections || []).flatMap((s) => [
+          s.heading, ...(s.paragraphs || []), ...(s.cards || []).flatMap((c) => [c.title, c.desc])
+        ]).filter(Boolean).join(' ');
+        add('درس', lesson.title, `${lesson.mainIdea || ''} ${content}`);
+        Object.entries(lesson.terms || {}).forEach(([t, d]) => add('مصطلح', t, d));
+        (lesson.qa || []).forEach((x) => add('سؤال', x.q, x.a));
+      });
+    }
+    return items;
+  }
+
+  // يظلل الكلمة المطابقة حتى مع اختلاف الهمزات والتشكيل
+  function highlight(text, query, around) {
+    const map = [];
+    let flat = '';
+    for (let i = 0; i < text.length; i++) {
+      const n = norm(text[i]);
+      for (let j = 0; j < n.length; j++) map.push(i);
+      flat += n;
+    }
+    const at = flat.indexOf(query);
+    if (at < 0) return esc(around ? text.slice(0, around * 2) : text);
+    const a = map[at];
+    const b = map[at + query.length - 1] + 1;
+    const from = around ? Math.max(0, a - around) : 0;
+    const to = around ? b + around : text.length;
+    return `${from ? '…' : ''}${esc(text.slice(from, a))}<mark>${esc(text.slice(a, b))}</mark>${esc(text.slice(b, to))}${to < text.length ? '…' : ''}`;
+  }
+
+  function runSearch() {
+    const box = $('#searchResults');
+    const q = norm($('#searchInput').value.trim());
+    searchSel = 0;
+    if (!searchIndex) return;
+    if (q.length < 2) {
+      box.innerHTML = '<p class="empty">اكتب حرفين على الأقل للبحث</p>';
+      return;
+    }
+    const hits = searchIndex
+      .map((item) => ({ item, rank: item.nt.includes(q) ? 0 : item.nx.includes(q) ? 1 : 2 }))
+      .filter((h) => h.rank < 2)
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, 25);
+    box.innerHTML = hits.length ? hits.map(({ item }, i) => `
+      <a class="result-item ${i === 0 ? 'sel' : ''}" href="${item.url}">
+        <small>${esc(item.where)}</small>
+        <b>${highlight(item.title, q)}</b>
+        <p>${highlight(item.text, q, 50)}</p>
+      </a>`).join('') : '<p class="empty">لا توجد نتائج مطابقة</p>';
+  }
+
+  async function openSearch() {
+    closePopover();
+    body.classList.remove('drawer-open');
+    $('#searchOverlay').hidden = false;
+    const input = $('#searchInput');
+    input.value = '';
+    input.focus();
+    if (!searchIndex) {
+      $('#searchResults').innerHTML = '<p class="empty">جارٍ تجهيز البحث…</p>';
+      try {
+        searchIndex = await buildSearchIndex();
+      } catch (e) {
+        $('#searchResults').innerHTML = '<p class="empty">تعذّر تحميل بيانات البحث</p>';
+        return;
+      }
+    }
+    runSearch();
+  }
+  function closeSearch() { $('#searchOverlay').hidden = true; }
+
+  $('#searchInput').addEventListener('input', runSearch);
+  $('#searchInput').addEventListener('keydown', (e) => {
+    const items = $$('.result-item');
+    if (!items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      searchSel = (searchSel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle('sel', i === searchSel));
+      items[searchSel].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      items[searchSel].click();
+    }
   });
 
-  const isRight = q.options[optIdx].correct;
-  if (isRight) appState.quizScore++;
-
-  document.getElementById("quizExplainMount").innerHTML = `
-    <div class="quiz-explain">
-      <strong>${isRight ? "✅ إجابة صحيحة!" : "❌ إجابة غير دقيقة:"}</strong> ${q.explain}
-      <div style="margin-top:12px;">
-        <button class="btn-primary" style="padding:9px 20px;font-size:14px;" onclick="nextQuizQuestion()">
-          ${appState.quizIndex + 1 < lesson.quiz.length ? "السؤال التالي ←" : "عرض النتيجة النهائية 🏆"}
-        </button>
-      </div>
-    </div>`;
-}
-
-function nextQuizQuestion() {
-  appState.quizIndex++;
-  appState.quizAnswered = false;
-  renderQuizTab(appState.flatLessons[appState.activeIndex], document.getElementById("stageBody"));
-}
-
-function restartQuiz() {
-  appState.quizIndex = 0;
-  appState.quizScore = 0;
-  appState.quizAnswered = false;
-  renderQuizTab(appState.flatLessons[appState.activeIndex], document.getElementById("stageBody"));
-}
-
-// فتح بطاقة المصطلح بالضغط
-document.getElementById("stageBody").addEventListener("click", (e) => {
-  const chip = e.target.closest(".term-chip");
-  if (!chip) return;
-  const termName = decodeURIComponent(chip.dataset.term);
-  const lesson = appState.flatLessons[appState.activeIndex];
-  const desc = lesson && lesson.terms ? lesson.terms[termName] : null;
-  if (desc) {
-    document.getElementById("modalTitle").textContent = termName;
-    document.getElementById("modalDesc").textContent = desc;
-    document.getElementById("termModal").classList.remove("hidden");
+  /* ========== أدوات الواجهة ========== */
+  function applyTheme(theme) {
+    rootEl.dataset.theme = theme;
+    $('#themeIcon').setAttribute('href', theme === 'dark' ? '#i-sun' : '#i-moon');
+    $('meta[name="theme-color"]').content = theme === 'dark' ? '#04130f' : '#f5f9f7';
+    helix.recolor();
   }
-});
-
-function toggleAnswer(btn) {
-  const ans = btn.nextElementSibling;
-  const hidden = ans.classList.toggle("hidden");
-  btn.textContent = hidden ? "إظهار الإجابة النموذجية" : "إخفاء الإجابة";
-}
-
-function openInfoModal(type) {
-  const tag = document.getElementById("infoTag");
-  const title = document.getElementById("infoTitle");
-  const content = document.getElementById("infoContent");
-
-  if (type === "project") {
-    tag.textContent = "عن المنصة";
-    title.textContent = "مناهج الأحياء السعودية التفاعلية";
-    content.innerHTML = `
-      <p>مبادرة تعليمية مجانية تهدف لتحويل مقررات الأحياء للمرحلة الثانوية إلى تجربة بصرية تفاعلية سريعة ومتاحة لكل طالب.</p>
-      <ul>
-        <li>تغطية شاملة لمقررات: أحياء ١، أحياء ٢-١، أحياء ٢-٢، وعلم البيئة.</li>
-        <li>مجسمات 3D قابلة للتفكيك وتجارب محاكاة حية تنفذها بنفسك.</li>
-        <li>بطاقات استذكار فورية، حلول التقويم، واختبارات ذكية تحفظ إنجازك.</li>
-      </ul>`;
-  } else {
-    tag.textContent = "إشراف وإعداد";
-    title.textContent = "الأستاذ / وليد أمير العبدلي";
-    content.innerHTML = `
-      <p>معلم الأحياء للمرحلة الثانوية، والمشرف العلمي على محتوى وتدقيق هذه المنصة التعليمية لخدمة طلاب وطالبات المملكة العربية السعودية.</p>
-      <p>تم بناء المنصة وتطوير تقنياتها التفاعلية بعناية لتبسيط المفاهيم الحيوية ورفع مستوى الاستيعاب والتفوق الدراسي.</p>`;
+  function toggleTheme() {
+    const next = rootEl.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('bio.theme', next); } catch (e) { /* التخزين غير متاح */ }
+    applyTheme(next);
   }
-  document.getElementById("infoModal").classList.remove("hidden");
-}
 
-function closeModal(id, e) {
-  if (!e || e.target.id === id) document.getElementById(id).classList.add("hidden");
-}
-
-function toggleTheme() {
-  const html = document.documentElement;
-  const isDark = html.getAttribute("data-theme") === "dark";
-  html.setAttribute("data-theme", isDark ? "light" : "dark");
-  document.getElementById("themeBtn").textContent = isDark ? "🌙 ليلي" : "☀️ نهاري";
-}
-
-function toggleReadingMode() {
-  const active = document.body.classList.toggle("reading-mode");
-  document.getElementById("readingBtn").classList.toggle("active", active);
-  if (typeof bio3dState !== "undefined" && bio3dState.resizeHandler) {
-    setTimeout(bio3dState.resizeHandler, 80);
+  let fontScale = store.get('font', 1);
+  function setFont(value) {
+    fontScale = Math.min(1.5, Math.max(0.85, Math.round(value * 100) / 100));
+    rootEl.style.setProperty('--fs', fontScale);
+    store.set('font', fontScale);
   }
-}
 
-function toggleMobileSidebar() {
-  document.getElementById("lessonSidebar").classList.toggle("open");
-  document.getElementById("drawerBackdrop").classList.toggle("hidden");
-}
-function closeMobileSidebar() {
-  document.getElementById("lessonSidebar").classList.remove("open");
-  document.getElementById("drawerBackdrop").classList.add("hidden");
-}
+  function toggleFocus() {
+    if (body.dataset.view !== 'lesson') return;
+    const on = body.classList.toggle('focus');
+    body.classList.remove('drawer-open');
+    $('[data-act="focus"]').setAttribute('aria-pressed', String(on));
+    toast(on ? 'وضع التركيز مفعّل · Esc للخروج' : 'تم إيقاف وضع التركيز');
+    window.dispatchEvent(new Event('resize'));
+  }
 
-function changeFontSize(delta) {
-  appState.fontSize = Math.min(24, Math.max(14, appState.fontSize + delta));
-  document.documentElement.style.setProperty("--lesson-size", appState.fontSize + "px");
-}
+  function toggleSidebar() {
+    if (body.dataset.view !== 'lesson') return;
+    if (desktop.matches && !body.classList.contains('focus')) body.classList.toggle('side-closed');
+    else body.classList.toggle('drawer-open');
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 420);
+  }
 
-function toggleFullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-  else document.exitFullscreen();
-}
+  function toggleFullscreen() {
+    const active = document.fullscreenElement || document.webkitFullscreenElement;
+    const request = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (active) return exit.call(document);
+    if (!request) return toast('ملء الشاشة غير مدعوم على هذا الجهاز');
+    const result = request.call(rootEl);
+    if (result && result.catch) result.catch(() => toast('تعذّر تفعيل ملء الشاشة'));
+  }
 
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.remove("hidden");
-  setTimeout(() => t.classList.add("hidden"), 2800);
-}
+  const actions = {
+    sidebar: toggleSidebar,
+    search: openSearch,
+    'close-search': closeSearch,
+    'close-pop': closePopover,
+    focus: toggleFocus,
+    theme: toggleTheme,
+    fullscreen: toggleFullscreen,
+    'font-up': () => setFont(fontScale + 0.1),
+    'font-down': () => setFont(fontScale - 0.1),
+    retry: () => route(),
+    'to-courses': () => $('#courses').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' }),
+    shuffle: () => {
+      const deck = $('.deck');
+      const cards = $$('.flip', deck);
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      cards.forEach((c) => { setFlipped(c, false); deck.appendChild(c); });
+    },
+    'flip-all': () => {
+      const cards = $$('.deck .flip');
+      const flip = cards.some((c) => !c.classList.contains('flipped'));
+      cards.forEach((c) => setFlipped(c, flip));
+    },
+    complete: () => {
+      const { lesson } = state.lessons[state.index];
+      const done = !recordOf(state.courseId, lesson.id).done;
+      saveRecord(state.courseId, lesson.id, { done });
+      renderSidebar();
+      paintComplete();
+      if (done) toast('أحسنت! تم حفظ إنجازك 🎉');
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const term = e.target.closest('.term');
+    if (term) {
+      e.preventDefault();
+      e.stopPropagation();
+      openPopover(term);
+      return;
+    }
+    if (popTrigger && !e.target.closest('#popover')) closePopover();
+
+    const act = e.target.closest('[data-act]');
+    if (act && actions[act.dataset.act]) return actions[act.dataset.act]();
+
+    if (e.target.id === 'searchOverlay') return closeSearch();
+
+    const tab = e.target.closest('[data-tab]');
+    if (tab) return switchTab(tab.dataset.tab);
+
+    const flip = e.target.closest('.flip');
+    if (flip) return setFlipped(flip, !flip.classList.contains('flipped'));
+
+    // الضغط على رابط الصفحة الحالية يغلق القوائم فقط
+    const link = e.target.closest('a[href^="#/"]');
+    if (link && link.getAttribute('href') === location.hash) {
+      closeSearch();
+      body.classList.remove('drawer-open');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (popTrigger) return closePopover();
+      if (!$('#searchOverlay').hidden) return closeSearch();
+      if (body.classList.contains('drawer-open')) return body.classList.remove('drawer-open');
+      if (body.classList.contains('focus')) return toggleFocus();
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
+      e.preventDefault();
+      return openSearch();
+    }
+    const t = e.target;
+    if (e.ctrlKey || e.metaKey || e.altKey || !$('#searchOverlay').hidden) return;
+    if (t.matches('input, textarea, select') || t.isContentEditable || t.closest('#viewer3dMount')) return;
+
+    if ((e.key === 'Enter' || e.key === ' ') && t.classList.contains('flip')) {
+      e.preventDefault();
+      return setFlipped(t, !t.classList.contains('flipped'));
+    }
+    if (e.code === 'Slash') {
+      e.preventDefault();
+      return openSearch();
+    }
+    if (body.dataset.view !== 'lesson') return;
+    if (e.code === 'KeyF') return toggleFocus();
+    if (e.code === 'KeyB') return toggleSidebar();
+    // في الاتجاه العربي: السهم الأيسر للتالي والأيمن للسابق
+    const step = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
+    const target = step && state.lessons[state.index + step];
+    if (target) {
+      e.preventDefault();
+      location.hash = lessonUrl(state.courseId, target.lesson.id);
+    }
+  });
+
+  function updateReadBar() {
+    const max = rootEl.scrollHeight - window.innerHeight;
+    $('#readBar').style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', () => {
+    updateReadBar();
+    if (popTrigger) closePopover();
+  }, { passive: true });
+
+  /* ========== الحركات ========== */
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add('in');
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.08 }) : null;
+
+  function observe(root) {
+    $$('.reveal', root).forEach((el) => (io ? io.observe(el) : el.classList.add('in')));
+  }
+
+  if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
+    const stage = $('#stage');
+    window.addEventListener('pointermove', (e) => {
+      if (body.dataset.view !== 'home') return;
+      stage.style.setProperty('--px', (e.clientX / window.innerWidth - 0.5).toFixed(3));
+      stage.style.setProperty('--py', (e.clientY / window.innerHeight - 0.5).toFixed(3));
+    }, { passive: true });
+    $$('.course.tilt').forEach((card) => card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', e.clientX - r.left + 'px');
+      card.style.setProperty('--my', e.clientY - r.top + 'px');
+    }));
+  }
+
+  // حلزون DNA المضيء في الواجهة الافتتاحية
+  const helix = (() => {
+    const canvas = $('#helix');
+    const ctx = canvas.getContext('2d');
+    let frame = 0;
+    let active = false;
+    let phase = 0;
+    let colors = [];
+
+    function recolor() {
+      const css = getComputedStyle(rootEl);
+      colors = ['--em', '--cyan', '--gold'].map((v) => css.getPropertyValue(v).trim());
+      draw();
+    }
+
+    function draw() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const count = 24;
+      const radius = Math.min(w * 0.22, 100);
+      const dots = [];
+      for (let i = 0; i < count; i++) {
+        const angle = phase + i * 0.43;
+        const y = h * 0.06 + (h * 0.88 * i) / (count - 1);
+        const a = { x: w / 2 + Math.cos(angle) * radius, y, z: Math.sin(angle), c: colors[0] };
+        const b = { x: w / 2 - Math.cos(angle) * radius, y, z: -Math.sin(angle), c: colors[1] };
+        ctx.globalAlpha = 0.28;
+        ctx.strokeStyle = colors[2];
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(a.x, y);
+        ctx.lineTo(b.x, y);
+        ctx.stroke();
+        dots.push(a, b);
+      }
+      dots.sort((p, q) => p.z - q.z).forEach((d) => {
+        const size = 5.5 + d.z * 3;
+        ctx.fillStyle = d.c;
+        ctx.globalAlpha = 0.12;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, size * 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.6 + d.z * 0.4;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function tick() {
+      phase += 0.012;
+      draw();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function toggle(on) {
+      active = on;
+      cancelAnimationFrame(frame);
+      if (!on) return;
+      if (reducedMotion) draw();
+      else frame = requestAnimationFrame(tick);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(frame);
+      else toggle(active);
+    });
+    window.addEventListener('resize', () => { if (active) draw(); });
+
+    return { toggle, recolor };
+  })();
+
+  /* ========== الإقلاع ========== */
+  applyTheme(rootEl.dataset.theme || 'dark');
+  setFont(fontScale);
+  observe($('#view-home'));
+  window.addEventListener('hashchange', route);
+  route();
+})();

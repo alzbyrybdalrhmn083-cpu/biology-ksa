@@ -2,237 +2,211 @@
 <html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#04130f">
+  <meta name="description" content="مناهج الأحياء السعودية: دروس تفاعلية ومجسمات ثلاثية الأبعاد واختبارات، بإشراف الأستاذ وليد أمير العبدلي.">
   <title>مناهج الأحياء السعودية | أ. وليد أمير العبدلي</title>
+  <script>
+    try {
+      var t = localStorage.getItem('bio.theme');
+      if (t) document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-view="home">
 
-  <!-- خلفية جزيئات حيوية متحركة -->
-  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M2 6c3-2 7-2 10 0 3-2 7-2 10 0v13c-3-2-7-2-10 0-3-2-7-2-10 0zM12 6v13"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  </svg>
 
-  <!-- الشريط العلوي الزجاجي -->
-  <header class="navbar">
-    <div class="nav-inner">
-      <div class="nav-brand" onclick="goHome()">
-        <div class="brand-icon">🧬</div>
-        <div>
-          <strong>مناهج الأحياء السعودية</strong>
-          <small>المنصة التفاعلية ثلاثية الأبعاد</small>
-        </div>
-      </div>
+  <div class="aurora" aria-hidden="true"></div>
+  <div class="read-progress" aria-hidden="true"><i id="readBar"></i></div>
 
-      <nav class="nav-links">
-        <button class="nav-link" onclick="goHome()">الرئيسية</button>
-        <button class="nav-link" onclick="scrollToCourses()">المقررات</button>
-        <button class="nav-link" onclick="openInfoModal('project')">عن المشروع</button>
-        <button class="nav-link" onclick="openInfoModal('teacher')">عن المعلم</button>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="glass-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
-      </div>
+  <header class="hud" id="hud">
+    <button class="hud-btn lesson-only" data-act="sidebar" aria-label="الفصول والدروس" title="الفصول (B)"><svg><use href="#i-menu"/></svg></button>
+    <a class="brand" href="#/" aria-label="الصفحة الرئيسية">
+      <span class="brand-mark">🧬</span>
+      <span class="brand-text"><b>مناهج الأحياء</b><small id="crumb">المملكة العربية السعودية</small></span>
+    </a>
+    <div class="hud-tools">
+      <button class="hud-btn" data-act="search" aria-label="بحث" title="بحث (/)"><svg><use href="#i-search"/></svg></button>
+      <button class="hud-btn lesson-only" data-act="focus" aria-label="وضع التركيز" aria-pressed="false" title="وضع التركيز (F)"><svg><use href="#i-focus"/></svg></button>
+      <button class="hud-btn lesson-only txt" data-act="font-down" aria-label="تصغير الخط" title="تصغير الخط">أ−</button>
+      <button class="hud-btn lesson-only txt" data-act="font-up" aria-label="تكبير الخط" title="تكبير الخط">أ+</button>
+      <button class="hud-btn" data-act="theme" aria-label="تبديل الوضع" title="الوضع النهاري / الليلي"><svg><use id="themeIcon" href="#i-sun"/></svg></button>
+      <button class="hud-btn" data-act="fullscreen" aria-label="ملء الشاشة" title="ملء الشاشة"><svg><use href="#i-full"/></svg></button>
     </div>
   </header>
 
-  <!-- الشاشة الرئيسية -->
-  <main id="homeView" class="container">
-    <section class="hero-pro">
-      <div class="hero-glow"></div>
-      <span class="hero-pill">المرحلة الثانوية · نظام المسارات · المملكة العربية السعودية</span>
-      <h1>استكشف علم الأحياء<br><span class="gradient-text">بتجربة تفاعلية ثلاثية الأبعاد</span></h1>
-      <p class="hero-desc">
-        منصة تعليمية متكاملة تجمع بين دقة الكتاب المدرسي، مجسمات 3D قابلة للتفكيك، تجارب محاكاة تنفذها بنفسك، بطاقات استذكار، وحلول التقويم.
-      </p>
+  <aside class="sidebar" id="sidebar" aria-label="فصول المقرر">
+    <div class="side-head">
+      <div><strong id="sideTitle">الفصول</strong><small id="sideProgressText"></small></div>
+      <button class="hud-btn" data-act="sidebar" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div class="bar"><i id="sideBar"></i></div>
+    <nav id="sideNav"></nav>
+  </aside>
+  <div class="scrim" id="scrim" data-act="sidebar"></div>
 
-      <div class="hero-cta">
-        <button class="btn-primary" onclick="openCourse('bio1')">ابدأ في أحياء ١ الآن ←</button>
-        <button class="btn-outline" onclick="openInfoModal('teacher')">إعداد أ. وليد أمير العبدلي</button>
-      </div>
+  <main id="app">
 
-      <div class="hero-stats">
-        <div class="stat-box">
-          <strong>4</strong>
-          <span>مقررات ثانوية</span>
-        </div>
-        <div class="stat-box">
-          <strong>3D</strong>
-          <span>مجسمات قابلة للتفكيك</span>
-        </div>
-        <div class="stat-box">
-          <strong>مختبر</strong>
-          <span>تجارب محاكاة حية</span>
-        </div>
-        <div class="stat-box">
-          <strong>تفاعلي</strong>
-          <span>بطاقات واختبارات فورية</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- قسم المقررات -->
-    <section id="coursesSection" class="courses-section">
-      <div class="section-head">
-        <div>
-          <span class="mini-label">المكتبة التفاعلية</span>
-          <h2>المقررات الدراسية المعتمدة</h2>
-        </div>
-        <span class="progress-summary" id="homeProgressBadge">إنجازك في أحياء ١: 0%</span>
-      </div>
-
-      <div class="courses-grid">
-        <article class="course-card active-course" onclick="openCourse('bio1')">
-          <div class="card-top">
-            <span class="course-icon">🔬</span>
-            <span class="status ready">متاح الآن · الفصل ١ كامل</span>
+    <section class="view" id="view-home">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="pill">✦ منصة تفاعلية للمرحلة الثانوية</span>
+          <h1>الأحياء كما<br><span class="grad">لم ترها من قبل</span></h1>
+          <p>شرح منظم، ومجسمات ثلاثية الأبعاد، وبطاقات استذكار واختبارات تتابع إنجازك خطوة بخطوة.</p>
+          <div class="hero-actions">
+            <button class="btn primary" data-act="to-courses">استكشف المقررات</button>
+            <a class="btn ghost" id="resumeBtn" href="#/" hidden>تابع من حيث توقفت</a>
           </div>
+          <div class="teacher">
+            <span class="avatar">و</span>
+            <span><small>إشراف</small><b>الأستاذ وليد أمير العبدلي</b></span>
+          </div>
+        </div>
+        <div class="stage" id="stage" aria-hidden="true">
+          <div class="halo"></div>
+          <canvas id="helix"></canvas>
+          <div class="float f1"><span>🔬</span> مختبر ثلاثي الأبعاد</div>
+          <div class="float f2"><span>🃏</span> بطاقات استذكار</div>
+          <div class="float f3"><span>🎯</span> اختبارات تفاعلية</div>
+        </div>
+      </div>
+
+      <div class="section-head" id="courses">
+        <h2>المقررات الدراسية</h2>
+        <p>اختر مقررك وابدأ رحلتك</p>
+      </div>
+      <div class="courses">
+        <a class="course reveal tilt" href="#/course/bio1" data-course="bio1" data-src="data/bio1.json">
+          <span class="badge on">متاح</span>
+          <span class="course-icon">🧫</span>
           <h3>أحياء ١</h3>
-          <p>دراسة الحياة، طبيعة العلم وطرائقه، تنظيم تنوع الحياة، البكتيريا والفيروسات، الطلائعيات والفطريات.</p>
-          <div class="course-progress">
-            <div class="progress-track"><div class="progress-fill" id="bio1Bar" style="width:0%"></div></div>
-            <span id="bio1Text">0 من 2 دروس مكتملة</span>
-          </div>
-          <div class="card-footer">
-            <span>دخول الاستوديو التفاعلي</span>
-            <span class="arrow">←</span>
-          </div>
-        </article>
-
-        <article class="course-card locked" onclick="showToast('مقرر أحياء ٢-١ قيد التجهيز وسيُتاح قريباً')">
-          <div class="card-top">
-            <span class="course-icon">🦅</span>
-            <span class="status soon">قريباً</span>
-          </div>
+          <p class="course-meta">ادخل إلى المقرر</p>
+          <div class="bar"><i></i></div>
+          <span class="course-go">ابدأ التعلّم <svg><use href="#i-next"/></svg></span>
+        </a>
+        <div class="course soon reveal" aria-disabled="true">
+          <span class="badge">قريباً</span>
+          <span class="course-icon">🧬</span>
           <h3>أحياء ٢-١</h3>
-          <p>مملكة الحيوان، الديدان والرخويات، المفصليات، الأسماك والبرمائيات، الزواحف والطيور، والثدييات.</p>
-          <div class="card-footer">
-            <span>قيد التطوير</span>
-            <span class="arrow">🔒</span>
-          </div>
-        </article>
-
-        <article class="course-card locked" onclick="showToast('مقرر أحياء ٢-٢ قيد التجهيز وسيُتاح قريباً')">
-          <div class="card-top">
-            <span class="course-icon">🫀</span>
-            <span class="status soon">قريباً</span>
-          </div>
+          <p class="course-meta">يجري إعداده</p>
+        </div>
+        <div class="course soon reveal" aria-disabled="true">
+          <span class="badge">قريباً</span>
+          <span class="course-icon">🫀</span>
           <h3>أحياء ٢-٢</h3>
-          <p>أجهزة جسم الإنسان، الجهاز العصبي، الدوري والتنفسي، الهضمي والغدد الصم، والمناعة.</p>
-          <div class="card-footer">
-            <span>قيد التطوير</span>
-            <span class="arrow">🔒</span>
-          </div>
-        </article>
-
-        <article class="course-card locked" onclick="showToast('مقرر علم البيئة قيد التجهيز وسيُتاح قريباً')">
-          <div class="card-top">
-            <span class="course-icon">🌿</span>
-            <span class="status soon">قريباً</span>
-          </div>
+          <p class="course-meta">يجري إعداده</p>
+        </div>
+        <div class="course soon reveal" aria-disabled="true">
+          <span class="badge">قريباً</span>
+          <span class="course-icon">🌿</span>
           <h3>علم البيئة</h3>
-          <p>مبادئ علم البيئة، المجتمعات والمناطق الحيوية، الجماعات، التنوع الحيوي، وسلوك الحيوان.</p>
-          <div class="card-footer">
-            <span>قيد التطوير</span>
-            <span class="arrow">🔒</span>
-          </div>
-        </article>
+          <p class="course-meta">يجري إعداده</p>
+        </div>
       </div>
+      <footer class="footer">مناهج الأحياء السعودية · إشراف الأستاذ وليد أمير العبدلي</footer>
     </section>
 
-    <footer class="site-footer">
-      <p>منصة مناهج الأحياء السعودية التفاعلية · إشراف وإعداد الأستاذ <strong>وليد أمير العبدلي</strong></p>
-    </footer>
+    <section class="view" id="view-course" hidden></section>
+    <section class="view" id="view-lesson" hidden></section>
   </main>
 
-  <!-- استوديو العرض التفاعلي للدرس -->
-  <section id="lessonView" class="studio-wrap hidden">
-    <!-- شريط التحكم العائم HUD -->
-    <div class="studio-hud">
-      <div class="hud-right">
-        <button class="hud-btn" onclick="goHome()">→ المقررات</button>
-        <button class="hud-btn mobile-only" onclick="toggleMobileSidebar()">☰ الفصول</button>
-        <span class="hud-breadcrumb" id="hudBreadcrumb">أحياء ١</span>
+  <div class="overlay" id="searchOverlay" hidden>
+    <div class="search-box" role="dialog" aria-modal="true" aria-label="البحث">
+      <div class="search-input">
+        <svg><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" placeholder="ابحث عن درس أو مصطلح أو سؤال…" autocomplete="off">
+        <button class="hud-btn" data-act="close-search" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
       </div>
-      <div class="hud-left">
-        <button class="hud-btn" id="readingBtn" onclick="toggleReadingMode()" title="إخفاء القائمة للتركيز">📖 وضع التركيز</button>
-        <button class="hud-btn" onclick="changeFontSize(2)" title="تكبير الخط">A+</button>
-        <button class="hud-btn" onclick="changeFontSize(-2)" title="تصغير الخط">A-</button>
-        <button class="hud-btn" onclick="toggleFullscreen()" title="ملء الشاشة">⛶</button>
-      </div>
-    </div>
-
-    <div class="studio-layout">
-      <!-- القائمة الجانبية للفصول -->
-      <aside class="studio-sidebar" id="lessonSidebar">
-        <div class="sidebar-header">
-          <strong id="sidebarCourseTitle">أحياء ١</strong>
-          <button class="close-drawer mobile-only" onclick="toggleMobileSidebar()">✕</button>
-        </div>
-        <div class="search-wrap">
-          <input type="search" id="searchInput" class="search-input" placeholder="🔍 ابحث في الدروس أو المصطلحات..." oninput="filterLessons(this.value)">
-        </div>
-        <div class="sidebar-progress">
-          <div class="sp-label"><span>تقدمك في المقرر</span><strong id="sidebarPct">0%</strong></div>
-          <div class="progress-track"><div class="progress-fill" id="sidebarBar" style="width:0%"></div></div>
-        </div>
-        <div id="chaptersNav"></div>
-      </aside>
-
-      <div class="drawer-backdrop hidden" id="drawerBackdrop" onclick="toggleMobileSidebar()"></div>
-
-      <!-- مسرح عرض الدرس -->
-      <main class="studio-stage">
-        <div id="lessonHeader"></div>
-
-        <!-- تبويبات محطات الدرس -->
-        <div class="stage-tabs" role="tablist">
-          <button class="stage-tab active" data-tab="study" onclick="switchTab('study')">📖 الشرح والمقارنات</button>
-          <button class="stage-tab" data-tab="lab" onclick="switchTab('lab')">🧬 مختبر 3D والتجربة</button>
-          <button class="stage-tab" data-tab="cards" onclick="switchTab('cards')">🃏 البطاقات وحلول الكتاب</button>
-          <button class="stage-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 الاختبار الذكي</button>
-        </div>
-
-        <!-- محتوى المحطة النشطة -->
-        <article class="stage-body" id="stageBody"></article>
-
-        <!-- شريط تقليب الدروس السفلي -->
-        <div class="pager-bar">
-          <button class="pager-btn" id="prevLessonBtn" onclick="navigateLesson(-1)">→ الدرس السابق</button>
-          <span class="pager-hint">استخدم الأسهم ← → للتنقل السريع</span>
-          <button class="pager-btn primary" id="nextLessonBtn" onclick="navigateLesson(1)">الدرس التالي ←</button>
-        </div>
-      </main>
-    </div>
-  </section>
-
-  <!-- نافذة المصطلح العلمي -->
-  <div id="termModal" class="modal hidden" onclick="closeModal('termModal', event)">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span class="modal-tag">مصطلح علمي معتمد</span>
-        <button class="close-btn" onclick="closeModal('termModal')">✕</button>
-      </div>
-      <h3 id="modalTitle"></h3>
-      <p id="modalDesc"></p>
+      <div id="searchResults" class="search-results"></div>
     </div>
   </div>
 
-  <!-- نافذة عن المشروع / عن المعلم -->
-  <div id="infoModal" class="modal hidden" onclick="closeModal('infoModal', event)">
-    <div class="modal-box wide">
-      <div class="modal-header">
-        <span class="modal-tag" id="infoTag">معلومات</span>
-        <button class="close-btn" onclick="closeModal('infoModal')">✕</button>
-      </div>
-      <h3 id="infoTitle"></h3>
-      <div id="infoContent" class="info-content"></div>
-    </div>
+  <div class="popover" id="popover" role="dialog" aria-labelledby="popTitle" hidden>
+    <button class="pop-close" data-act="close-pop" aria-label="إغلاق"><svg><use href="#i-close"/></svg></button>
+    <small>مصطلح علمي</small>
+    <h4 id="popTitle"></h4>
+    <p id="popBody"></p>
   </div>
 
-  <!-- إشعار سريع -->
-  <div id="toast" class="toast hidden"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- قالب تجربة الاتزان الداخلي -->
+  <template id="tpl-homeostasis">
+    <div class="panel-card sim">
+      <header class="card-head">
+        <span class="head-icon">🌡️</span>
+        <div><h3>محاكي الاتزان الداخلي</h3><p>غيّر الظروف وراقب كيف يستجيب الجسم (محاكاة مبسطة)</p></div>
+      </header>
+      <div class="sim-grid">
+        <div class="sim-controls">
+          <label>حرارة البيئة: <b data-out="env">24°</b>
+            <input type="range" data-in="env" min="-5" max="45" value="24">
+          </label>
+          <label>مستوى النشاط
+            <div class="segmented" data-in="activity">
+              <button type="button" class="active" data-v="0">راحة</button>
+              <button type="button" data-v="1">مشي</button>
+              <button type="button" data-v="2">جري</button>
+            </div>
+          </label>
+          <div class="meters">
+            <div class="meter"><span>التعرّق</span><div class="bar"><i data-m="sweat"></i></div></div>
+            <div class="meter"><span>الارتعاش</span><div class="bar"><i data-m="shiver"></i></div></div>
+            <div class="meter"><span>توسّع الأوعية الجلدية</span><div class="bar"><i data-m="vessel"></i></div></div>
+            <div class="meter"><span>سرعة التنفس</span><div class="bar"><i data-m="breath"></i></div></div>
+          </div>
+        </div>
+        <div class="sim-view">
+          <div class="dial"><div><b data-out="body">37.0°</b><small>حرارة الجسم</small></div></div>
+          <p class="sim-status" data-out="status"
+             data-hot="الجسم يتخلص من الحرارة الزائدة بالتعرّق وتوسّع الأوعية."
+             data-cold="الجسم يحافظ على حرارته بالارتعاش وتضيّق الأوعية."
+             data-ok="الجسم في حالة اتزان مريحة."></p>
+          <div class="loop"><span>منبّه</span><i></i><span>مستقبِل</span><i></i><span>مركز تحكم</span><i></i><span>استجابة</span></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- قالب دفتر التجربة العلمية -->
+  <template id="tpl-experiment">
+    <div class="panel-card notebook">
+      <header class="card-head">
+        <span class="head-icon">🧪</span>
+        <div><h3>دفتر تجربتك العلمية</h3><p>اتبع خطوات الطريقة العلمية، ويُحفظ ما تكتبه على جهازك</p></div>
+      </header>
+      <div class="bar"><i data-exp-bar></i></div>
+      <ol class="steps">
+        <li><label>الملاحظة والسؤال<textarea data-k="observe" rows="2" placeholder="ماذا لاحظت؟ وما سؤالك؟"></textarea></label></li>
+        <li><label>الفرضية<textarea data-k="hypothesis" rows="2" placeholder="إذا… فإن…"></textarea></label></li>
+        <li><label>المتغيرات<textarea data-k="variables" rows="2" placeholder="المستقل، التابع، والثوابت"></textarea></label></li>
+        <li><label>البيانات والنتائج<textarea data-k="data" rows="3" placeholder="سجّل قياساتك"></textarea></label></li>
+        <li><label>الاستنتاج<textarea data-k="conclusion" rows="2" placeholder="هل دعمت النتائج فرضيتك؟"></textarea></label></li>
+      </ol>
+      <div class="row-actions">
+        <button type="button" class="btn primary sm" data-exp="copy">نسخ التقرير</button>
+        <button type="button" class="btn ghost sm" data-exp="reset">مسح</button>
+      </div>
+    </div>
+  </template>
+
+  <noscript><p style="padding:2rem;text-align:center">يلزم تفعيل JavaScript لعرض الدروس.</p></noscript>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="js/viewer3d.js"></script>
