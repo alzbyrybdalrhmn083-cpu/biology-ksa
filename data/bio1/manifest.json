@@ -1,0 +1,21 @@
+{
+  "id": "bio1",
+  "title": "أحياء ١",
+  "edition": "طبعة 1448هـ — 2026م (نظام المسارات)",
+  "fullBookUrl": "",
+  "chapterFiles": [
+    "data/bio1/ch1.json"
+  ],
+  "downloads": [
+    {
+      "label": "الفصل الأول: دراسة الحياة (ص 10 – 35)",
+      "file": "assets/books/ch1.pdf",
+      "available": true
+    },
+    {
+      "label": "الفصل الثاني: تنظيم تنوع الحياة",
+      "file": "assets/books/ch2.pdf",
+      "available": false
+    }
+  ]
+}
