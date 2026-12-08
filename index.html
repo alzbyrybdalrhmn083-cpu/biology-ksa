@@ -1,33 +1,113 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مناهج الأحياء السعودية</title>
-  <style>
-    body {
-      margin: 0; font-family: system-ui, -apple-system, sans-serif;
-      background: #071915; color: #ecfdf5;
-      display: flex; align-items: center; justify-content: center;
-      min-height: 100vh; text-align: center; padding: 20px;
-    }
-    .card {
-      background: #0c2923; border: 1px solid #10b98144;
-      padding: 40px 30px; border-radius: 20px; max-width: 500px;
-    }
-    h1 { color: #34d399; margin-bottom: 10px; }
-    p { color: #a7f3d0; line-height: 1.7; }
-    .badge {
-      display: inline-block; margin-top: 15px; padding: 6px 14px;
-      background: #10b98122; color: #6ee7b7; border-radius: 99px; font-size: 14px;
-    }
-  </style>
+  <title>مناهج الأحياء السعودية | أ. وليد أمير العبدلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="card">
-    <h1>مناهج الأحياء السعودية</h1>
-    <p>منصة تعليمية تفاعلية ثلاثية الأبعاد للمرحلة الثانوية<br>إعداد الأستاذ / وليد أمير العبدلي</p>
-    <div class="badge">المرحلة التجريبية — جاري التجهيز</div>
+
+  <!-- الشريط العلوي -->
+  <header class="navbar">
+    <div class="nav-brand" onclick="goHome()">
+      <span class="logo-dot">🧬</span>
+      <div>
+        <strong>مناهج الأحياء السعودية</strong>
+        <small>إعداد أ. وليد أمير العبدلي</small>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="goHome()" title="الرئيسية">🏠 الرئيسية</button>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="تبديل المظهر">☀️ نهاري</button>
+    </div>
+  </header>
+
+  <!-- الشاشة الرئيسية -->
+  <main id="homeView" class="container">
+    <section class="hero">
+      <span class="pill">المرحلة الثانوية · المملكة العربية السعودية</span>
+      <h1>مناهج الأحياء السعودية التفاعلية</h1>
+      <p>دروس مطابقة للكتاب المدرسي، بطاقات مفاهيم فورية، حلول التقويم، واختبارات تفاعلية سريعة على الجوال والكمبيوتر.</p>
+      <div class="teacher-badge">إشراف وإعداد الأستاذ / <strong>وليد أمير العبدلي</strong></div>
+    </section>
+
+    <section class="courses-section">
+      <h2 class="section-title">اختر المقرر الدراسي</h2>
+      <div class="courses-grid">
+        <div class="course-card active-course" onclick="openCourse('bio1')">
+          <span class="status ready">متاح — نسخة تجريبية</span>
+          <h3>أحياء ١</h3>
+          <p>دراسة الحياة، تنظيم تنوع الحياة، البكتيريا والفيروسات، الطلائعيات والفطريات.</p>
+          <span class="card-link">دخول المقرر ←</span>
+        </div>
+
+        <div class="course-card coming-soon" onclick="showToast('مقرر أحياء ٢-١ قيد الإعداد وسيُضاف قريباً')">
+          <span class="status soon">قريباً</span>
+          <h3>أحياء ٢-١</h3>
+          <p>مملكة الحيوان، الأسماك والبرمائيات، الزواحف والطيور، والثدييات.</p>
+          <span class="card-link">قيد التجهيز</span>
+        </div>
+
+        <div class="course-card coming-soon" onclick="showToast('مقرر أحياء ٢-٢ قيد الإعداد وسيُضاف قريباً')">
+          <span class="status soon">قريباً</span>
+          <h3>أحياء ٢-٢</h3>
+          <p>أجهزة جسم الإنسان، التنظيم الداخلي، والمناعة.</p>
+          <span class="card-link">قيد التجهيز</span>
+        </div>
+
+        <div class="course-card coming-soon" onclick="showToast('مقرر علم البيئة قيد الإعداد وسيُضاف قريباً')">
+          <span class="status soon">قريباً</span>
+          <h3>علم البيئة</h3>
+          <p>مبادئ علم البيئة، المجتمعات الحيوية، التنوع الحيوي، وسلوك الحيوان.</p>
+          <span class="card-link">قيد التجهيز</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- شاشة عرض الدرس التفاعلي -->
+  <section id="lessonView" class="container hidden">
+    <!-- شريط أدوات الدرس -->
+    <div class="toolbar">
+      <button class="tool-btn" onclick="goHome()">→ المقررات</button>
+      <div class="tool-group">
+        <button class="tool-btn" onclick="toggleReadingMode()">📖 وضع القراءة</button>
+        <button class="tool-btn" onclick="changeFontSize(2)">A+</button>
+        <button class="tool-btn" onclick="changeFontSize(-2)">A-</button>
+        <button class="tool-btn" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- قائمة الدروس الجانبية -->
+      <aside class="sidebar" id="lessonSidebar">
+        <h3>الفصل الأول: دراسة الحياة</h3>
+        <ul id="lessonsList"></ul>
+      </aside>
+
+      <!-- محتوى الدرس -->
+      <article class="lesson-content" id="lessonContent"></article>
+    </div>
+  </section>
+
+  <!-- بطاقة تعريف المصطلح المنبثقة -->
+  <div id="termModal" class="modal hidden" onclick="closeTermModal(event)">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span class="modal-tag">مصطلح علمي</span>
+        <button class="close-btn" onclick="closeTermModal()">✕</button>
+      </div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+    </div>
   </div>
+
+  <!-- إشعار سريع -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
 </body>
 </html>
