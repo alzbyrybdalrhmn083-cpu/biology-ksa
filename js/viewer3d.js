@@ -7,6 +7,179 @@ const bio3dState = {
   xray: false
 };
 
+function injectBio3DStyles() {
+  if (document.getElementById("bio3d-pro-styles")) return;
+  const style = document.createElement("style");
+  style.id = "bio3d-pro-styles";
+  style.textContent = `
+    #viewer3dMount {
+      display: block !important;
+      height: auto !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      overflow: visible !important;
+      box-shadow: none !important;
+    }
+    .viewer3d-card {
+      direction: rtl;
+      text-align: right;
+      background: linear-gradient(165deg, #071e18 0%, #04130f 100%);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 18px;
+      overflow: hidden;
+      color: #ecfdf5;
+      font-family: inherit;
+      box-shadow: 0 16px 40px rgba(3, 18, 14, 0.22);
+    }
+    .viewer3d-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.14);
+    }
+    .viewer3d-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .viewer3d-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+    .viewer3d-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .v3d-btn {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: #e6fffa;
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.4;
+    }
+    .v3d-btn:hover {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #34d399;
+      color: #ffffff;
+    }
+    .v3d-btn.active {
+      background: #10b981;
+      border-color: #34d399;
+      color: #031510;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .viewer3d-stage {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      background: radial-gradient(circle at 50% 45%, #0f3f33 0%, #061b15 65%, #030e0b 100%);
+      touch-action: none;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .viewer3d-stage:active { cursor: grabbing; }
+    .viewer3d-stage canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .viewer3d-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(3, 14, 11, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      color: #a7f3d0;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .viewer3d-footer {
+      padding: 14px 16px 16px;
+      background: rgba(3, 14, 11, 0.85);
+      border-top: 1px solid rgba(52, 211, 153, 0.14);
+    }
+    .viewer3d-parts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .part-chip {
+      appearance: none;
+      background: rgba(16, 185, 129, 0.08);
+      color: #d1fae5;
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .part-chip:hover {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #34d399;
+    }
+    .part-chip.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: #34d399;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+    }
+    .viewer3d-info {
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.16);
+      border-right: 4px solid #10b981;
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: #e6fffa;
+    }
+    .viewer3d-info strong { color: #6ee7b7; }
+    @media (max-width: 640px) {
+      .viewer3d-stage { height: 310px; }
+      .viewer3d-hint { font-size: 11px; padding: 4px 10px; }
+      .v3d-btn { padding: 5px 9px; font-size: 12px; }
+      .part-chip { padding: 6px 11px; font-size: 12.5px; }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 function destroyBio3DViewer() {
   if (bio3dState.animId) {
     cancelAnimationFrame(bio3dState.animId);
@@ -24,11 +197,13 @@ function destroyBio3DViewer() {
 
 function initBio3DViewer(containerId, modelType, title) {
   destroyBio3DViewer();
+  injectBio3DStyles();
+
   const host = document.getElementById(containerId);
   if (!host) return;
 
   if (typeof THREE === "undefined") {
-    host.innerHTML = `<div class="viewer3d-card"><p>تعذّر تحميل محرك الـ 3D. تحقق من الاتصال بالإنترنت.</p></div>`;
+    host.innerHTML = `<div class="viewer3d-card" style="padding:20px;"><p>تعذّر تحميل محرك الـ 3D. تحقق من الاتصال بالإنترنت.</p></div>`;
     return;
   }
 
@@ -39,49 +214,53 @@ function initBio3DViewer(containerId, modelType, title) {
   host.innerHTML = `
     <div class="viewer3d-card">
       <div class="viewer3d-head">
-        <div>
-          <span class="viewer3d-badge">استوديو المجسمات ثلاثية الأبعاد (WebGL 3D)</span>
-          <h4>${title || "مجسم أحياء ثلاثي الأبعاد"}</h4>
-        </div>
+        <span class="viewer3d-badge">مختبر 3D التفاعلي</span>
         <div class="viewer3d-controls">
-          <button class="v3d-btn" id="v3dExplode" title="تفكيك الأجزاء للفحص">🧩 تفكيك</button>
-          <button class="v3d-btn" id="v3dXray" title="وضع الأشعة السينية">🩻 أشعة</button>
-          <button class="v3d-btn" id="v3dToggleRot">⏸ إيقاف</button>
-          <button class="v3d-btn" id="v3dSnap" title="حفظ صورة للمجسم">📸 صورة</button>
-          <button class="v3d-btn" id="v3dReset" title="إعادة ضبط">↺</button>
+          <button class="v3d-btn" id="v3dExplode" type="button">🧩 تفكيك</button>
+          <button class="v3d-btn" id="v3dXray" type="button">🩻 أشعة</button>
+          <button class="v3d-btn" id="v3dToggleRot" type="button">⏸ إيقاف</button>
+          <button class="v3d-btn" id="v3dZoomIn" type="button" title="تكبير">+</button>
+          <button class="v3d-btn" id="v3dZoomOut" type="button" title="تصغير">-</button>
+          <button class="v3d-btn" id="v3dSnap" type="button" title="حفظ صورة">📸</button>
+          <button class="v3d-btn" id="v3dReset" type="button" title="إعادة ضبط">↺</button>
         </div>
       </div>
 
       <div class="viewer3d-stage" id="v3dStage">
-        <span class="viewer3d-hint">اسحب لتدوير المجسم 360° · اضغط «تفكيك» لفحص التراكيب الداخلية</span>
+        <span class="viewer3d-hint">اسحب لتدوير المجسم 360° · جرّب «تفكيك» لفحص التراكيب</span>
       </div>
 
-      <div class="viewer3d-parts" id="v3dParts"></div>
-      <div class="viewer3d-info" id="v3dInfo">اختر أي تركيب من الأزرار بالأعلى لتمييزه داخل المجسم وعرض وظيفته العلمية.</div>
+      <div class="viewer3d-footer">
+        <div class="viewer3d-parts" id="v3dParts"></div>
+        <div class="viewer3d-info" id="v3dInfo">اختر أي تركيب بالأعلى لتمييزه داخل المجسم وقراءة وظيفته العلمية.</div>
+      </div>
     </div>
   `;
 
   const stage = document.getElementById("v3dStage");
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(44, stage.clientWidth / stage.clientHeight, 0.1, 100);
-  camera.position.set(0, 0.35, 6.4);
+  const initW = stage.clientWidth || host.clientWidth || 640;
+  const initH = stage.clientHeight || 400;
+
+  const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.1, 100);
+  camera.position.set(0, 0.25, 5.2);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.setSize(initW, initH);
   stage.appendChild(renderer.domElement);
   bio3dState.renderer = renderer;
 
-  // إضاءة سينمائية ثلاثية النقاط
-  scene.add(new THREE.AmbientLight(0xd1fae5, 0.65));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
+  // إضاءة ثلاثية النقاط
+  scene.add(new THREE.AmbientLight(0xd1fae5, 0.72));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
   keyLight.position.set(6, 7, 8);
   scene.add(keyLight);
-  const fillLight = new THREE.PointLight(0x10b981, 1.1, 24);
+  const fillLight = new THREE.PointLight(0x10b981, 1.2, 24);
   fillLight.position.set(-6, -3, 5);
   scene.add(fillLight);
-  const accentLight = new THREE.PointLight(0x22d3ee, 0.8, 22);
+  const accentLight = new THREE.PointLight(0x22d3ee, 0.85, 22);
   accentLight.position.set(4, -5, -4);
   scene.add(accentLight);
 
@@ -90,7 +269,6 @@ function initBio3DViewer(containerId, modelType, title) {
 
   const parts = modelType === "dna" ? buildProDnaModel(rootGroup) : buildProCellModel(rootGroup);
 
-  // حفظ المواقع الأصلية لدعم ميزة التفكيك السلس
   parts.forEach(part => {
     part.meshes.forEach(mesh => {
       mesh.userData.origPos = mesh.position.clone();
@@ -104,12 +282,12 @@ function initBio3DViewer(containerId, modelType, title) {
   const partsBar = document.getElementById("v3dParts");
   const infoBox = document.getElementById("v3dInfo");
   const allParts = [
-    { key: "all", label: "عرض المجسم كاملاً", desc: "يمكنك تدوير المجسم بحرية، أو تفعيل «تفكيك» لمباعدة العضيات وفحصها بوضوح." },
+    { key: "all", label: "عرض المجسم كاملاً", desc: "اسحب المجسم لتدويره بحرية، أو اضغط «تفكيك» لمباعدة العضيات وفحصها بوضوح." },
     ...parts
   ];
 
   partsBar.innerHTML = allParts
-    .map((p, idx) => `<button class="part-chip ${idx === 0 ? "active" : ""}" data-key="${p.key}">${p.label}</button>`)
+    .map((p, idx) => `<button type="button" class="part-chip ${idx === 0 ? "active" : ""}" data-key="${p.key}">${p.label}</button>`)
     .join("");
 
   let selectedKey = "all";
@@ -146,7 +324,6 @@ function initBio3DViewer(containerId, modelType, title) {
     if (btn) selectPart(btn.dataset.key);
   });
 
-  // دوران سلس مع قصور ذاتي (Smooth Inertia)
   let isDragging = false;
   let prevX = 0, prevY = 0;
   let targetRotY = 0, targetRotX = 0.15;
@@ -170,19 +347,24 @@ function initBio3DViewer(containerId, modelType, title) {
   renderer.domElement.addEventListener("pointerup", endDrag);
   renderer.domElement.addEventListener("pointercancel", endDrag);
 
-  // أزرار الاستوديو
   document.getElementById("v3dExplode").onclick = (e) => {
     bio3dState.exploded = !bio3dState.exploded;
-    e.target.classList.toggle("active", bio3dState.exploded);
+    e.currentTarget.classList.toggle("active", bio3dState.exploded);
   };
   document.getElementById("v3dXray").onclick = (e) => {
     bio3dState.xray = !bio3dState.xray;
-    e.target.classList.toggle("active", bio3dState.xray);
+    e.currentTarget.classList.toggle("active", bio3dState.xray);
     applyVisualState();
   };
   document.getElementById("v3dToggleRot").onclick = (e) => {
     bio3dState.autoRotate = !bio3dState.autoRotate;
-    e.target.textContent = bio3dState.autoRotate ? "⏸ إيقاف" : "▶ دوران";
+    e.currentTarget.textContent = bio3dState.autoRotate ? "⏸ إيقاف" : "▶ دوران";
+  };
+  document.getElementById("v3dZoomIn").onclick = () => {
+    camera.position.z = Math.max(3.4, camera.position.z - 0.6);
+  };
+  document.getElementById("v3dZoomOut").onclick = () => {
+    camera.position.z = Math.min(8.2, camera.position.z + 0.6);
   };
   document.getElementById("v3dSnap").onclick = () => {
     renderer.render(scene, camera);
@@ -190,11 +372,11 @@ function initBio3DViewer(containerId, modelType, title) {
     link.download = `biology-ksa-${modelType}.png`;
     link.href = renderer.domElement.toDataURL("image/png");
     link.click();
-    if (typeof showToast === "function") showToast("تم حفظ صورة المجسم بنجاح");
   };
   document.getElementById("v3dReset").onclick = () => {
     targetRotX = 0.15;
     targetRotY = 0;
+    camera.position.set(0, 0.25, 5.2);
     bio3dState.exploded = false;
     bio3dState.xray = false;
     document.getElementById("v3dExplode").classList.remove("active");
@@ -203,12 +385,13 @@ function initBio3DViewer(containerId, modelType, title) {
   };
 
   bio3dState.resizeHandler = () => {
-    if (!stage.clientWidth) return;
+    if (!stage || !stage.clientWidth || !stage.clientHeight) return;
     camera.aspect = stage.clientWidth / stage.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(stage.clientWidth, stage.clientHeight);
   };
   window.addEventListener("resize", bio3dState.resizeHandler);
+  setTimeout(bio3dState.resizeHandler, 60);
 
   let explodeFactor = 0;
 
@@ -235,80 +418,75 @@ function initBio3DViewer(containerId, modelType, title) {
   animate();
 }
 
-// مجسم 1: الخلية الحيوانية المتقدمة
 function buildProCellModel(group) {
   const membrane = new THREE.Mesh(
-    new THREE.SphereGeometry(2.15, 40, 32),
+    new THREE.SphereGeometry(2.1, 44, 34),
     new THREE.MeshPhongMaterial({
-      color: 0x10b981, transparent: true, opacity: 0.2, shininess: 100,
-      depthWrite: false, side: THREE.DoubleSide, emissive: 0x059669, emissiveIntensity: 0.16
+      color: 0x10b981, transparent: true, opacity: 0.22, shininess: 110,
+      depthWrite: false, side: THREE.DoubleSide, emissive: 0x059669, emissiveIntensity: 0.18
     })
   );
-  membrane.userData = { baseOpacity: 0.2, baseEmissive: 0.16, explodeVec: new THREE.Vector3(0, 0, 0) };
+  membrane.userData = { baseOpacity: 0.22, baseEmissive: 0.18, explodeVec: new THREE.Vector3(0, 0, 0) };
   group.add(membrane);
 
   const wire = new THREE.Mesh(
-    new THREE.SphereGeometry(2.18, 22, 16),
+    new THREE.SphereGeometry(2.13, 22, 16),
     new THREE.MeshBasicMaterial({ color: 0x34d399, wireframe: true, transparent: true, opacity: 0.08 })
   );
   wire.userData = { baseOpacity: 0.08, isWireframe: true, explodeVec: new THREE.Vector3(0, 0, 0) };
   group.add(wire);
 
-  // النواة والنوية
   const nucleus = new THREE.Mesh(
     new THREE.SphereGeometry(0.72, 32, 24),
-    new THREE.MeshPhongMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.88, emissive: 0x6d28d9, emissiveIntensity: 0.24, shininess: 80 })
+    new THREE.MeshPhongMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.9, emissive: 0x6d28d9, emissiveIntensity: 0.25, shininess: 85 })
   );
   nucleus.position.set(0, 0.1, 0);
-  nucleus.userData = { baseOpacity: 0.88, baseEmissive: 0.24, explodeVec: new THREE.Vector3(0, 0.35, 0) };
+  nucleus.userData = { baseOpacity: 0.9, baseEmissive: 0.25, explodeVec: new THREE.Vector3(0, 0.35, 0) };
   group.add(nucleus);
 
   const nucleolus = new THREE.Mesh(
     new THREE.SphereGeometry(0.28, 20, 16),
-    new THREE.MeshPhongMaterial({ color: 0xe879f9, transparent: true, opacity: 0.96, emissive: 0xc026d3, emissiveIntensity: 0.3 })
+    new THREE.MeshPhongMaterial({ color: 0xe879f9, transparent: true, opacity: 0.96, emissive: 0xc026d3, emissiveIntensity: 0.32 })
   );
   nucleolus.position.set(0.12, 0.16, 0.12);
-  nucleolus.userData = { baseOpacity: 0.96, baseEmissive: 0.3, explodeVec: new THREE.Vector3(0.15, 0.45, 0.15) };
+  nucleolus.userData = { baseOpacity: 0.96, baseEmissive: 0.32, explodeVec: new THREE.Vector3(0.15, 0.45, 0.15) };
   group.add(nucleolus);
 
-  // الشبكة الإندوبلازمية (حلقات محيطة بالنواة)
   const erMeshes = [];
   [0.98, 1.15].forEach((rad, i) => {
     const er = new THREE.Mesh(
-      new THREE.TorusGeometry(rad, 0.065, 14, 48, Math.PI * 1.45),
-      new THREE.MeshPhongMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.86, emissive: 0x0891b2, emissiveIntensity: 0.2 })
+      new THREE.TorusGeometry(rad, 0.068, 14, 48, Math.PI * 1.45),
+      new THREE.MeshPhongMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.88, emissive: 0x0891b2, emissiveIntensity: 0.22 })
     );
     er.position.set(0, 0.1, 0);
     er.rotation.set(0.7 + i * 0.5, 0.4 * i, 0.3);
-    er.userData = { baseOpacity: 0.86, baseEmissive: 0.2, explodeVec: new THREE.Vector3(0, -0.55 - i * 0.25, 0.4) };
+    er.userData = { baseOpacity: 0.88, baseEmissive: 0.22, explodeVec: new THREE.Vector3(0, -0.55 - i * 0.25, 0.4) };
     group.add(er);
     erMeshes.push(er);
   });
 
-  // الميتوكوندريا
   const mitoMeshes = [];
   [[1.15, 0.55, 0.48, 0.5, 0.8], [-1.18, -0.42, 0.55, -0.4, 0.3], [0.58, -1.08, -0.62, 0.7, -0.5], [-0.72, 0.88, -0.72, 0.2, 1.1]].forEach(([x, y, z, rx, rz]) => {
     const m = new THREE.Mesh(
       new THREE.SphereGeometry(0.24, 22, 16),
-      new THREE.MeshPhongMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.94, emissive: 0xd97706, emissiveIntensity: 0.22, shininess: 70 })
+      new THREE.MeshPhongMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.95, emissive: 0xd97706, emissiveIntensity: 0.24, shininess: 75 })
     );
     m.scale.set(1.78, 0.82, 0.82);
     m.position.set(x, y, z);
     m.rotation.set(rx, 0, rz);
-    m.userData = { baseOpacity: 0.94, baseEmissive: 0.22 };
+    m.userData = { baseOpacity: 0.95, baseEmissive: 0.24 };
     group.add(m);
     mitoMeshes.push(m);
   });
 
-  // الرايبوسومات
   const riboMeshes = [];
   [[0.92,-0.2,1.12],[-0.82,0.3,1.22],[0.2,1.38,0.6],[-0.4,-1.28,0.72],[1.32,0.1,-0.52],[-1.32,-0.1,-0.42],[0.42,0.92,-1.12],[-0.92,-0.82,-0.92],[0.12,-0.62,1.42],[-0.32,1.12,-0.82]].forEach(([x, y, z]) => {
     const r = new THREE.Mesh(
-      new THREE.SphereGeometry(0.085, 12, 12),
-      new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92, emissive: 0x0284c7, emissiveIntensity: 0.25 })
+      new THREE.SphereGeometry(0.088, 12, 12),
+      new THREE.MeshPhongMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.94, emissive: 0x0284c7, emissiveIntensity: 0.28 })
     );
     r.position.set(x, y, z);
-    r.userData = { baseOpacity: 0.92, baseEmissive: 0.25 };
+    r.userData = { baseOpacity: 0.94, baseEmissive: 0.28 };
     group.add(r);
     riboMeshes.push(r);
   });
@@ -322,10 +500,9 @@ function buildProCellModel(group) {
   ];
 }
 
-// مجسم 2: جزيء DNA المتقدم
 function buildProDnaModel(group) {
   const backboneMeshes = [], baseMeshes = [], bondMeshes = [];
-  const steps = 18, radius = 1.08, heightStep = 0.25;
+  const steps = 18, radius = 1.05, heightStep = 0.24;
 
   for (let i = 0; i < steps; i++) {
     const y = (i - (steps - 1) / 2) * heightStep;
@@ -371,55 +548,4 @@ function buildProDnaModel(group) {
     { key: "bases", label: "القواعد النيتروجينية (A-T / C-G)", desc: "حروف الشفرة الوراثية؛ يرتبط الأدينين (A) بالثايمين (T) والسايتوسين (C) بالجوانين (G).", meshes: baseMeshes },
     { key: "bonds", label: "الروابط الهيدروجينية", desc: "روابط كيميائية وسطية تجمع شريطي الـ DNA معاً وتسمح بانفصالهما بسهولة أثناء التضاعف.", meshes: bondMeshes }
   ];
-}
-
-// خلفية الجزيئات الحيوية الخفيفة (2D Canvas)
-function initBioParticles() {
-  const canvas = document.getElementById("bgCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  let w = 0, h = 0;
-
-  function resize() {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  const count = Math.min(36, Math.floor(window.innerWidth / 38));
-  const dots = Array.from({ length: count }, () => ({
-    x: Math.random() * w, y: Math.random() * h,
-    r: 1.8 + Math.random() * 2.6,
-    vx: (Math.random() - 0.5) * 0.35,
-    vy: (Math.random() - 0.5) * 0.35
-  }));
-
-  function loop() {
-    ctx.clearRect(0, 0, w, h);
-    dots.forEach((d, i) => {
-      d.x += d.vx; d.y += d.vy;
-      if (d.x < 0 || d.x > w) d.vx *= -1;
-      if (d.y < 0 || d.y > h) d.vy *= -1;
-
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(52, 211, 153, 0.35)";
-      ctx.fill();
-
-      for (let j = i + 1; j < dots.length; j++) {
-        const d2 = dots[j];
-        const dist = Math.hypot(d.x - d2.x, d.y - d2.y);
-        if (dist < 130) {
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d2.x, d2.y);
-          ctx.strokeStyle = `rgba(16, 185, 129, ${(1 - dist / 130) * 0.14})`;
-          ctx.stroke();
-        }
-      }
-    });
-    requestAnimationFrame(loop);
-  }
-  loop();
 }
