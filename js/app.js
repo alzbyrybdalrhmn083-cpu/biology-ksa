@@ -3,7 +3,6 @@ let currentLessonTerms = {};
 let activeLessonId = null;
 let currentFontSize = 18;
 
-// فتح مقرر وتحميل بياناته من مجلد data/
 async function openCourse(courseId) {
   try {
     const res = await fetch(`data/${courseId}.json`);
@@ -21,20 +20,19 @@ async function openCourse(courseId) {
     }
     window.scrollTo(0, 0);
   } catch (err) {
-    showToast("تأكد من فتح الموقع من رابط Cloudflare (أو Live Server) لقراءة ملفات البيانات");
+    showToast("تأكد من وجود ملف data/bio1.json ورفعه على GitHub");
     console.error(err);
   }
 }
 
 function goHome() {
-  destroyBio3DViewer();
+  if (typeof destroyBio3DViewer === "function") destroyBio3DViewer();
   document.getElementById("lessonView").classList.add("hidden");
   document.getElementById("homeView").classList.remove("hidden");
   document.body.classList.remove("reading-mode");
   window.scrollTo(0, 0);
 }
 
-// بناء قائمة الفصول والدروس في الشريط الجانبي
 function renderSidebar(chapters) {
   const nav = document.getElementById("chaptersNav");
   if (!chapters.length) {
@@ -56,7 +54,6 @@ function renderSidebar(chapters) {
   `).join("");
 }
 
-// البحث الفوري في الدروس والمصطلحات
 function filterLessons(query) {
   if (!currentCourse) return;
   const q = query.trim().toLowerCase();
@@ -83,7 +80,6 @@ function filterLessons(query) {
   renderSidebar(filtered);
 }
 
-// البحث عن الدرس بالمعرف وعرضه
 function findLessonById(lessonId) {
   if (!currentCourse) return null;
   for (const ch of currentCourse.chapters) {
@@ -96,8 +92,8 @@ function findLessonById(lessonId) {
 function formatParagraphs(paragraphs) {
   return (paragraphs || []).map(p => {
     const parsed = p.replace(/\[\[(.*?)\]\]/g, (_, termName) => {
-      const safeAttr = termName.replace(/"/g, """);
-      return `<span class="term-chip" data-term="${safeAttr}">${termName}</span>`;
+      const encoded = encodeURIComponent(termName);
+      return `<span class="term-chip" data-term="${encoded}">${termName}</span>`;
     });
     return `<p>${parsed}</p>`;
   }).join("");
@@ -147,18 +143,17 @@ function loadLesson(lessonId) {
     ${quizHtml}
   `;
 
-  if (lesson.model3d) {
+  if (lesson.model3d && typeof initBio3DViewer === "function") {
     initBio3DViewer("viewer3dMount", lesson.model3d, lesson.modelTitle);
-  } else {
+  } else if (typeof destroyBio3DViewer === "function") {
     destroyBio3DViewer();
   }
 }
 
-// فتح بطاقة المصطلح عند الضغط على أي مصطلح أخضر
 document.getElementById("lessonContent").addEventListener("click", (e) => {
   const chip = e.target.closest(".term-chip");
   if (!chip) return;
-  const termName = chip.dataset.term;
+  const termName = decodeURIComponent(chip.dataset.term);
   const desc = currentLessonTerms[termName];
   if (desc) showTerm(termName, desc);
 });
@@ -206,7 +201,7 @@ function toggleTheme() {
 
 function toggleReadingMode() {
   document.body.classList.toggle("reading-mode");
-  if (bio3dState.resizeHandler) {
+  if (typeof bio3dState !== "undefined" && bio3dState.resizeHandler) {
     setTimeout(bio3dState.resizeHandler, 50);
   }
 }
