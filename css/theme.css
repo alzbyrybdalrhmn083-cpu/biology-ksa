@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root {
+  /* 60% الخلفية الورقية الدافئة */
+  --ed-bg: #F6F5F0;
+  --ed-bg-subtle: #ECEAE2;
+
+  /* 30% الأسطح والنصوص */
+  --ed-surface: #FFFFFF;
+  --ed-surface-glass: rgba(255, 255, 255, 0.86);
+  --ed-border: rgba(20, 32, 29, 0.09);
+  --ed-border-strong: rgba(15, 110, 101, 0.25);
+
+  --ed-ink: #14201D;
+  --ed-ink-soft: #4B5D58;
+  --ed-ink-muted: #7A8B86;
+
+  /* 10% ألوان التركيز المستوحاة من غلاف الكتاب */
+  --ed-primary: #0F6E65;
+  --ed-primary-hover: #0B5850;
+  --ed-primary-soft: rgba(15, 110, 101, 0.09);
+
+  --ed-accent: #B87425;
+  --ed-accent-soft: rgba(184, 116, 37, 0.11);
+
+  /* الظلال والحواف */
+  --ed-shadow-sm: 0 2px 8px rgba(20, 32, 29, 0.04);
+  --ed-shadow-md: 0 12px 32px -8px rgba(20, 32, 29, 0.09);
+  --ed-shadow-lg: 0 24px 60px -16px rgba(20, 32, 29, 0.14);
+
+  --ed-radius-sm: 10px;
+  --ed-radius-md: 16px;
+  --ed-radius-lg: 24px;
+  --ed-font: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+}
+
+/* الوضع الليلي المطفأ (عند التبديل داخل الكتاب فقط) */
+[data-theme="dark"] {
+  --ed-bg: #0E1621;
+  --ed-bg-subtle: #14202E;
+  --ed-surface: #172433;
+  --ed-surface-glass: rgba(20, 32, 46, 0.86);
+  --ed-border: rgba(238, 244, 242, 0.09);
+  --ed-border-strong: rgba(47, 158, 120, 0.34);
+
+  --ed-ink: #EFF4F2;
+  --ed-ink-soft: #A9BCB6;
+  --ed-ink-muted: #768A84;
+
+  --ed-primary: #2F9E78;
+  --ed-primary-hover: #268665;
+  --ed-primary-soft: rgba(47, 158, 120, 0.14);
+}
+
+/* أساس الطباعة والنعومة البصرية */
+html, body {
+  font-family: var(--ed-font);
+  background-color: var(--ed-bg);
+  color: var(--ed-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* تنعيم شريط التمرير */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(20, 32, 29, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 110, 101, 0.38);
+}
+
+/* توحيد شريط وألواح الكتاب في الوضع النهاري مع الهوية الجديدة */
+[data-theme="light"] .ui-glass,
+:root:not([data-theme="dark"]) .ui-glass {
+  background: var(--ed-surface-glass);
+  border-color: var(--ed-border);
+  box-shadow: var(--ed-shadow-md);
+  color: var(--ed-ink);
+}

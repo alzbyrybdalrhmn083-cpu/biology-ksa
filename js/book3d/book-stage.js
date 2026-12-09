@@ -1,0 +1,1338 @@
+/* =====================================================================
+ * منصة «أحياء ١» — biology-ksa
+ * js/book3d/book-stage.js
+ * مشهد Three.js (r128): كتاب ثلاثي الأبعاد + منصة هولوجرام + مكتبة مجسمات علمية
+ * الربط: window.BioKSA  (lesson:change / model:command / stage:snapshot / theme:change)
+ * ===================================================================== */
+(function () {
+'use strict';
+
+const THREE = window.THREE;
+if (!THREE) { console.error('[book-stage] Three.js غير محمّلة'); return; }
+
+/* ---------------------------------------------------------------------
+ * 0) ثوابت وأدوات عامة
+ * ------------------------------------------------------------------- */
+const PI = Math.PI;
+const FONT = '"Cairo","Tajawal","Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif';
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const toV = p => (p && p.isVector3) ? p : V3(p[0], p[1], p[2]);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutBack = t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function fib(n, r) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + 0.5) * 2 / n, rad = Math.sqrt(1 - y * y), ph = i * 2.399963;
+    out.push(V3(Math.cos(ph) * rad * r, y * r, Math.sin(ph) * rad * r));
+  }
+  return out;
+}
+function toArabicDigits(n) { return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+function icoVerts(detail, r) {
+  const g = new THREE.IcosahedronGeometry(r, detail), a = g.attributes.position, seen = {}, out = [];
+  for (let i = 0; i < a.count; i++) {
+    const v = V3(a.getX(i), a.getY(i), a.getZ(i)), k = v.toArray().map(x => x.toFixed(3)).join(',');
+    if (!seen[k]) { seen[k] = 1; out.push(v); }
+  }
+  g.dispose();
+  return out;
+}
+
+/* ---------------------------------------------------------------------
+ * 1) مساعدات بناء المجسمات
+ * ------------------------------------------------------------------- */
+const _bumpTex = (function () {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const x = cv.getContext('2d'), R = rng(42);
+  x.fillStyle = '#808080'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 650; i++) {
+    const v = Math.floor(105 + R() * 55);
+    x.fillStyle = `rgb(${v},${v},${v})`;
+    x.beginPath(); x.arc(R() * 128, R() * 128, 1.5 + R() * 4.5, 0, PI * 2); x.fill();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2);
+  return t;
+})();
+
+function mat(color, o) {
+  o = o || {};
+  const op = o.op !== undefined ? o.op : 1;
+  const ei = o.ei !== undefined ? o.ei : 0.16;
+  const m = new THREE.MeshPhysicalMaterial({
+    color: color,
+    roughness: o.r !== undefined ? Math.min(o.r, 0.55) : 0.3,
+    metalness: o.m !== undefined ? o.m : 0.08,
+    clearcoat: op < 0.7 ? 0.55 : 0.35,
+    clearcoatRoughness: 0.22,
+    bumpMap: o.flat ? null : _bumpTex,
+    bumpScale: o.flat ? 0 : 0.018,
+    emissive: o.e !== undefined ? o.e : color,
+    emissiveIntensity: ei,
+    transparent: op < 1, opacity: op, side: o.side || THREE.FrontSide,
+    flatShading: !!o.flat, wireframe: !!o.wire
+  });
+  m.userData.baseOp = op; m.userData.baseEI = ei; m.userData.baseEmis = new THREE.Color(o.e !== undefined ? o.e : color);
+  return m;
+}
+function add(g, geo, m, pos, rot, sc) {
+  const me = new THREE.Mesh(geo, m);
+  if (pos) me.position.set(pos[0], pos[1], pos[2]);
+  if (rot) me.rotation.set(rot[0], rot[1], rot[2]);
+  if (sc) me.scale.set(sc[0], sc[1], sc[2]);
+  g.add(me); return me;
+}
+const sph = (g, r, c, pos, sc, o) => add(g, new THREE.SphereGeometry(r, 24, 18), mat(c, o), pos, null, sc);
+const cyl = (g, rt, rb, h, c, pos, rot, o) => add(g, new THREE.CylinderGeometry(rt, rb, h, 20), mat(c, o), pos, rot);
+const tor = (g, R, r, c, pos, rot, o, sc) => add(g, new THREE.TorusGeometry(R, r, 12, 40), mat(c, o), pos, rot, sc);
+const box = (g, w, h, d, c, pos, rot, o) => add(g, new THREE.BoxGeometry(w, h, d), mat(c, o), pos, rot);
+const cone = (g, r, h, c, pos, rot, o) => add(g, new THREE.ConeGeometry(r, h, 16), mat(c, o), pos, rot);
+function tube(g, pts, r, c, o, seg) {
+  const cu = new THREE.CatmullRomCurve3(pts.map(toV));
+  return add(g, new THREE.TubeGeometry(cu, seg || 48, r, 8, false), mat(c, o));
+}
+function link(g, a, b, r, c, o) {
+  a = toV(a); b = toV(b);
+  const d = b.clone().sub(a), L = Math.max(d.length(), 1e-4);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, 8), (c && c.isMaterial) ? c : mat(c, o));
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(V3(0, 1, 0), d.normalize());
+  g.add(m); return m;
+}
+function limb(g, pts, r, c, o) {
+  const m = mat(c, o), sg = new THREE.SphereGeometry(r * 1.25, 10, 8);
+  for (let i = 0; i < pts.length - 1; i++) link(g, pts[i], pts[i + 1], r, m);
+  for (let i = 0; i < pts.length; i++) { const s = new THREE.Mesh(sg, m); s.position.copy(toV(pts[i])); g.add(s); }
+}
+function caps(g, r, len, c, pos, rot, o) {
+  const grp = new THREE.Group(), m = mat(c, o);
+  grp.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16, 1), m));
+  const a = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); a.position.y = len / 2; grp.add(a);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), m); b.position.y = -len / 2; grp.add(b);
+  if (pos) grp.position.set(pos[0], pos[1], pos[2]);
+  if (rot) grp.rotation.set(rot[0], rot[1], rot[2]);
+  g.add(grp); return grp;
+}
+function ringMesh(g, rOut, rIn, depth, c, pos, o) {
+  const s = new THREE.Shape(); s.absarc(0, 0, rOut, 0, PI * 2, false);
+  if (rIn > 0) { const h = new THREE.Path(); h.absarc(0, 0, rIn, 0, PI * 2, true); s.holes.push(h); }
+  const geo = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: false, curveSegments: 40 });
+  geo.translate(0, 0, -depth / 2);
+  return add(g, geo, mat(c, Object.assign({ side: THREE.DoubleSide }, o || {})), pos);
+}
+function label(text, o) {
+  o = o || {};
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
+  const x = cv.getContext('2d');
+  x.fillStyle = o.bg || 'rgba(6,22,40,0.72)';
+  x.beginPath();
+  if (x.roundRect) x.roundRect(6, 14, 500, 100, 40); else x.rect(6, 14, 500, 100);
+  x.fill();
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = o.color || '#ffffff'; x.font = '700 ' + (o.font || 50) + 'px ' + FONT;
+  x.fillText(text, 256, 66);
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  sm.userData.baseOp = 1;
+  const sp = new THREE.Sprite(sm); sp.scale.set(o.w || 0.9, (o.w || 0.9) / 4, 1);
+  if (o.pos) sp.position.set(o.pos[0], o.pos[1], o.pos[2]);
+  return sp;
+}
+function helixPts(R, len, turns, n, ph) {
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, a = t * turns * PI * 2 + (ph || 0); out.push([R * Math.cos(a), (t - 0.5) * len, R * Math.sin(a)]); }
+  return out;
+}
+
+function Builder() { this.root = new THREE.Group(); this.parts = []; this.upd = null; }
+Builder.prototype.part = function (key, lab, desc, dir, dist) {
+  const g = new THREE.Group();
+  g.userData = { key: key, label: lab, desc: desc, dir: dir ? V3(dir[0], dir[1], dir[2]).normalize() : null, dist: dist !== undefined ? dist : 1.1 };
+  this.root.add(g); this.parts.push(g); return g;
+};
+
+const MODELS = {};
+const def = (key, name, build) => { MODELS[key] = { name: name, build: build }; };
+
+/* ---------------------------------------------------------------------
+ * 2) مكتبة المجسمات العلمية (32 مجسماً)
+ * ------------------------------------------------------------------- */
+
+/* 2-1 خلية حيوانية */
+def('cell', 'خلية حيوانية', B => {
+  const m = B.part('membrane', 'غشاء الخلية', 'غشاء بلازمي مرن من طبقتين فوسفوليبيديتين تتخللهما بروتينات؛ يحيط بالسيتوبلازم وينظّم دخول المواد وخروجها بنفاذية اختيارية.', [0, 1, 0]);
+  sph(m, 1.7, 0x58c4dd, [0, 0, 0], [1.12, 0.95, 1], { op: 0.2, r: 0.15, ei: 0.25 });
+  const R = rng(7);
+  for (let i = 0; i < 26; i++) sph(m, 0.035, 0xbfeeff, [(R() - 0.5) * 3, (R() - 0.5) * 2.2, (R() - 0.5) * 2.4], null, { op: 0.6 });
+  const n = B.part('nucleus', 'النواة', 'مركز التحكم في الخلية؛ يحوي DNA على هيئة كروماتين داخل غلاف نووي مزدوج ذي مسام، وفيه النُّويّة التي تُصنَّع فيها وحدات الرايبوسوم.', [-1, 0.6, 0.4]);
+  sph(n, 0.62, 0x8b6cff, [-0.35, 0.15, 0], null, { op: 0.35, ei: 0.3 });
+  sph(n, 0.22, 0x3b1f9e, [-0.4, 0.12, 0.05]);
+  for (let i = 0; i < 12; i++) sph(n, 0.06, 0xc7b8ff, [-0.35 + (R() - 0.5) * 0.7, 0.15 + (R() - 0.5) * 0.7, (R() - 0.5) * 0.7]);
+  const mi = B.part('mitochondria', 'الميتوكندريا', 'محطة الطاقة؛ غشاء خارجي أملس وغشاء داخلي مطوي على شكل أعراف (cristae) تجري عليها مراحل التنفس الخلوي الهوائي لإنتاج ATP.', [1, -0.3, 0.5]);
+  [[0.9, -0.5, 0.5, 0.4], [0.8, 0.7, -0.5, -0.6], [-0.3, -0.75, -0.6, 0.9]].forEach(a => {
+    const g = new THREE.Group(); g.position.set(a[0], a[1], a[2]); g.rotation.set(0, a[3], a[3] * 0.7);
+    sph(g, 0.3, 0xff7a45, [0, 0, 0], [1.7, 0.8, 0.8], { op: 0.6 });
+    for (let i = -2; i <= 2; i++) box(g, 0.04, 0.3, 0.3, 0xffb08a, [i * 0.12, 0, 0]);
+    mi.add(g);
+  });
+  const er = B.part('er', 'الشبكة الإندوبلازمية', 'شبكة من الأغشية والأنابيب متصلة بالغلاف النووي؛ الخشنة عليها رايبوسومات لتصنيع البروتين، والملساء تصنّع الدهون وتُحيّد السموم.', [-0.4, -1, 0.4]);
+  for (let k = 0; k < 3; k++) {
+    const pts = [];
+    for (let j = 0; j < 16; j++) pts.push([-1.2 + j * 0.16, -0.55 - k * 0.17 + 0.14 * Math.sin(j * 1.1 + k), -0.55 + 0.35 * Math.cos(j * 0.8 + k * 2)]);
+    tube(er, pts, 0.055, 0x2ec4b6, { op: 0.9 }, 40);
+    if (k < 2) pts.forEach((p, j) => { if (j % 2 === 0) sph(er, 0.04, 0x0b5d57, [p[0], p[1] + 0.07, p[2]]); });
+  }
+  const go = B.part('golgi', 'جهاز جولجي', 'أكياس مفلطحة مكدّسة تعدّل البروتينات والدهون القادمة من الشبكة الإندوبلازمية وتفرزها وتغلّفها في حويصلات تنقلها داخل الخلية أو خارجها.', [0.6, 1, -0.3]);
+  for (let i = 0; i < 5; i++) sph(go, 0.5 - i * 0.02, 0xffc233, [0.75, 0.15 + i * 0.13, -0.5], [1, 0.16, 0.7], { ei: 0.2 });
+  [[1.35, 0.5, -0.5], [1.4, 0.15, -0.3], [0.2, 0.6, -0.7]].forEach(p => sph(go, 0.07, 0xffe08a, p));
+});
+
+/* 2-2 خلية نباتية */
+def('plant_cell', 'خلية نباتية', B => {
+  const w = B.part('wall', 'جدار الخلية والغشاء', 'جدار سليلوزي صلب يحيط بالغشاء البلازمي؛ يمنح الخلية النباتية شكلها ودعمها ويمنع انفجارها عند امتلاء الفجوة بالماء.', [0, 1, 0]);
+  box(w, 3.6, 2.5, 2.3, 0x7bd36b, [0, 0, 0], null, { op: 0.16, r: 0.3, ei: 0.2 });
+  box(w, 3.38, 2.28, 2.08, 0x4fa96a, [0, 0, 0], null, { op: 0.12, r: 0.3 });
+  const v = B.part('vacuole', 'الفجوة العصارية', 'فجوة مركزية كبيرة يحيط بها غشاء فجوي (التونوبلاست) تخزّن الماء والأملاح والسكريات والأصباغ، وتولّد ضغط الامتلاء الذي يدعم الخلية.', [0, -0.5, 0.3]);
+  sph(v, 1.0, 0x4aa3ff, [0.35, -0.05, 0], [1.25, 0.95, 0.8], { op: 0.5, ei: 0.25 });
+  const c = B.part('chloroplasts', 'البلاستيدات الخضراء', 'عضيات التمثيل الضوئي؛ بداخلها أقراص ثايلاكويد مكدّسة (جرانا) تحمل الكلوروفيل، وتحيط بها مادة أساسية (ستروما) تجري فيها تفاعلات التثبيت الكربوني.', [0, 0.6, 1]);
+  [[-1.3, 0.85, 0.6], [-1.3, -0.85, -0.5], [1.3, 0.85, -0.45], [1.35, -0.8, 0.5], [0.2, 0.98, 0.5]].forEach((a, i) => {
+    const g = new THREE.Group(); g.position.set(a[0], a[1], a[2]); g.rotation.z = i;
+    sph(g, 0.3, 0x2fb344, [0, 0, 0], [1.5, 0.8, 0.8], { op: 0.55 });
+    for (let k = -1; k <= 1; k++) for (let j = 0; j < 3; j++) cyl(g, 0.09, 0.09, 0.03, 0x146b2c, [k * 0.22, (j - 1) * 0.06, 0]);
+    c.add(g);
+  });
+  const n = B.part('nucleus', 'النواة', 'تحوي المادة الوراثية وتتحكم في أنشطة الخلية، وتُدفع في الخلايا الناضجة إلى جانب الخلية بسبب الفجوة الكبيرة.', [-1, 0.2, 0.2]);
+  sph(n, 0.38, 0x8b6cff, [-1.25, -0.05, 0.1], null, { op: 0.6, ei: 0.3 });
+  sph(n, 0.14, 0x3b1f9e, [-1.28, -0.05, 0.2]);
+  const mi = B.part('mitochondria', 'الميتوكندريا', 'تحرّر الطاقة من الغذاء عبر التنفس الخلوي وتُنتج ATP؛ توجد في الخلية النباتية مع البلاستيدات لأن النبات يتنفس أيضاً.', [0.8, -0.6, 0.8]);
+  [[1.3, 0.1, 0.8], [-0.6, -0.9, 0.7], [0.6, 0.2, -0.95]].forEach((p, i) => sph(mi, 0.2, 0xff7a45, p, [1.6, 0.7, 0.7], { op: 0.8 }).rotation.z = i);
+});
+
+/* 2-3 جزيء DNA */
+def('dna', 'جزيء DNA', B => {
+  const N = 26, R = 0.55, step = 0.17;
+  const P = (i, s) => { const a = i * 0.55 + (s ? PI : 0); return [R * Math.cos(a), (i - N / 2) * step, R * Math.sin(a)]; };
+  const mk = (s, key, lab, desc, dir, col) => {
+    const g = B.part(key, lab, desc, dir, 1.0), pts = [];
+    for (let i = -1; i <= N + 1; i++) pts.push(P(i, s));
+    tube(g, pts, 0.07, col, { ei: 0.25 }, 160);
+    for (let i = 0; i <= N; i++) sph(g, 0.1, 0xf5f5ff, P(i, s), null, { ei: 0.15 });
+    return g;
+  };
+  mk(0, 'strand1', 'السلسلة الأولى (الهيكل السكري–الفوسفاتي)', 'سلسلة من وحدات سكر الريبوز منقوص الأكسجين والفوسفات المتناوبة بروابط تساهمية فوسفاتية ثنائية الإستر، وتُشكّل الهيكل الخارجي للجزيء.', [1, 0, 0], 0xff7a45);
+  mk(1, 'strand2', 'السلسلة الثانية (متضادة التوازي)', 'السلسلة المكمّلة تسير في اتجاه معاكس (5′→3′ مقابل 3′→5′)، وتلتف مع الأولى لتكوين اللولب المزدوج.', [-1, 0, 0], 0x4aa3ff);
+  const at = B.part('at', 'الزوجان A–T (الأدينين والثايمين)', 'يرتبط الأدينين بالثايمين بأي رابطتين هيدروجينيتين فقط؛ الأدينين قاعدة بيورين (حلقتان) والثايمين قاعدة بيريميدين (حلقة واحدة).', [0, 0, 1], 1.2);
+  const gc = B.part('gc', 'الزوجان G–C (الجوانين والسيتوسين)', 'يرتبط الجوانين بالسيتوسين بثلاث روابط هيدروجينية، لذا تكون المناطق الغنية بـ G–C أكثر ثباتاً وأعلى في درجة انصهار DNA.', [0, 0, -1], 1.2);
+  for (let i = 0; i <= N; i++) {
+    const a = toV(P(i, 0)), b = toV(P(i, 1)), mid = a.clone().lerp(b, 0.5), isAT = i % 2 === 0, g = isAT ? at : gc;
+    const c1 = isAT ? 0x39d98a : 0xffc233, c2 = isAT ? 0xff5d73 : 0x9a7bff;
+    link(g, a, mid, 0.05, i % 4 < 2 ? c1 : c2, { ei: 0.3 }); link(g, mid, b, 0.05, i % 4 < 2 ? c2 : c1, { ei: 0.3 });
+  }
+  B.root.rotation.z = 0.25;
+});
+
+/* 2-4 مجهر مركب */
+def('microscope', 'المجهر المركب', B => {
+  const body = B.part('body', 'القاعدة والذراع ومصدر الضوء', 'القاعدة الثقيلة تثبّت الجهاز، والذراع المنحني يحمل الأنبوب البصري والمنصة، ويضيء المصباح أو المرآة العينة من الأسفل.', [0, -1, -0.3]);
+  box(body, 2.0, 0.22, 1.5, 0x2b3a4a, [0, -1.35, 0.1], null, { m: 0.5, r: 0.35 });
+  tube(body, [[0, -1.25, -0.55], [0, -0.3, -0.95], [0, 0.7, -0.85], [0, 1.25, -0.3], [0, 1.4, 0.1]], 0.17, 0xe8edf2, { m: 0.3, r: 0.35 }, 60);
+  sph(body, 0.17, 0xfff1a8, [0, -1.0, 0.15], null, { e: 0xffd84d, ei: 0.9 });
+  const stage = B.part('stage', 'المنصة والمكثف', 'المنصة تحمل الشريحة وتثبّتها بمشبكين، والمكثف والحاجب القزحي يجمعان الضوء ويضبطان شدته ووضوح الصورة.', [0, -1, 0.6]);
+  box(stage, 1.4, 0.07, 1.0, 0x1e2a36, [0, -0.35, 0.15], null, { m: 0.5 });
+  box(stage, 0.5, 0.025, 0.2, 0xaee7ff, [0, -0.3, 0.15], null, { op: 0.6 });
+  box(stage, 0.06, 0.05, 0.3, 0xcfd6dd, [0.35, -0.28, 0.0]); box(stage, 0.06, 0.05, 0.3, 0xcfd6dd, [-0.35, -0.28, 0.0]);
+  cyl(stage, 0.22, 0.28, 0.3, 0x55606c, [0, -0.62, 0.15], null, { m: 0.5 });
+  tor(stage, 0.24, 0.025, 0xffc233, [0, -0.5, 0.15], [PI / 2, 0, 0]);
+  const obj = B.part('objectives', 'العدسات الشيئية', 'عدسات بقوى تكبير مختلفة (×4 و×10 و×40) على قرص دوّار؛ تكوّن صورة مكبّرة للعينة، وتزداد قوة التكبير بزيادة طول العدسة.', [0, -0.6, 1]);
+  cyl(obj, 0.33, 0.33, 0.14, 0x39424d, [0, 0.58, 0.15], null, { m: 0.6 });
+  [[-0.2, 0.35, 0xff5d5d], [0.2, 0.5, 0xffd84d], [0, 0.65, 0x4aa3ff]].forEach((a, i) => {
+    const ang = (i - 1) * 0.6, x = Math.sin(ang) * 0.22, z = 0.15 + Math.cos(ang) * 0.1, len = a[1];
+    cyl(obj, 0.07 + i * 0.015, 0.1 + i * 0.015, len, 0xbfc7d1, [x, 0.5 - len / 2, z], null, { m: 0.7, r: 0.25 });
+    tor(obj, 0.1 + i * 0.015, 0.02, a[2], [x, 0.5 - len * 0.2, z], [PI / 2, 0, 0], { ei: 0.4 });
+  });
+  const eye = B.part('eyepiece', 'العدسة العينية والأنبوب', 'العدسة العينية (غالباً ×10) تكبّر الصورة الوسيطة مرة أخرى؛ والتكبير الكلي = قوة العينية × قوة الشيئية.', [0, 1, 0]);
+  cyl(eye, 0.17, 0.17, 1.0, 0xd5dbe2, [0, 1.15, 0.15], null, { m: 0.4 });
+  cyl(eye, 0.12, 0.14, 0.5, 0x1a1f26, [0, 1.85, 0.15], null, { m: 0.6 });
+  cyl(eye, 0.1, 0.1, 0.02, 0x9fe8ff, [0, 2.11, 0.15], null, { e: 0x4ae0ff, ei: 0.6 });
+  const kn = B.part('knobs', 'مقبضا الضبط الخشن والدقيق', 'المقبض الخشن يرفع المنصة أو يخفضها بسرعة لإيجاد الصورة، والدقيق يضبط وضوحها بحركات صغيرة (يُستعمل مع التكبير العالي).', [1, 0, 0]);
+  [1, -1].forEach(s => {
+    cyl(kn, 0.3, 0.3, 0.18, 0x3a4552, [s * 0.35, -0.3, -0.8], [0, 0, PI / 2], { m: 0.5 });
+    cyl(kn, 0.17, 0.17, 0.2, 0x7b8896, [s * 0.5, -0.3, -0.8], [0, 0, PI / 2], { m: 0.5 });
+  });
+});
+
+/* 2-5 هرم التصنيف الثماني */
+def('taxonomy_pyramid', 'هرم التصنيف الثماني', B => {
+  const names = ['المجال', 'المملكة', 'الشعبة', 'الطائفة', 'الرتبة', 'الفصيلة', 'الجنس', 'النوع'];
+  const info = [
+    ['المجال والمملكة', 'أوسع مستويين في التصنيف: المجال (البكتيريا، العتائق، حقيقيات النواة) ثم المملكة التي تجمع كائنات تشترك في صفات عامة كالحيوانات والنباتات والفطريات.'],
+    ['الشعبة والطائفة', 'الشعبة تجمع كائنات ذات مخطط جسمي عام واحد (كالحبليات)، والطائفة تجمع رتباً متقاربة داخل الشعبة (كالثدييات).'],
+    ['الرتبة والفصيلة', 'الرتبة تضم فصائل متشابهة (كاللواحم)، والفصيلة تضم أجناساً متقاربة (كالسنوريات).'],
+    ['الجنس والنوع', 'الجنس يضم أنواعاً شديدة القرب، والنوع أدق وحدة تصنيفية: أفراد متشابهون يتزاوجون وينتجون نسلاً خصباً؛ ويُكتب الاسم العلمي بالتسمية الثنائية (الجنس ثم النوع).']
+  ];
+  const keys = ['top', 'phylum', 'order', 'species'], dists = [0, 0.7, 1.4, 2.1];
+  const parts = info.map((a, i) => B.part(keys[i], a[0], a[1], [0, 1, 0], dists[i]));
+  for (let i = 0; i < 8; i++) {
+    const g = parts[i >> 1], rb = 1.7 * (1 - i / 8) + 0.08, rt = 1.7 * (1 - (i + 1) / 8) + 0.03, y = i * 0.37;
+    const col = new THREE.Color().setHSL(0.45 - i * 0.045, 0.62, 0.5);
+    add(g, new THREE.CylinderGeometry(rt, rb, 0.34, 4, 1), mat(col, { ei: 0.25, r: 0.35 }), [0, y, 0], [0, PI / 4, 0]);
+    g.add(label(names[i], { pos: [0, y, (rb + rt) / 2 * 0.7071 + 0.03], w: 0.8, font: 54 }));
+  }
+});
+
+/* 2-6 بكتيريا (عصوية) */
+def('bacteria', 'بكتيريا', B => {
+  const R = rng(11), rotZ = [0, 0, PI / 2];
+  const cp = B.part('capsule', 'المحفظة والجدار الخلوي', 'المحفظة طبقة هلامية تحمي البكتيريا وتساعدها على الالتصاق، يليها جدار خلوي من الببتيدوجليكان يحدد الشكل ثم الغشاء البلازمي.', [0, 1, 0]);
+  caps(cp, 0.78, 2.0, 0x9be7ff, [0, 0, 0], rotZ, { op: 0.15 });
+  caps(cp, 0.68, 2.0, 0x4aa3ff, [0, 0, 0], rotZ, { op: 0.3 });
+  const cy = B.part('cytoplasm', 'السيتوبلازم والرايبوسومات', 'مادة شبه سائلة تحوي رايبوسومات صغيرة (70S) تصنّع البروتين؛ ولا تحتوي البكتيريا عضيات محاطة بأغشية.', [0, -1, 0.3]);
+  caps(cy, 0.55, 2.0, 0xffd29a, [0, 0, 0], rotZ, { op: 0.25 });
+  for (let i = 0; i < 45; i++) { const x = (R() - 0.5) * 2.5; if (Math.abs(x) > 1.4) continue; sph(cy, 0.045, 0xff7a45, [x, (R() - 0.5) * 0.8, (R() - 0.5) * 0.8]); }
+  const nu = B.part('nucleoid', 'المنطقة النووية (DNA حلقي)', 'كروموسوم حلقي واحد ملتف يتركز في منطقة غير محاطة بغلاف نووي (نيوكليويد)، إضافة إلى بلازميدات صغيرة تحمل صفات كمقاومة المضادات.', [0.3, 1, 0.6]);
+  add(nu, new THREE.TorusKnotGeometry(0.28, 0.035, 120, 8, 2, 3), mat(0x3b1f9e, { ei: 0.4 }), [-0.1, 0, 0], [0, 0, 0], [1.6, 1, 1]);
+  tor(nu, 0.1, 0.02, 0x8b6cff, [0.85, 0.2, 0.15]); tor(nu, 0.08, 0.02, 0x8b6cff, [0.75, -0.2, -0.2], [1, 1, 0]);
+  const fl = B.part('flagellum', 'السوط', 'خيط بروتيني لولبي (فلاجيلين) يدور بمحرك قاعدي فيدفع البكتيريا في الوسط السائل نحو الغذاء أو بعيداً عن المواد الضارة.', [-1, 0, 0]);
+  const fp = []; for (let i = 0; i <= 40; i++) fp.push([-1.85 - i * 0.07, 0.18 * Math.sin(i * 0.7), 0.18 * Math.cos(i * 0.7)]);
+  tube(fl, fp, 0.035, 0x39d98a, { ei: 0.3 }, 100); cyl(fl, 0.09, 0.09, 0.12, 0x2b6f56, [-1.82, 0, 0], rotZ);
+  const pi = B.part('pili', 'الأهداب الشعرية (Pili)', 'زوائد بروتينية قصيرة رفيعة تساعد على الالتصاق بالأسطح والخلايا، وبعضها (الأهداب الجنسية) ينقل DNA بين البكتيريا في الاقتران.', [0, 0.4, 1]);
+  fib(30, 0.8).forEach(v => { if (Math.abs(v.x) < 0.9) link(pi, V3(v.x * 1.2, v.y, v.z), V3(v.x * 1.2 + v.x * 0.5, v.y * 1.4, v.z * 1.4), 0.015, 0xd9e2ff); });
+});
+
+/* 2-7 آكل البكتيريا (الفاج) */
+def('virus', 'آكل البكتيريا (الفاج)', B => {
+  const ca = B.part('capsid', 'الرأس (الكابسيد)', 'غلاف بروتيني عشريني الوجوه يحمي المادة الوراثية داخله، وهو أول ما يتعرف على مستقبلات سطح البكتيريا.', [0, 1, 0], 1.4);
+  add(ca, new THREE.IcosahedronGeometry(0.7, 0), mat(0x7a5cff, { op: 0.5, flat: true, ei: 0.3 }), [0, 1.65, 0], null, [1, 1.25, 1]);
+  const dn = B.part('dna', 'المادة الوراثية DNA', 'جزيء DNA مزدوج الخيط مكتنز داخل الرأس؛ يُحقن في خلية البكتيريا فيوجّه إنتاج فيروسات جديدة.', [0, 1, 0], 0.55);
+  add(dn, new THREE.TorusKnotGeometry(0.28, 0.05, 140, 8, 3, 4), mat(0x39d98a, { ei: 0.5 }), [0, 1.65, 0], null, [1, 1.3, 1]);
+  const sh = B.part('sheath', 'الياقة والغمد الذيلي', 'غمد أسطواني انقباضي يحيط بأنبوب مركزي؛ ينكمش عند الإصابة فيدفع الأنبوب عبر جدار البكتيريا.', [1, 0, 0], 0.9);
+  tor(sh, 0.22, 0.05, 0xffc233, [0, 0.82, 0], [PI / 2, 0, 0]);
+  cyl(sh, 0.15, 0.15, 1.1, 0xe8ecff, [0, 0.2, 0], null, { r: 0.3 });
+  for (let i = 0; i < 9; i++) tor(sh, 0.16, 0.018, 0xa9b4ff, [0, 0.67 - i * 0.12, 0], [PI / 2, 0, 0]);
+  cyl(sh, 0.05, 0.05, 1.2, 0x4aa3ff, [0, 0.2, 0]);
+  const bp = B.part('baseplate', 'الصفيحة القاعدية', 'صفيحة سداسية في نهاية الذيل تحمل الدبابيس والألياف، وتثبّت الفيروس على سطح الخلية العائلة.', [0, -1, 0], 0.7);
+  add(bp, new THREE.CylinderGeometry(0.42, 0.42, 0.1, 6), mat(0xff7a45, { ei: 0.3 }), [0, -0.42, 0]);
+  for (let i = 0; i < 6; i++) { const a = i * PI / 3 + PI / 6; cone(bp, 0.03, 0.2, 0xffd29a, [Math.cos(a) * 0.25, -0.58, Math.sin(a) * 0.25], [PI, 0, 0]); }
+  const fb = B.part('fibers', 'الألياف الذيلية', 'ستّ ألياف طويلة متمفصلة ترتبط بمستقبلات محددة على سطح البكتيريا؛ ولذلك يصيب كل فاج سلالات معينة فقط.', [0, -0.3, 1], 1.0);
+  for (let i = 0; i < 6; i++) { const a = i * PI / 3, ca1 = Math.cos(a), sa = Math.sin(a); limb(fb, [[ca1 * 0.4, -0.42, sa * 0.4], [ca1 * 1.1, -0.35, sa * 1.1], [ca1 * 1.5, -1.1, sa * 1.5]], 0.025, 0x39d98a, { ei: 0.3 }); }
+});
+
+/* 2-8 مخطط العلاقات (كلادوجرام) */
+def('cladogram', 'مخطط العلاقات التطورية', B => {
+  const N = { n0: [0, -1.5, 0], n1: [-0.2, -0.6, 0.1], n2: [-0.6, 0.1, 0.15], n3: [-1.1, 0.8, 0.1], A: [-1.7, 1.5, 0.1], B: [-0.8, 1.6, 0.2], C: [-0.2, 1.5, 0.1], D: [0.5, 1.5, 0], E: [1.4, 1.4, 0.1] };
+  const edges = [['n0', 'n1'], ['n0', 'E'], ['n1', 'n2'], ['n1', 'D'], ['n2', 'n3'], ['n2', 'C'], ['n3', 'A'], ['n3', 'B']];
+  const an = B.part('ancestor', 'الجد المشترك', 'أصل افتراضي تتفرع منه كل المجموعات في المخطط؛ تشترك الفروع الناشئة منه في صفاته القديمة.', [0, -1, 0.2], 0.8);
+  sph(an, 0.2, 0xffc233, N.n0, null, { ei: 0.6 }); link(an, [0, -2.1, 0], N.n0, 0.07, 0xffc233);
+  const nd = B.part('nodes', 'عقد التفرع', 'كل عقدة تمثل جداً مشتركاً حديثاً لمجموعتين أو أكثر، وتُعبّر عن حدث تفرع تطوري (نشوء نوعين من أصل واحد).', [-1, 0.2, 0.6], 1.0);
+  ['n1', 'n2', 'n3'].forEach(k => sph(nd, 0.15, 0x8b6cff, N[k], null, { ei: 0.5 }));
+  const br = B.part('branches', 'الفروع', 'خطوط تمثل سلالات تطورية؛ والأقرب بالتفرع الأحدث هي الأقرب قرابةً، فالقرب يُقاس بالجد المشترك الأحدث لا بموقع الطرف على الورقة.', [0, 0, 1], 0.9);
+  edges.forEach(e => link(br, N[e[0]], N[e[1]], 0.05, 0x7fe3c4, { ei: 0.35 }));
+  const tx = B.part('taxa', 'الأنواع الطرفية', 'الأطراف تمثل الأنواع أو المجموعات المدروسة اليوم؛ ترتيبها أفقياً لا يعني تفوّق أحدها على غيره.', [0, 1, 0], 0.8);
+  [['A', 0xff7a45], ['B', 0x4aa3ff], ['C', 0x39d98a], ['D', 0xff5d73], ['E', 0xffc233]].forEach(a => {
+    sph(tx, 0.17, a[1], N[a[0]], null, { ei: 0.4 }); tx.add(label(a[0], { pos: [N[a[0]][0], N[a[0]][1] + 0.4, N[a[0]][2]], w: 0.4, font: 70 }));
+  });
+  const tr = B.part('traits', 'الصفات المشتقة المشتركة', 'العلامات على الفروع تمثل صفات جديدة ظهرت عند نقطة تفرع وتشترك فيها كل الفروع التالية لها؛ وهي أساس بناء الكلادوجرام.', [1, -0.2, 0.6], 1.2);
+  [[-0.1, -1.05, 0.1], [-0.4, -0.25, 0.12], [-0.85, 0.45, 0.12]].forEach((p, i) => { const b = box(tr, 0.2, 0.2, 0.07, [0xff5d73, 0x39d98a, 0x4aa3ff][i], p, [0, 0, PI / 4], { ei: 0.5 }); b.position.x += 0.15; });
+});
+
+/* 2-9 فيروس غدي */
+def('adenovirus', 'الفيروس الغدي', B => {
+  const R = 1.1, pent = icoVerts(0, R), hv = icoVerts(1, R).filter(v => !pent.some(p => p.distanceTo(v) < 0.05));
+  const ca = B.part('capsid', 'الكابسيد (الهيكسونات)', 'غلاف بروتيني عشريني الوجوه (20 وجهاً) مكوّن من 240 وحدة هيكسون تحمي الجينوم، وليس للفيروس الغدي غلاف دهني.', [0, 1, 0], 1.0);
+  add(ca, new THREE.IcosahedronGeometry(R, 0), mat(0x7a5cff, { op: 0.55, flat: true, ei: 0.3 }));
+  hv.forEach(v => sph(ca, 0.13, 0x9d8cff, v.toArray(), null, { ei: 0.3 }));
+  const pn = B.part('penton', 'قواعد البنتون', 'اثنتا عشرة قاعدة بنتونية عند رؤوس العشريني تثبّت الألياف وتساعد على دخول الفيروس إلى الخلية.', [1, 0, 1], 1.0);
+  pent.forEach(v => sph(pn, 0.18, 0xff7a45, v.toArray(), null, { ei: 0.4 }));
+  const fi = B.part('fibers', 'الألياف', 'ألياف بروتينية تنتهي بعقدة تلتصق بمستقبلات الخلية العائلة؛ لذلك يصيب الفيروس الغدي الجهاز التنفسي والعين والأمعاء.', [0, 0, 1], 1.4);
+  pent.forEach(v => { const e = v.clone().multiplyScalar(1.85); link(fi, v.clone().multiplyScalar(1.05), e, 0.025, 0x39d98a); sph(fi, 0.075, 0x39d98a, e.toArray(), null, { ei: 0.5 }); });
+  const ge = B.part('genome', 'الجينوم DNA', 'جزيء DNA مزدوج الخيط خطي مرتبط ببروتينات النواة؛ يدخل نواة الخلية العائلة ويستعمل أنزيماتها للتضاعف.', [0, -1, 0], 0.5);
+  add(ge, new THREE.TorusKnotGeometry(0.35, 0.06, 140, 8, 2, 5), mat(0xffc233, { ei: 0.55 }));
+});
+
+/* 2-10 فيروس HIV */
+def('hiv_virus', 'فيروس HIV', B => {
+  const en = B.part('envelope', 'الغلاف الدهني', 'غلاف من طبقتين دهنيتين مأخوذ من غشاء الخلية العائلة عند خروج الفيروس منها، ويحمل بروتينات الفيروس.', [0, 1, 0], 1.0);
+  sph(en, 1.4, 0xff8fa3, [0, 0, 0], null, { op: 0.25, ei: 0.3 }); sph(en, 1.32, 0xffc2cd, [0, 0, 0], null, { op: 0.18 });
+  const sp = B.part('spikes', 'بروتينات الغلاف (gp120/gp41)', 'بروتينان سكريان يشكّلان نتوءات سطحية؛ يرتبط gp120 بمستقبل CD4 على الخلايا التائية المساعدة ويسهّل gp41 اندماج الغلاف بغشاء الخلية.', [1, 0.3, 1], 1.2);
+  fib(16, 1.38).forEach(v => {
+    const n = v.clone().normalize(), e = n.clone().multiplyScalar(1.85);
+    link(sp, v, e, 0.04, 0xffc233); [0, 1, 2].forEach(i => { const a = i * PI * 2 / 3; const off = V3(Math.cos(a), Math.sin(a), 0).multiplyScalar(0.07).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 0, 1), n)); sph(sp, 0.08, 0x39d98a, e.clone().add(off).toArray(), null, { ei: 0.5 }); });
+  });
+  const ma = B.part('matrix', 'طبقة المصفوفة (p17)', 'طبقة بروتينية تبطّن الغلاف من الداخل وتعطي الفيروس شكله وتساعد على تجميعه وتثبيت بروتينات الغلاف.', [-1, 0.3, 0.5], 0.9);
+  sph(ma, 1.18, 0x4aa3ff, [0, 0, 0], null, { op: 0.28, ei: 0.4 });
+  const cp = B.part('capsid', 'القفيصة المخروطية (p24)', 'قفيصة بروتينية على شكل مخروط تحمي RNA والإنزيمات، وهي من أهم صفات HIV المميزة.', [0, -1, 0.3], 0.9);
+  add(cp, new THREE.CylinderGeometry(0.14, 0.52, 1.5, 12, 1), mat(0xffc233, { op: 0.55, flat: true, ei: 0.35 }), [0, 0, 0], [0, 0, PI / 6]);
+  const rn = B.part('rna', 'RNA والإنزيم العاكس', 'جزيئان من RNA أحادي الخيط مصحوبان بإنزيم النسخ العكسي الذي يحوّل RNA إلى DNA، وإنزيمي التكامل والبروتيز.', [0, 0.2, -1], 0.9);
+  [0, 1].forEach(i => tube(rn, helixPts(0.12, 1.1, 3, 40, i * PI).map(p => [p[0] - 0.05 + 0.18 * (i ? 1 : -1) * 0.3, p[1] * 0.9, p[2]]), 0.035, 0xff7a45, { ei: 0.5 }, 60));
+  sph(rn, 0.1, 0x9a7bff, [0.2, 0.1, 0.1], null, { ei: 0.6 }); sph(rn, 0.1, 0x9a7bff, [-0.2, -0.2, -0.05], null, { ei: 0.6 });
+  B.root.rotation.z = 0.2;
+});
+
+/* 2-11 البريون */
+def('prion', 'البريون', B => {
+  const no = B.part('normal', 'البروتين الطبيعي PrPc', 'بروتين سليم على سطح الخلايا العصبية يغلب عليه الشكل الحلزوني (ألفا)، وتبقى وظيفته الدقيقة قيد البحث وهو غير مُمرِض.', [-1, 0.2, 0], 1.0);
+  [0, 1, 2].forEach(i => tube(no, helixPts(0.2, 1.3, 4, 60, 0).map(p => [p[0] - 2.0 + i * 0.5, p[1], p[2] + (i % 2) * 0.2]), 0.05, 0xff7a8a, { ei: 0.35 }, 120));
+  tube(no, [[-2, 0.65, 0], [-1.75, 0.8, 0.3], [-1.5, 0.65, 0], [-1.25, 0.8, 0.3], [-1, 0.65, 0.2]], 0.04, 0xffc2c9, null, 40);
+  const mf = B.part('misfolded', 'البروتين المتحوّل PrPSc', 'له التسلسل نفسه من الأحماض الأمينية لكنه يلتف على هيئة صفائح بيتا، فيصبح مقاوماً للتحلل بالإنزيمات والحرارة ويحوّل الطبيعي إلى مثله.', [0, 1, 0.4], 1.0);
+  for (let i = 0; i < 5; i++) { box(mf, 0.16, 0.05, 1.0, 0x7a5cff, [-0.3 + i * 0.22, 0, -0.1], null, { ei: 0.45 }); cone(mf, 0.14, 0.26, 0x9d8cff, [-0.3 + i * 0.22, 0, 0.55], [PI / 2, 0, 0], { ei: 0.45 }); }
+  const fb = B.part('fibril', 'الألياف النشوانية المتجمعة', 'تتراكم جزيئات PrPSc في ألياف وصفائح غير قابلة للذوبان تترسب في الدماغ وتسبّب موت العصبونات وتكوّن فراغات إسفنجية.', [1, 0, 0], 1.0);
+  for (let i = 0; i < 9; i++) box(fb, 1.0, 0.09, 0.45, i % 2 ? 0x6a4be0 : 0x8b6cff, [2.0, -0.8 + i * 0.2, 0], [0, i * 0.08, 0], { ei: 0.4 });
+  const cv = B.part('conversion', 'التحويل المعدي', 'يعمل PrPSc كقالب فيحفّز بروتينات PrPc المجاورة على تغيير شكلها، فيتضاعف المرض تسلسلياً دون جينات أو أحماض نووية.', [0, -1, 0.3], 1.0);
+  cone(cv, 0.18, 0.5, 0xffc233, [-1.0, -0.2, 0], [0, 0, -PI / 2], { ei: 0.5 }); cone(cv, 0.18, 0.5, 0xffc233, [1.1, -0.2, 0], [0, 0, -PI / 2], { ei: 0.5 });
+  tor(cv, 0.35, 0.04, 0xffc233, [0.05, -0.2, 0], [0, 0, 0]);
+});
+
+/* 2-12 أشكال البكتيريا */
+def('bacteria_shapes', 'أشكال البكتيريا', B => {
+  const R = rng(5);
+  const co = B.part('coccus', 'المكوّرة (Coccus)', 'بكتيريا كروية الشكل؛ قد توجد منفردة أو في أزواج أو سلاسل (سبحية) أو عناقيد (عنقودية) حسب اتجاه الانقسام.', [-1, 0.6, 0], 1.0);
+  for (let i = 0; i < 6; i++) sph(co, 0.25, 0xff7a45, [-1.9 + i * 0.01 + (i % 3) * 0.3, 0.8 - Math.floor(i / 3) * 0.3 + (i % 3) * 0.1, 0.1 * i], null, { ei: 0.25 });
+  co.add(label('مكوّرة', { pos: [-1.7, 1.45, 0], w: 0.8 }));
+  const ba = B.part('bacillus', 'العصوية (Bacillus)', 'بكتيريا على هيئة عصيّات أسطوانية، قد تكون منفردة أو في أزواج أو سلاسل، ومنها بكتيريا الإشريكية القولونية.', [1, 0.6, 0], 1.0);
+  [[0.9, 1.0, 0.3], [1.5, 0.7, -0.2], [2.1, 0.95, 0.2]].forEach((p, i) => caps(ba, 0.2, 0.7, 0x4aa3ff, p, [0, 0, PI / 2 + i * 0.5], { ei: 0.25 }));
+  ba.add(label('عصوية', { pos: [1.5, 1.6, 0], w: 0.8 }));
+  const sp = B.part('spirillum', 'الحلزونية (Spirillum)', 'بكتيريا لولبية صلبة الجسم تشبه اللولب، ولها أسواط في أحد الطرفين أو كليهما.', [-1, -0.6, 0], 1.0);
+  tube(sp, helixPts(0.28, 1.8, 3, 90, 0).map(p => [p[1] - 1.9, p[0] - 0.9, p[2]]), 0.09, 0x39d98a, { ei: 0.3 }, 140);
+  sp.add(label('حلزونية', { pos: [-1.9, -0.2, 0], w: 0.9 }));
+  const vi = B.part('vibrio', 'الضمّة (Vibrio)', 'بكتيريا منحنية على شكل فاصلة (،)، ومنها ضمة الكوليرا Vibrio cholerae.', [1, -0.6, 0], 1.0);
+  [[1.0, 0], [1.9, 0.3]].forEach((a, k) => { const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push([a[0] + Math.sin(t * 2.2) * 0.5, -0.9 + (t - 0.5) * 0.9 * (k ? -1 : 1) + a[1] * 0 - 0.1 * k, 0]); } tube(vi, pts, 0.13, 0xffc233, { ei: 0.3 }, 40); });
+  vi.add(label('ضمّة', { pos: [1.5, -0.2, 0], w: 0.7 }));
+});
+
+/* 2-13 براميسيوم */
+def('paramecium', 'البراميسيوم', B => {
+  const R = rng(3), ell = [1.9, 0.75, 0.75];
+  const pe = B.part('pellicle', 'الغشاء والأهداب', 'غشاء بيليكل مرن يغطيه آلاف الأهداب القصيرة المنتظمة؛ تتحرك بحركة منسقة فتدفع الخلية وتجرف الغذاء نحو الميزاب الفمي.', [0, 1, 0], 1.0);
+  sph(pe, 1, 0xb8f0e0, [0, 0, 0], ell, { op: 0.3, ei: 0.2 });
+  const cg = new THREE.CylinderGeometry(0.012, 0.012, 0.22, 5), cm = mat(0xe8fff8, { ei: 0.2 });
+  fib(110, 1).forEach(v => {
+    const p = V3(v.x * ell[0], v.y * ell[1], v.z * ell[2]), n = V3(v.x / ell[0], v.y / ell[1], v.z / ell[2]).normalize();
+    const m = new THREE.Mesh(cg, cm); m.position.copy(p).addScaledVector(n, 0.08); m.quaternion.setFromUnitVectors(V3(0, 1, 0), n); pe.add(m);
+  });
+  const nu = B.part('nuclei', 'النواة الكبيرة والصغيرة', 'للبراميسيوم نواتان: كبيرة (ماكرونيوكليوس) تتحكم في الأنشطة اليومية، وصغيرة (ميكرونيوكليوس) تشارك في الاقتران وتبادل المادة الوراثية.', [0, 1, 0.5], 0.9);
+  sph(nu, 0.38, 0x8b6cff, [0.1, 0, 0], [1.2, 0.9, 0.9], { ei: 0.4 }); sph(nu, 0.1, 0x3b1f9e, [0.1, 0.38, 0.1], null, { ei: 0.5 });
+  const cv = B.part('cvac', 'الفجوتان المنقبضتان', 'فجوتان نجميتان في طرفي الخلية تجمعان الماء الزائد المتسرب بالأسموزية وتطردانه دورياً للحفاظ على التوازن المائي.', [0, -1, 0.5], 1.0);
+  [-1.2, 1.2].forEach(x => { sph(cv, 0.17, 0x3ad1ff, [x, 0, 0], null, { op: 0.8, ei: 0.5 }); for (let i = 0; i < 7; i++) { const a = i * PI * 2 / 7; link(cv, [x, 0, 0], [x + Math.cos(a) * 0.04, Math.sin(a) * 0.4, Math.cos(a * 2) * 0.1 + 0.3 * Math.sin(a)], 0.02, 0x3ad1ff, { op: 0.8 }); } });
+  const or = B.part('oral', 'الميزاب الفمي والفجوات الغذائية', 'ميزاب مائل يقود الغذاء (البكتيريا) إلى الفم الخلوي فتتكوّن فجوات غذائية تدور في السيتوبلازم ويُهضم محتواها ثم تُطرح الفضلات عبر فتحة الإخراج.', [0, -0.5, 1], 1.0);
+  tube(or, [[1.3, -0.45, 0.2], [0.6, -0.6, 0.35], [0.1, -0.35, 0.3]], 0.1, 0xff5d8a, { ei: 0.4 }, 20); sph(or, 0.14, 0xb02a54, [0.1, -0.33, 0.3]);
+  [[-0.2, 0.05, 0.3], [-0.7, -0.15, 0.2], [0.6, 0.2, 0.3], [-0.5, 0.2, -0.3]].forEach(p => { sph(or, 0.16, 0xffd84d, p, null, { op: 0.75, ei: 0.4 }); sph(or, 0.06, 0x2fb344, p); });
+  B.root.rotation.z = 0.15;
+});
+
+/* 2-14 أميبا */
+def('amoeba', 'الأميبا', B => {
+  const R = rng(9);
+  const me = B.part('membrane', 'الغشاء والأقدام الكاذبة', 'جسم غير منتظم الشكل تتحرك فيه الأميبا وتتغذى بامتداد أقدام كاذبة (Pseudopodia) من السيتوبلازم تحيط بالغذاء وتبتلعه.', [0, 1, 0], 1.0);
+  const g = new THREE.SphereGeometry(1.4, 56, 36), a = g.attributes.position;
+  for (let i = 0; i < a.count; i++) { const v = V3(a.getX(i), a.getY(i), a.getZ(i)), n = v.clone().normalize(); const k = 1 + 0.14 * Math.sin(n.x * 3 + 1) * Math.cos(n.z * 2.5) + 0.2 * Math.max(0, n.x * 0.9 + n.z * 0.4) ** 3; v.multiplyScalar(k); a.setXYZ(i, v.x, v.y * 0.8, v.z); }
+  g.computeVertexNormals(); add(me, g, mat(0x7ad7c5, { op: 0.45, ei: 0.25, r: 0.2 }));
+  [[1.7, 0.1, 0.3, 0.5], [-1.2, 0.05, 1.1, -2.2], [-1.0, 0, -1.2, 2.4], [0.4, 0, -1.6, 1.4]].forEach(p => { const m = sph(me, 0.5, 0x7ad7c5, [p[0], p[1], p[2]], [1.4, 0.6, 0.7], { op: 0.45, ei: 0.25 }); m.rotation.y = p[3]; });
+  for (let i = 0; i < 40; i++) sph(me, 0.03, 0xcaf7ee, [(R() - 0.5) * 2.2, (R() - 0.5) * 0.7, (R() - 0.5) * 2]);
+  const nu = B.part('nucleus', 'النواة', 'نواة واحدة كبيرة تحوي النُّويّة (Karyosome) وتتحكم في التغذية والتكاثر؛ تتكاثر الأميبا بالانشطار الثنائي.', [0, 1, 0.3], 0.9);
+  sph(nu, 0.4, 0x8b6cff, [-0.2, 0.1, 0], null, { op: 0.65, ei: 0.4 }); sph(nu, 0.15, 0x3b1f9e, [-0.2, 0.1, 0.05]);
+  const fv = B.part('foodvac', 'الفجوة الغذائية', 'تتكوّن حول الغذاء المبتلع (كالطحالب) بعملية البلعمة (Phagocytosis)، ثم تندمج بها أجسام محلّلة تهضمه ويُنقل الناتج إلى السيتوبلازم.', [1, -0.5, 0.6], 1.0);
+  sph(fv, 0.4, 0xffd84d, [0.65, -0.1, 0.5], null, { op: 0.45, ei: 0.4 }); sph(fv, 0.17, 0x2fb344, [0.65, -0.1, 0.5], null, { ei: 0.4 });
+  const cv = B.part('cvac', 'الفجوة المنقبضة', 'تجمع الماء الزائد الداخل بالأسموزية في الأميبا العذبة وتطرده بانقباض دوري، فتمنع تضخم الخلية وانفجارها.', [-1, -0.5, 0.5], 1.0);
+  sph(cv, 0.24, 0x3ad1ff, [-0.8, -0.1, 0.6], null, { op: 0.7, ei: 0.5 });
+});
+
+/* 2-15 يوجلينا */
+def('euglena', 'اليوجلينا', B => {
+  const R = rng(13), pr = [];
+  for (let i = 0; i <= 24; i++) { const t = i / 24; pr.push(new THREE.Vector2(0.55 * Math.pow(Math.sin(PI * Math.min(1, t * 0.98 + 0.01)), 0.6) * (0.55 + 0.45 * t), (t - 0.5) * 3.4)); }
+  const pl = B.part('pellicle', 'الغلاف (البيليكل)', 'غلاف بروتيني مرن مخطّط بشكل لولبي يعطي الخلية شكلها ويسمح لها بتغيير شكلها بحركة تقلصية تُدعى الحركة اليوجلينية.', [0, 1, 0], 1.0);
+  add(pl, new THREE.LatheGeometry(pr, 32), mat(0x7bd36b, { op: 0.32, ei: 0.25 }), null, [0, 0, -PI / 2]);
+  const fl = B.part('flagellum', 'السوط', 'سوط طويل يخرج من الجيب الأمامي ويتحرك كاللولب فيسحب الخلية للأمام، ويوجد سوط ثانٍ قصير لا يبرز عادةً.', [1, 0.2, 0], 1.2);
+  const fp = []; for (let i = 0; i <= 40; i++) fp.push([1.7 + i * 0.045, 0.14 * Math.sin(i * 0.5), 0.14 * Math.cos(i * 0.5)]);
+  tube(fl, fp, 0.03, 0xffc233, { ei: 0.4 }, 100);
+  const ey = B.part('eyespot', 'البقعة العينية', 'بقعة حمراء من الصبغات الكاروتينية قرب قاعدة السوط تُظلّل مستقبلاً ضوئياً فتساعد اليوجلينا على تحديد اتجاه الضوء للتمثيل الضوئي.', [0.7, 1, 0.5], 1.0);
+  sph(ey, 0.1, 0xff3b3b, [1.35, 0.18, 0.18], [1.3, 1, 1], { ei: 0.7 }); sph(ey, 0.14, 0x3ad1ff, [1.45, -0.05, -0.1], null, { op: 0.7, ei: 0.5 });
+  const ch = B.part('chloroplasts', 'البلاستيدات الخضراء', 'تحتوي كلوروفيل a وb وتصنع الغذاء بالتمثيل الضوئي؛ وإذا غاب الضوء تتغذى اليوجلينا بامتصاص مواد عضوية (تغذية غير ذاتية).', [0, 1, -0.6], 1.0);
+  for (let i = 0; i < 9; i++) sph(ch, 0.14, 0x2fb344, [-1.0 + i * 0.22, (R() - 0.5) * 0.5, (R() - 0.5) * 0.5], [1.3, 0.5, 1], { ei: 0.3 });
+  const nu = B.part('nucleus', 'النواة', 'نواة كبيرة ذات نُوَيّة بارزة تقع قرب الوسط وتحمل المادة الوراثية، ومن الاستكشاف أن تخزين الغذاء يتم على شكل حبيبات بارامايلون.', [-1, 0, 0.6], 1.0);
+  sph(nu, 0.3, 0x8b6cff, [0.0, -0.05, 0], null, { op: 0.6, ei: 0.4 }); sph(nu, 0.12, 0x3b1f9e, [0.0, -0.05, 0.03]);
+});
+
+/* 2-16 دياتوم */
+def('diatom', 'الدياتوم', B => {
+  const glass = { op: 0.55, ei: 0.35, m: 0.3, r: 0.15 };
+  const ep = B.part('epitheca', 'القشرة العلوية (Epitheca)', 'نصف الغلاف السيليكوني الأكبر؛ يعلو النصف الأصغر كغطاء علبة، وعليه نقوش دقيقة وثقوب (مسام) لتبادل المواد.', [0, 1, 0], 1.3);
+  cyl(ep, 1.45, 1.45, 0.12, 0xbfe9ff, [0, 0.55, 0], null, glass);
+  add(ep, new THREE.CylinderGeometry(1.45, 1.45, 0.5, 48, 1, true), mat(0xbfe9ff, Object.assign({ side: THREE.DoubleSide }, glass)), [0, 0.3, 0]);
+  for (let r = 1; r <= 4; r++) { const n = r * 8; for (let i = 0; i < n; i++) { const a = i / n * PI * 2; cyl(ep, 0.04, 0.04, 0.02, 0x16324a, [Math.cos(a) * r * 0.32, 0.62, Math.sin(a) * r * 0.32]); } }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; box(ep, 1.3, 0.015, 0.02, 0xeaf8ff, [Math.cos(a) * 0.65, 0.62, Math.sin(a) * 0.65], [0, -a, 0]); }
+  const gi = B.part('girdle', 'الحزام (Girdle)', 'شريط سيليكوني يصل القشرتين ويسمح بنمو الخلية قبل انقسامها؛ ويُكسب الغلاف مرونة وتماسكاً.', [1, 0, 1], 1.2);
+  add(gi, new THREE.CylinderGeometry(1.41, 1.41, 0.3, 48, 1, true), mat(0xa0d6ff, { side: THREE.DoubleSide, op: 0.6, ei: 0.4, m: 0.3 }), [0, 0.0, 0]);
+  tor(gi, 1.41, 0.025, 0xffffff, [0, 0.15, 0], [PI / 2, 0, 0]);
+  const pr = B.part('protoplast', 'المحتوى الحي (البروتوبلاست)', 'السيتوبلازم والنواة وبلاستيدات ذهبية بنية (فيوكزانثين مع الكلوروفيل) تصنع الغذاء؛ وتسهم الدياتومات بنحو ربع إنتاج الأكسجين على الأرض.', [0, 0, 0], 0.0);
+  cyl(pr, 1.2, 1.2, 0.5, 0xd9a441, [0, 0, 0], null, { op: 0.3, ei: 0.4 });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; sph(pr, 0.28, 0xb8791d, [Math.cos(a) * 0.8, 0.0, Math.sin(a) * 0.8], [1.3, 0.5, 0.8], { op: 0.8 }).rotation.y = -a; }
+  sph(pr, 0.28, 0x8b6cff, [0, 0, 0], null, { op: 0.75, ei: 0.4 });
+  const hy = B.part('hypotheca', 'القشرة السفلية (Hypotheca)', 'النصف الأصغر من الغلاف السيليكوني؛ وعند الانقسام تُكوّن كل خلية بنتاً قشرة سفلية جديدة لذلك يتناقص حجم بعض الخلايا تدريجياً.', [0, -1, 0], 1.3);
+  cyl(hy, 1.38, 1.38, 0.12, 0xbfe9ff, [0, -0.55, 0], null, glass);
+  add(hy, new THREE.CylinderGeometry(1.38, 1.38, 0.5, 48, 1, true), mat(0xbfe9ff, Object.assign({ side: THREE.DoubleSide }, glass)), [0, -0.3, 0]);
+  B.root.rotation.x = 0.35;
+});
+
+/* 2-17 عيش الغراب */
+def('mushroom', 'فطر عيش الغراب', B => {
+  const R = rng(21);
+  const cap = B.part('cap', 'القبعة', 'الجزء المظلل في الجسم الثمري (Basidiocarp)؛ يحمي الخياشيم أسفله ويختلف شكله ولونه بين الأنواع.', [0, 1, 0], 1.0);
+  add(cap, new THREE.SphereGeometry(1.35, 36, 20, 0, PI * 2, 0, PI / 2), mat(0xc0392b, { side: THREE.DoubleSide, ei: 0.2 }), [0, 1.2, 0], null, [1, 0.72, 1]);
+  for (let i = 0; i < 14; i++) { const a = R() * PI * 2, r = 0.2 + R() * 0.95, y = 1.2 + 0.97 * Math.sqrt(Math.max(0, 1 - (r / 1.35) ** 2)) * 0.98; sph(cap, 0.09 + R() * 0.05, 0xfff7e6, [Math.cos(a) * r, y, Math.sin(a) * r], [1, 0.3, 1]); }
+  const gi = B.part('gills', 'الخياشيم وأبواغ البازيديا', 'صفائح رقيقة شعاعية أسفل القبعة تغطيها خلايا بازيدية تنتج أبواغاً بازيدية هابلوئدية تتحرر وتنتشر مع الهواء.', [0, -0.5, 1], 0.9);
+  for (let i = 0; i < 48; i++) { const a = i / 48 * PI * 2; box(gi, 1.0, 0.1, 0.012, 0xf3d9b8, [Math.cos(a) * 0.72, 1.12, Math.sin(a) * 0.72], [0, -a, 0]); }
+  const st = B.part('stalk', 'الساق والحلقة', 'ساق أسطوانية ترفع القبعة، وتبقى حلقة (Annulus) من بقايا الغشاء الذي كان يغطي الخياشيم، وقاعدة منتفخة (فولفا).', [0, -1, 0], 1.0);
+  cyl(st, 0.22, 0.3, 1.3, 0xf7efe0, [0, 0.55, 0], null, { r: 0.7 }); sph(st, 0.4, 0xf7efe0, [0, -0.12, 0], [1, 0.7, 1]);
+  add(st, new THREE.CylinderGeometry(0.28, 0.62, 0.22, 24, 1, true), mat(0xffffff, { side: THREE.DoubleSide }), [0, 0.8, 0]);
+  const my = B.part('mycelium', 'الغزل الفطري (المايسيليوم)', 'شبكة من الخيوط الفطرية تحت التربة تمتص الغذاء وتشكّل الجسم الخضري الأساسي؛ أما العيش فهو الجسم الثمري التكاثري فقط.', [0, -1, 0.5], 1.2);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2 + R(), L = 1.4 + R(); tube(my, [[0, -0.2, 0], [Math.cos(a) * L * 0.4, -0.5 - R() * 0.2, Math.sin(a) * L * 0.4], [Math.cos(a + 0.4) * L, -0.75 - R() * 0.3, Math.sin(a + 0.4) * L]], 0.035, 0xf4ecd8, null, 24); }
+});
+
+/* 2-18 أنواع الخيوط الفطرية */
+def('hyphae_types', 'أنواع الخيوط الفطرية', B => {
+  const R = rng(4), lenH = 3.6;
+  const hz = (g, y, col, op) => { cyl(g, 0.24, 0.24, lenH, col, [0, y, 0], [0, 0, PI / 2], { op: op, ei: 0.2 }); sph(g, 0.24, col, [lenH / 2, y, 0], null, { op: op }); sph(g, 0.24, col, [-lenH / 2, y, 0], null, { op: op }); };
+  const se = B.part('septate', 'خيوط مقسّمة بحواجز', 'خيوط ذات حواجز عرضية (Septa) تقسمها إلى خلايا، وفي كل حاجز ثقب يسمح بمرور السيتوبلازم والعضيات، كما في معظم فطريات الأسكية والبازيدية.', [0, 1, 0], 1.0);
+  hz(se, 1.0, 0xffd29a, 0.4);
+  for (let i = -2; i <= 2; i++) { cyl(se, 0.24, 0.24, 0.04, 0xffffff, [i * 0.7, 1.0, 0], [0, 0, PI / 2], { op: 0.9 }); tor(se, 0.04, 0.012, 0x333333, [i * 0.7, 1.0, 0.02], [0, PI / 2, 0]); sph(se, 0.1, 0x8b6cff, [i * 0.7 + 0.35, 1.0, 0], null, { ei: 0.5 }); }
+  se.add(label('مقسّمة', { pos: [-2.4, 1.55, 0], w: 0.8 }));
+  const co = B.part('coenocytic', 'خيوط غير مقسّمة (عديدة الأنوية)', 'خيوط بلا حواجز عرضية (Coenocytic)؛ سيتوبلازم مستمر تنتشر فيه أنوية كثيرة، كما في فطريات الزيجوت مثل عفن الخبز.', [0, 0, 1], 1.0);
+  hz(co, 0, 0xa8e6ff, 0.4);
+  for (let i = 0; i < 12; i++) sph(co, 0.09, 0x8b6cff, [-1.6 + i * 0.28 + R() * 0.1, (R() - 0.5) * 0.25, (R() - 0.5) * 0.25], null, { ei: 0.5 });
+  co.add(label('غير مقسّمة', { pos: [-2.4, 0.55, 0], w: 0.9 }));
+  const ha = B.part('haustoria', 'الممصّات (Haustoria)', 'فروع متخصصة في الفطريات المتطفلة تخترق جدار خلية العائل وتمتص منها الغذاء مباشرة دون قتلها سريعاً.', [0, -1, 0.5], 1.0);
+  hz(ha, -1.1, 0xc9f3b5, 0.4);
+  tube(ha, [[1.0, -1.1, 0], [1.3, -0.85, 0.1], [1.6, -0.7, 0.0]], 0.09, 0x39d98a, { ei: 0.4 }, 20); sph(ha, 0.2, 0x39d98a, [1.9, -0.65, 0], null, { ei: 0.5 });
+  ha.add(label('متطفلة', { pos: [-2.4, -0.55, 0], w: 0.8 }));
+  const ho = B.part('host', 'خلية العائل', 'خلية نباتية أو حيوانية يتطفل عليها الفطر؛ يخترق الممص غشاءها ويحصل على الماء والسكريات والعناصر منها.', [1, 0, 0.4], 1.0);
+  sph(ho, 0.85, 0xff8fa3, [2.1, -0.65, 0], [1, 1, 1], { op: 0.25, ei: 0.3 }); sph(ho, 0.2, 0xff5d73, [2.5, -0.45, 0.2], null, { op: 0.7 });
+});
+
+/* 2-19 عفن الخبز */
+def('bread_mold', 'عفن الخبز', B => {
+  const R = rng(17);
+  const sb = B.part('substrate', 'الركيزة الغذائية (الخبز)', 'يعيش الفطر رمّاً على مواد عضوية ميتة غنية بالنشا والسكريات؛ يفرز إنزيمات هاضمة ثم يمتص الغذاء المهضوم.', [0, -1, 0], 1.0);
+  box(sb, 3.4, 0.5, 2.2, 0xdbb479, [0, 0, 0], null, { r: 0.9, ei: 0.05 }); box(sb, 3.46, 0.08, 2.26, 0x9a6a2c, [0, 0.24, 0], null, { r: 0.9 });
+  const rh = B.part('rhizoids', 'الجُذيرات (Rhizoids)', 'خيوط كثيرة التفرع تتغلغل في الركيزة وتثبّت الفطر وتمتص الغذاء بعد هضمه خارج الخلية.', [0, -1, 0.5], 1.2);
+  for (let i = 0; i < 10; i++) { const x = -1.2 + i * 0.28, z = (R() - 0.5) * 1.2; tube(rh, [[x, 0.3, z], [x + (R() - 0.5) * 0.3, 0.0, z + (R() - 0.5) * 0.3], [x + (R() - 0.5) * 0.5, -0.22, z + (R() - 0.5) * 0.5]], 0.025, 0xffffff, null, 16); }
+  const sl = B.part('stolons', 'الأعمدة الجارية (Stolons)', 'خيوط أفقية متقوّسة تنتشر فوق سطح الركيزة وتُنتج الجُذيرات من العقد التي تلامس السطح ثم تُنتج حوامل الأكياس البوغية.', [0, 0.4, 1], 1.0);
+  [-1.2, -0.2, 0.8].forEach((x, i) => tube(sl, [[x, 0.3, -0.2], [x + 0.5, 0.65, 0.1], [x + 1.0, 0.3, 0.3]], 0.035, 0xf2f2f2, null, 24));
+  const sp = B.part('sporangia', 'الأكياس البوغية وحواملها', 'تنتصب حوامل بيضاء تنتهي بأكياس بوغية سوداء مليئة بأبواغ لاجنسية هابلوئدية؛ ينفجر الكيس فتنتشر الأبواغ مع الهواء وتنمو حيث تجد الرطوبة والغذاء.', [0, 1, 0], 1.2);
+  [[-1.0, 0.1], [-0.3, -0.4], [0.4, 0.3], [1.0, -0.2]].forEach((p, i) => { const h = 1.0 + i * 0.1; cyl(sp, 0.035, 0.035, h, 0xf6f6f6, [p[0], 0.3 + h / 2, p[1]]); sph(sp, 0.2, 0x1a1a22, [p[0], 0.3 + h + 0.12, p[1]], null, { r: 0.3 }); for (let k = 0; k < 4; k++) sph(sp, 0.03, 0x555566, [p[0] + (R() - 0.5) * 0.5, 0.3 + h + 0.35 + R() * 0.2, p[1] + (R() - 0.5) * 0.5]); });
+});
+
+/* 2-20 الأشنة */
+def('lichen', 'الأشنة', B => {
+  const R = rng(31), W = 3.2, D = 2.2;
+  const uc = B.part('upper', 'القشرة العليا (فطر)', 'طبقة كثيفة من خيوط فطرية متراصة تحمي الطحلب من الجفاف والضوء الشديد وتمتص الماء.', [0, 1, 0], 1.0);
+  box(uc, W, 0.3, D, 0x9fb8a8, [0, 1.05, 0], null, { r: 0.8, ei: 0.1 });
+  for (let i = 0; i < 40; i++) sph(uc, 0.06, 0xc0d6c8, [(R() - 0.5) * W, 1.2, (R() - 0.5) * D], [1, 0.4, 1]);
+  const al = B.part('algae', 'الطبقة الطحلبية', 'تحتوي خلايا طحلب أخضر أو بكتيريا زرقاء تصنّع الغذاء بالتمثيل الضوئي وتشارك الفطر به، وهي شريك التعايش التبادلي.', [0, 0.3, 1], 1.0);
+  box(al, W, 0.45, D, 0x6fcf6f, [0, 0.68, 0], null, { op: 0.3 });
+  for (let i = 0; i < 70; i++) sph(al, 0.1, 0x2fb344, [(R() - 0.5) * (W - 0.2), 0.68 + (R() - 0.5) * 0.3, (R() - 0.5) * (D - 0.2)], null, { ei: 0.35 });
+  const md = B.part('medulla', 'اللب (Medulla)', 'شبكة فضفاضة من خيوط فطرية تحتفظ بالهواء والماء وتخزّن الغذاء وتوصل المواد بين الطبقتين.', [1, 0, 0.4], 1.0);
+  box(md, W, 0.6, D, 0xe9efe0, [0, 0.15, 0], null, { op: 0.15 });
+  for (let i = 0; i < 30; i++) tube(md, [[(R() - 0.5) * W, 0.15 + (R() - 0.5) * 0.4, (R() - 0.5) * D], [(R() - 0.5) * W, 0.15 + (R() - 0.5) * 0.4, (R() - 0.5) * D], [(R() - 0.5) * W, 0.15 + (R() - 0.5) * 0.4, (R() - 0.5) * D]], 0.025, 0xffffff, null, 16);
+  const lw = B.part('lower', 'القشرة السفلى والجُذيرات', 'طبقة فطرية واقية تثبّت الأشنة على الصخر أو لحاء الشجر بواسطة خيوط تُدعى الريزينات (Rhizines).', [0, -1, 0], 1.0);
+  box(lw, W, 0.3, D, 0x7b8f84, [0, -0.3, 0], null, { r: 0.85 });
+  for (let i = 0; i < 16; i++) { const x = (R() - 0.5) * W, z = (R() - 0.5) * D; tube(lw, [[x, -0.45, z], [x + 0.1, -0.7, z], [x + (R() - 0.5) * 0.3, -0.95, z]], 0.03, 0x5a4a38, null, 12); }
+  B.root.rotation.x = 0.0;
+});
+
+/* 2-21 جنين المعيدة (الغاسترولا) */
+def('gastrula_embryo', 'جنين المعيدة (الغاسترولا)', B => {
+  const mk = (key, lab, desc, dir, r, th, col, op) => {
+    const g = B.part(key, lab, desc, dir, 1.0);
+    add(g, new THREE.SphereGeometry(r, 40, 28, PI * 0.3, PI * 1.55, 0, th), mat(col, { side: THREE.DoubleSide, op: op, ei: 0.3 }));
+    g.rotation.x = -PI / 2; return g;
+  };
+  mk('ecto', 'الأديم الظاهر (Ectoderm)', 'الطبقة الخارجية؛ يتكوّن منها الجلد والجهاز العصبي (الدماغ والحبل الشوكي) والأعضاء الحسية.', [-1, 0.3, 0.3], 1.55, PI * 0.86, 0x4aa3ff, 0.55);
+  mk('meso', 'الأديم المتوسط (Mesoderm)', 'الطبقة الوسطى؛ ينشأ منها العضلات والهيكل العظمي والدم والقلب والكلى والأعضاء التناسلية.', [0.3, 0.8, 0.3], 1.25, PI * 0.78, 0xff5d73, 0.55);
+  mk('endo', 'الأديم الباطن (Endoderm)', 'الطبقة الداخلية المبطّنة للمعي الأولي؛ يتكوّن منها بطانة القناة الهضمية والجهاز التنفسي والكبد والبنكرياس.', [0.8, -0.3, 0.5], 0.95, PI * 0.72, 0xffc233, 0.65);
+  const bl = B.part('blasto', 'المعي البدائي والثقب الجنيني', 'المعي البدائي (Archenteron) تجويف يتكوّن بانغماد الخلايا، وفتحته الخارجية الثقب الجنيني (Blastopore) الذي يصبح الفم في الفميات والشرج في الفميات الثانوية.', [0, -1, 0.4], 1.0);
+  tor(bl, 0.62, 0.07, 0xffe08a, [0, 0, 1.36], [0, 0, 0], { ei: 0.7 });
+  sph(bl, 0.5, 0xffe08a, [0, 0, 0.3], null, { op: 0.25, ei: 0.6 });
+  B.root.rotation.y = 0.4;
+});
+
+/* 2-22 تجاويف الجسم */
+def('body_cavities', 'تجاويف الجسم', B => {
+  const D = 0.3, X = [-2.4, 0, 2.4];
+  const ac = B.part('acoel', 'عديمة الجوف (Acoelomate)', 'لا يوجد تجويف بين القناة الهضمية وجدار الجسم؛ يملأه نسيج متوسط الأديم صلب، كما في الديدان المفلطحة.', [-1, 0.4, 0.3], 1.0);
+  ringMesh(ac, 1.0, 0.9, D, 0x4aa3ff, [X[0], 0, 0]); ringMesh(ac, 0.9, 0.3, D, 0xff5d73, [X[0], 0, 0], { op: 0.9 });
+  ac.add(label('عديمة الجوف', { pos: [X[0], -1.35, 0], w: 1.2 }));
+  const ps = B.part('pseudo', 'كاذبة الجوف (Pseudocoelomate)', 'يوجد تجويف بين الأديم المتوسط والباطن لكنه غير مبطّن بالكامل بالأديم المتوسط؛ ويعمل كهيكل مائي، كما في الديدان الأسطوانية.', [0, 0.4, 0.5], 1.0);
+  ringMesh(ps, 1.0, 0.9, D, 0x4aa3ff, [X[1], 0, 0]); ringMesh(ps, 0.9, 0.8, D, 0xff5d73, [X[1], 0, 0]); ringMesh(ps, 0.8, 0.3, D, 0x7be8ff, [X[1], 0, 0], { op: 0.3 });
+  ps.add(label('كاذبة الجوف', { pos: [X[1], -1.35, 0], w: 1.2 }));
+  const co = B.part('coelom', 'حقيقية الجوف (Coelomate)', 'تجويف جسم حقيقي مبطّن كلياً بنسيج متوسط الأديم يحيط بالأعضاء ويسمح بنموها بحرية وبمرونة الحركة، كما في الديدان الحلقية والرخويات والفقاريات.', [1, 0.4, 0.3], 1.0);
+  ringMesh(co, 1.0, 0.9, D, 0x4aa3ff, [X[2], 0, 0]); ringMesh(co, 0.9, 0.8, D, 0xff5d73, [X[2], 0, 0]); ringMesh(co, 0.8, 0.4, D, 0x7be8ff, [X[2], 0, 0], { op: 0.3 }); ringMesh(co, 0.4, 0.3, D, 0xff5d73, [X[2], 0, 0]);
+  co.add(label('حقيقية الجوف', { pos: [X[2], -1.35, 0], w: 1.2 }));
+  const gu = B.part('gut', 'القناة الهضمية (الأديم الباطن)', 'أنبوب مبطّن بالأديم الباطن في مركز الجسم؛ في الأشكال الثلاثة يكون التجويف الوسطي هو مجرى الغذاء.', [0, -1, 0.6], 1.0);
+  X.forEach(x => ringMesh(gu, 0.3, 0.16, D + 0.02, 0xffc233, [x, 0, 0], { ei: 0.4 }));
+});
+
+/* 2-23 إسفنج */
+def('sponge_3d', 'الإسفنج', B => {
+  const R = rng(19), H = 2.6, PH = PI * 1.6;
+  const rad = y => 0.35 + 0.75 * Math.pow(Math.sin(PI * clamp(y / H, 0, 1) * 0.92 + 0.12), 0.9);
+  const outer = [], inner = [];
+  for (let i = 0; i <= 24; i++) { const y = i / 24 * H; outer.push(new THREE.Vector2(rad(y), y)); inner.push(new THREE.Vector2(rad(y) * 0.78, y)); }
+  const wl = B.part('wall', 'جدار الجسم والمسام (Ostia)', 'جدار من طبقتين مع طبقة هلامية وسطى (Mesohyl)؛ تتخلله مسام صغيرة (Ostia) يدخل منها الماء المحمّل بالغذاء والأكسجين.', [1, 0, 0.4], 1.0);
+  add(wl, new THREE.LatheGeometry(outer, 48, 0, PH), mat(0xf0a35e, { side: THREE.DoubleSide, op: 0.85, ei: 0.2, r: 0.8 }), [0, -H / 2, 0]);
+  for (let i = 0; i < 70; i++) { const y = 0.3 + R() * (H - 0.6), a = 0.1 + R() * (PH - 0.2), r = rad(y); sph(wl, 0.05, 0x5a2d10, [Math.sin(a) * (r + 0.01), y - H / 2, Math.cos(a) * (r + 0.01)], [1, 1, 0.5]); }
+  const sc = B.part('spongocoel', 'التجويف المركزي والفوهة', 'تجويف مركزي (Spongocoel) يتجمع فيه الماء المصفّى ثم يخرج من فتحة علوية كبيرة تسمى الفوهة (Osculum).', [0, 1, 0], 1.0);
+  add(sc, new THREE.LatheGeometry(inner, 48, 0, PH), mat(0xffd27a, { side: THREE.DoubleSide, op: 0.8, ei: 0.3 }), [0, -H / 2, 0]);
+  tor(sc, rad(H) * 0.95, 0.07, 0xffb347, [0, H / 2, 0], [PI / 2, 0, 0]);
+  const ch = B.part('choano', 'الخلايا المطوّقة (Choanocytes)', 'خلايا سوطية ذات طوق تبطّن التجويف؛ تحرّك أسواطها الماء وتلتقط الدقائق الغذائية وتبتلعها.', [-1, 0, 0.5], 1.0);
+  for (let i = 0; i < 90; i++) { const y = 0.3 + R() * (H - 0.5), a = 0.1 + R() * (PH - 0.2), r = rad(y) * 0.78 - 0.01; const p = V3(Math.sin(a) * r, y - H / 2, Math.cos(a) * r); sph(ch, 0.045, 0x39d98a, p.toArray(), null, { ei: 0.5 }); link(ch, p, V3(p.x * 0.55, p.y, p.z * 0.55), 0.012, 0xb6ffe0); }
+  const sp = B.part('spicules', 'الأشواك الهيكلية (Spicules)', 'إبر دقيقة من كربونات الكالسيوم أو السيليكا أو ألياف سبونجين تدعم الجسم وتحميه من المفترسات.', [0, -0.3, 1], 1.0);
+  for (let i = 0; i < 36; i++) { const y = 0.2 + R() * (H - 0.4), a = R() * PH, r = rad(y), n = V3(Math.sin(a), 0.2, Math.cos(a)).normalize(); link(sp, V3(Math.sin(a) * r, y - H / 2, Math.cos(a) * r), V3(Math.sin(a) * r, y - H / 2, Math.cos(a) * r).addScaledVector(n, 0.3 + R() * 0.2), 0.012, 0xffffff); }
+});
+
+/* 2-24 قنديل البحر */
+def('cnidarian_medusa', 'قنديل البحر (اللاسعات)', B => {
+  const R = rng(23);
+  const be = B.part('bell', 'الجرس (Bell)', 'جسم شبه هلامي على شكل مظلة يتكوّن من طبقة خارجية وطبقة داخلية بينهما مادة هلامية (ميزوجليا)، وبانقباضه تسبح الميدوزا.', [0, 1, 0], 1.0);
+  add(be, new THREE.SphereGeometry(1.5, 40, 22, 0, PI * 2, 0, PI * 0.55), mat(0xff8fd0, { side: THREE.DoubleSide, op: 0.4, ei: 0.35, r: 0.15 }), [0, 0, 0], null, [1, 0.8, 1]);
+  const ca = B.part('canals', 'الجوف المعدي الوعائي والقنوات', 'تجويف هضمي وتوزيعي مرتبط بقنوات شعاعية وقناة حلقية تنقل الغذاء المهضوم إلى كل الجسم؛ وله فتحة واحدة تؤدي دور الفم والشرج.', [1, 0.5, 0], 0.8);
+  for (let k = 0; k < 4; k++) { const a = k * PI / 2, pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8, th = t * PI * 0.5; pts.push([Math.sin(th) * 1.38 * Math.cos(a), Math.cos(th) * 1.1 - 0.05, Math.sin(th) * 1.38 * Math.sin(a)]); } tube(ca, pts, 0.03, 0xffc233, { ei: 0.6 }, 20); }
+  tor(ca, 1.31, 0.035, 0xffc233, [0, 0.37, 0], [PI / 2, 0, 0], { ei: 0.6 });
+  const or = B.part('oral', 'الذراع الفموية والفم', 'أربع أذرع مطوية تحيط بالفم في وسط السطح السفلي، تمسك الفريسة وتدفعها إلى الجوف الهضمي.', [0, -1, 0], 1.0);
+  cyl(or, 0.12, 0.2, 0.7, 0xffd1e8, [0, -0.1, 0], null, { op: 0.8, ei: 0.4 });
+  for (let k = 0; k < 4; k++) { const a = k * PI / 2 + 0.3, pts = []; for (let i = 0; i <= 10; i++) pts.push([Math.cos(a) * (0.15 + i * 0.02) + Math.sin(i * 0.9) * 0.05, -0.4 - i * 0.12, Math.sin(a) * (0.15 + i * 0.02) + Math.cos(i * 0.9) * 0.05]); tube(or, pts, 0.07, 0xffd1e8, { op: 0.8, ei: 0.4 }, 30); }
+  const te = B.part('tentacles', 'اللوامس والخلايا اللاسعة', 'لوامس على حافة الجرس عليها خلايا لاسعة (Cnidocytes) تحوي كيساً لاسعاً وخيطاً سامّاً ينطلق عند ملامسة الفريسة فيشلّها.', [0, -0.6, 1], 1.2);
+  for (let k = 0; k < 24; k++) { const a = k / 24 * PI * 2, x = Math.cos(a) * 1.4, z = Math.sin(a) * 1.4, L = 1.2 + R() * 0.7, pts = []; for (let i = 0; i <= 10; i++) pts.push([x * (1 + i * 0.01) + Math.sin(i * 0.8 + k) * 0.06, 0.4 - i * L / 10, z * (1 + i * 0.01) + Math.cos(i * 0.8 + k) * 0.06]); tube(te, pts, 0.022, 0xff6ba8, { ei: 0.4 }, 20); for (let i = 2; i < 10; i += 2) sph(te, 0.03, 0xffe08a, pts[i], null, { ei: 0.6 }); }
+  sph(te, 0.2, 0xffe08a, [2.2, -1.1, 0], [1, 1.5, 1], { op: 0.6, ei: 0.5 });
+  add(te, new THREE.TorusKnotGeometry(0.07, 0.014, 60, 6, 2, 5), mat(0xff3b6b, { ei: 0.6 }), [2.2, -1.1, 0]);
+  te.add(label('خلية لاسعة', { pos: [2.2, -1.6, 0], w: 0.9, font: 44 }));
+});
+
+/* 2-25 بلاناريا */
+def('planaria_3d', 'البلاناريا', B => {
+  const hd = B.part('head', 'الرأس: الأذينتان والبقعتان العينيتان', 'تشعر الأذينتان بالمواد الكيميائية والتيارات، والبقعتان العينيتان (Ocelli) كأسان مصبوغتان تميّزان شدة الضوء واتجاهه فتبتعد البلاناريا عن الضوء القوي.', [1, 0.4, 0], 1.0);
+  cone(hd, 0.2, 0.5, 0xb59a6b, [1.6, 0, 0.62], [PI / 2, 0, -0.7]); cone(hd, 0.2, 0.5, 0xb59a6b, [1.6, 0, -0.62], [-PI / 2, 0, -0.7]);
+  [0.25, -0.25].forEach(z => { sph(hd, 0.12, 0xffffff, [1.8, 0.14, z]); sph(hd, 0.075, 0x111111, [1.88, 0.18, z * 1.1]); });
+  const bo = B.part('body', 'الجسم المسطح', 'جسم مفلطح ثنائي التماثل لا يحتوي تجويفاً (عديم الجوف)؛ يتم التبادل الغازي بالانتشار عبر سطح الجسم، والحركة بالأهداب والعضلات.', [0, 0.5, 0], 1.0);
+  sph(bo, 1, 0xc9ae7a, [0, 0, 0], [2.2, 0.2, 0.8], { op: 0.5, ei: 0.2 });
+  const ne = B.part('nervous', 'العقدتان الدماغيتان والحبلان العصبيان', 'عقدتان عصبيتان في الرأس تعملان كدماغ بسيط يتصلان بحبلين عصبيين طوليين بينهما فروع عرضية على شكل سلّم.', [0, 1, 0.6], 1.0);
+  [0.15, -0.15].forEach(z => sph(ne, 0.16, 0xffc233, [1.5, 0.04, z], null, { ei: 0.6 }));
+  [0.28, -0.28].forEach(z => link(ne, [1.5, 0.04, z * 0.6], [-1.9, 0.04, z * 0.5], 0.03, 0xffc233, { ei: 0.5 }));
+  for (let i = 0; i < 12; i++) { const x = 1.2 - i * 0.28; link(ne, [x, 0.04, 0.27 * (0.4 + (x + 2) * 0.1)], [x, 0.04, -0.27 * (0.4 + (x + 2) * 0.1)], 0.016, 0xffe08a); }
+  const gu = B.part('gut', 'البلعوم والقناة الهضمية المتفرعة', 'بلعوم أنبوبي عضلي يخرج من الفم على السطح البطني ويمتص الغذاء، ويتصل بقناة هضمية ذات ثلاثة فروع متفرعة تنقل الغذاء لكل الجسم لأنه لا يوجد جهاز دوران.', [0, -1, 0], 1.0);
+  cone(gu, 0.14, 0.5, 0xff6b6b, [0.1, -0.28, 0], [PI, 0, 0], { ei: 0.4 });
+  tube(gu, [[0.1, -0.05, 0], [0.9, 0, 0.0], [1.5, 0, 0]], 0.06, 0xff6b6b, null, 16);
+  [0.3, -0.3].forEach(z => tube(gu, [[0.1, -0.05, 0], [-0.7, 0, z * 0.7], [-1.6, 0, z * 0.6]], 0.06, 0xff6b6b, null, 20));
+  [[-0.2, 0.28], [-0.7, 0.3], [0.5, 0.2], [-1.1, -0.28]].forEach(p => link(gu, [p[0], 0, p[1] * 0.2], [p[0] + 0.15, 0, p[1]], 0.028, 0xff6b6b));
+});
+
+/* 2-26 دودة أسطوانية */
+def('roundworm_3d', 'الدودة الأسطوانية', B => {
+  const L = 4.2, Rd = 0.5;
+  const cu = B.part('cuticle', 'الأدمة (Cuticle)', 'طبقة خارجية متينة غير حية من الكولاجين تحمي الدودة من إنزيمات الهضم عند التطفل؛ تُنسلخ (تتخلى عنها) أثناء النمو.', [0, 1, 0.3], 1.0);
+  add(cu, new THREE.CylinderGeometry(Rd, Rd, L, 28, 1, true, 0.4, PI * 1.6), mat(0xf4d7a1, { side: THREE.DoubleSide, op: 0.45, ei: 0.2 }), null, [0, 0, PI / 2]);
+  sph(cu, Rd, 0xf4d7a1, [L / 2, 0, 0], [1, 1, 1], { op: 0.45 }); sph(cu, Rd, 0xf4d7a1, [-L / 2, 0, 0], [1.6, 0.8, 0.8], { op: 0.45 });
+  const mu = B.part('muscle', 'العضلات الطولية', 'أشرطة عضلية طولية فقط (بلا عضلات حلقية) تنقبض بالتناوب فتحدث حركة سوطية متعرجة مميزة للديدان الأسطوانية.', [0, 0.3, 1], 1.0);
+  [0.3, 1.2, 2.1, 5.0, 5.8].forEach(a => link(mu, [-L / 2 + 0.2, Math.sin(a) * 0.42, Math.cos(a) * 0.42], [L / 2 - 0.1, Math.sin(a) * 0.42, Math.cos(a) * 0.42], 0.04, 0xff6b6b, { ei: 0.35 }));
+  const gu = B.part('gut', 'القناة الهضمية الكاملة', 'قناة هضمية كاملة ذات فتحتين (فم وشرج) تمر الأغذية فيها باتجاه واحد، وتحتوي بلعوماً عضلياً يمتص الغذاء.', [0, -1, 0], 1.0);
+  cone(gu, 0.1, 0.25, 0xffc233, [L / 2 + 0.2, 0, 0], [0, 0, -PI / 2]); sph(gu, 0.2, 0xffc233, [1.5, 0, 0], [1.3, 1, 1], { ei: 0.4 });
+  cyl(gu, 0.14, 0.14, 3.0, 0xffa83a, [-0.2, 0, 0], [0, 0, PI / 2], { op: 0.85, ei: 0.35 });
+  tube(gu, [[-1.7, 0, 0], [-1.95, -0.1, 0], [-2.1, -0.38, 0]], 0.08, 0xffa83a, null, 12);
+  const ne = B.part('nerve', 'الحبل العصبي والجوف الكاذب', 'حلقة عصبية حول البلعوم وحبل عصبي بطني؛ ويحيط بالأعضاء سائل الجوف الكاذب (Pseudocoel) الذي يعمل كهيكل مائي ناقل للمواد.', [0, -0.5, -1], 1.0);
+  tor(ne, 0.22, 0.03, 0x4aa3ff, [1.1, 0, 0], [0, PI / 2, 0], { ei: 0.6 }); link(ne, [1.1, -0.22, 0], [-2.0, -0.4, 0], 0.035, 0x4aa3ff, { ei: 0.6 });
+  cyl(ne, 0.45, 0.45, L - 0.4, 0x7be8ff, [0, 0, 0], [0, 0, PI / 2], { op: 0.1 });
+});
+
+/* 2-27 حبّار */
+def('squid_3d', 'الحبّار', B => {
+  const R = rng(27);
+  const ma = B.part('mantle', 'الوشاح والزعانف', 'غلاف عضلي يحمي الأعضاء الداخلية (الخياشيم والقلوب والمعدة) ويحوي تجويف الوشاح؛ والزعنفتان الجانبيتان للتوجيه والتوازن.', [-1, 0.3, 0], 1.0);
+  sph(ma, 1, 0xe05a7a, [-1.1, 0, 0], [1.9, 0.6, 0.6], { ei: 0.2, r: 0.35 }); cone(ma, 0.5, 1.0, 0xe05a7a, [-2.7, 0, 0], [0, 0, PI / 2]);
+  [1, -1].forEach(s => { const sh = new THREE.Shape(); sh.moveTo(-3.0, 0); sh.lineTo(-2.0, 0.85 * s); sh.lineTo(-1.0, 0.1 * s); sh.lineTo(-1.2, 0); add(ma, new THREE.ShapeGeometry(sh), mat(0xff8fa3, { side: THREE.DoubleSide, op: 0.85 }), [0, 0.0, 0], [-PI / 2, 0, 0]); });
+  for (let i = 0; i < 30; i++) { const x = -2.4 + R() * 2.3, a = R() * PI * 2; sph(ma, 0.04, 0x7a1a3a, [x, Math.cos(a) * 0.5 * 0.55, Math.sin(a) * 0.5 * 0.55], null, { ei: 0.1 }); }
+  const hd = B.part('head', 'الرأس والعينان', 'رأس يحمل عينين كبيرتين معقدتين تشبهان عيون الفقاريات في البنية (عدسة وشبكية)، ودماغاً متقدماً بين الرخويات.', [0, 1, 0.3], 1.0);
+  sph(hd, 0.5, 0xe05a7a, [0.4, 0, 0], [1, 0.9, 0.9]);
+  [1, -1].forEach(s => { sph(hd, 0.24, 0xf8f8f0, [0.45, 0.1, 0.5 * s]); sph(hd, 0.13, 0x111111, [0.52, 0.1, 0.65 * s]); });
+  const ar = B.part('arms', 'الأذرع الثمانية', 'ثمانية أذرع قصيرة عليها محاجم (ممصات) تمسك الفريسة وتقرّبها من الفم المنقاري الذي يقع في وسط الأذرع.', [1, -0.3, 0.3], 1.0);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2, pts = []; for (let i = 0; i <= 6; i++) pts.push([0.8 + i * 0.28, Math.sin(a) * (0.12 + i * 0.04) + Math.sin(i + k) * 0.03, Math.cos(a) * (0.12 + i * 0.04)]); tube(ar, pts, 0.055 - 0.004 * 4, 0xe05a7a, null, 20); for (let i = 1; i < 6; i += 2) sph(ar, 0.03, 0xffd1dc, [pts[i][0], pts[i][1] - 0.06 * Math.cos(a), pts[i][2] + 0.0]); }
+  const te = B.part('tentacles', 'المجسّان الطويلان', 'مجسّان قابلان للاستطالة السريعة ينتهيان بنهاية عريضة عليها محاجم قوية تنطلق لاصطياد الفريسة من بعيد.', [1, 0.6, 0], 1.3);
+  [0.12, -0.12].forEach(z => { tube(te, [[0.8, 0.08, z], [1.8, 0.2, z * 2], [2.9, 0.18, z * 3]], 0.028, 0xc8476a, null, 24); box(te, 0.55, 0.05, 0.2, 0xff8fa3, [3.2, 0.18, z * 3.4], null, { ei: 0.3 }); });
+  const si = B.part('siphon', 'القمع (Siphon)', 'أنبوب عضلي يخرج منه الماء بقوة فيدفع الحبّار بالنفث النفاث؛ ويخرج منه أيضاً حبر دفاعي عند الخطر.', [0, -1, 0.3], 1.0);
+  cone(si, 0.17, 0.7, 0x9a2a4a, [0.0, -0.45, 0], [0, 0, PI / 2 + 0.5]);
+  B.root.rotation.y = -0.25;
+});
+
+/* 2-28 دودة الأرض */
+def('earthworm_3d', 'دودة الأرض', B => {
+  const cu = new THREE.CatmullRomCurve3([V3(-2.4, 0, 0.2), V3(-1.2, 0.1, -0.2), V3(0, 0, 0.15), V3(1.2, -0.1, -0.2), V3(2.4, 0, 0.1)]);
+  const sg = B.part('segments', 'القطع الحلقية والشعيرات', 'جسم مقسّم إلى حلقات متشابهة تقريباً تفصل بينها حواجز داخلية؛ تحمل كل حلقة شعيرات (Setae) صغيرة تثبّت الدودة أثناء الزحف.', [0, 1, 0.3], 1.0);
+  const cl = B.part('clitellum', 'الحزام (Clitellum)', 'حزام سميك غدّي قرب الرأس يفرز مخاطاً يشكّل شرنقة البيض، ويشترك في التكاثر الجنسي؛ فالدودة خنثى لكنها تتلقح تلقيحاً متبادلاً.', [0, 1, 1], 1.2);
+  const N = 36;
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1), p = cu.getPoint(t), r = 0.2 + 0.05 * Math.sin(PI * t) - (t > 0.9 ? (t - 0.9) * 0.6 : 0), isCl = t > 0.22 && t < 0.34, g = isCl ? cl : sg;
+    const s = sph(g, r, isCl ? 0xd9784a : 0xb85c5c, p.toArray(), [0.75, 1, 1], { op: 0.7, ei: 0.2, r: 0.5 }); s.quaternion.setFromUnitVectors(V3(1, 0, 0), cu.getTangent(t));
+    if (i % 3 === 0 && !isCl) for (let k = 0; k < 4; k++) { const a = k * PI / 2 + 0.7, n = V3(0, Math.cos(a), Math.sin(a)); link(sg, p.clone().addScaledVector(n, r * 0.95), p.clone().addScaledVector(n, r + 0.07), 0.012, 0x6d2f2f); }
+  }
+  const gu = B.part('gut', 'القناة الهضمية', 'قناة كاملة: فم فبلعوم عضلي فمريء فحوصلة (تخزّن) فقانصة (تطحن بمساعدة حبيبات التربة) فأمعاء ممتدة تمتص الغذاء وتُطرح الفضلات من الشرج.', [0, -1, 0], 1.0);
+  tube(gu, Array.from({ length: 24 }, (_, i) => cu.getPoint(i / 23).toArray()), 0.07, 0xffc233, { ei: 0.35 }, 120);
+  [[0.13, 0.12], [0.2, 0.15], [0.27, 0.2]].forEach(a => sph(gu, a[1], 0xff9f43, cu.getPoint(a[0]).toArray(), null, { ei: 0.4 }));
+  const he = B.part('hearts', 'القلوب الخمسة (الأقواس الأبهرية)', 'خمسة أزواج من الأقواس الأبهرية العضلية تعمل كقلوب تضخ الدم عبر جهاز دوران مغلق حول المريء؛ والدم أحمر لوجود الهيموغلوبين في البلازما.', [0, 0.5, 1], 1.0);
+  for (let i = 0; i < 5; i++) { const t = 0.12 + i * 0.022, p = cu.getPoint(t), m = tor(he, 0.13, 0.03, 0xe5262f, p.toArray(), null, { ei: 0.5 }); m.lookAt(p.clone().add(cu.getTangent(t))); }
+  const ne = B.part('nerve', 'الحبل العصبي البطني', 'عقدتان دماغيتان فوق البلعوم يتصلان بحبل عصبي بطني مزدوج ممتد بطول الجسم يرسل فروعاً عصبية في كل حلقة.', [0, -1, 0.6], 1.0);
+  tube(ne, Array.from({ length: 24 }, (_, i) => { const p = cu.getPoint(i / 23); return [p.x, p.y - 0.12, p.z]; }), 0.028, 0x4aa3ff, { ei: 0.6 }, 120);
+  sph(ne, 0.07, 0x4aa3ff, [-2.15, 0.08, 0.2], null, { ei: 0.7 });
+});
+
+/* 2-29 حشرة */
+def('insect_3d', 'الحشرة', B => {
+  const hd = B.part('head', 'الرأس', 'يحمل عينين مركبتين (مئات العدسات)، وقرني استشعار للشم واللمس، وأجزاء فم (قواطع مضغية) لتناول الغذاء.', [1, 0.6, 0], 1.0);
+  sph(hd, 0.38, 0x4a9a3a, [1.6, 0.1, 0], [1, 1.05, 0.9]);
+  [1, -1].forEach(s => { sph(hd, 0.16, 0x1f3a2a, [1.7, 0.26, 0.28 * s], null, { r: 0.2, ei: 0.35 }); tube(hd, [[1.85, 0.4, 0.1 * s], [2.3, 0.9, 0.3 * s], [2.8, 1.1, 0.5 * s]], 0.02, 0x2a5a2a, null, 20); sph(hd, 0.03, 0x2a5a2a, [2.8, 1.1, 0.5 * s]); cone(hd, 0.07, 0.2, 0x2a2a2a, [1.95, -0.15, 0.1 * s], [0, 0, -PI / 2]); });
+  const th = B.part('thorax', 'الصدر', 'ثلاث حلقات (أمامي وأوسط وخلفي) تحمل الأرجل والأجنحة وعضلات الحركة القوية؛ وهو مركز الحركة في الجسم.', [0, 1, 0.5], 1.0);
+  [0.95, 0.45, 0.0].forEach((x, i) => sph(th, 0.42, 0x3f8a35, [x, 0.0, 0], [0.55, 0.9, 0.95], { r: 0.35 }));
+  const lg = B.part('legs', 'الأرجل الستة', 'ثلاثة أزواج من الأرجل المفصلية (فخذ وساق ورسغ)؛ وزوج الخلفي كبير للقفز في الجراد، وهذه من صفات الحشرات الأساسية.', [0, -1, 0.5], 1.0);
+  [0.95, 0.45, 0.0].forEach((x, i) => [1, -1].forEach(s => {
+    const pts = i < 2 ? [[x, -0.1, 0.3 * s], [x + 0.25, 0.25, 0.75 * s], [x + 0.5, -0.35, 1.1 * s], [x + 0.55, -0.6, 1.25 * s]] : [[x, -0.1, 0.3 * s], [x - 0.5, 0.5, 0.7 * s], [x - 1.0, -0.4, 0.95 * s], [x - 1.15, -0.65, 1.0 * s]];
+    limb(lg, pts, i < 2 ? 0.04 : 0.055, 0x2f6a2a);
+  }));
+  const wg = B.part('wings', 'الأجنحة', 'زوجان من الأجنحة الغشائية الشفافة ذات عروق مقوّية (الأمامي أقسى)، تنشأ من الصدر وتمنح قدرة الطيران.', [0, 1, 0], 1.3);
+  [1, -1].forEach(s => { const a = sph(wg, 1, 0xcfe9ff, [-0.2, 0.45, 0.55 * s], [1.4, 0.03, 0.4], { op: 0.35, ei: 0.3 }); a.rotation.set(0.25 * s, 0.1 * s, 0); const b = sph(wg, 1, 0xb8d9f0, [-0.6, 0.38, 0.5 * s], [1.0, 0.03, 0.32], { op: 0.35, ei: 0.3 }); b.rotation.set(0.2 * s, 0.2 * s, 0); link(wg, [0.9, 0.45, 0.2 * s], [-1.6, 0.5, 0.75 * s], 0.01, 0x6aa0c8); });
+  const ab = B.part('abdomen', 'البطن', 'ثماني إلى إحدى عشرة قطعة تحوي القلب والجهاز الهضمي والتناسلي؛ وعلى جانبيها فتحات تنفسية (Spiracles) تؤدي إلى القصبات الهوائية.', [-1, 0, 0.3], 1.0);
+  for (let i = 0; i < 8; i++) { const x = -0.6 - i * 0.28, r = 0.34 - i * 0.02; sph(ab, r, i % 2 ? 0x3a7a30 : 0x4a9a3a, [x, 0.0 - i * 0.01, 0], [0.7, 1, 1.0]); [1, -1].forEach(s => sph(ab, 0.035, 0x111111, [x, 0.0, r * 0.98 * s])); }
+});
+
+/* 2-30 كركند */
+def('lobster_3d', 'الكركند', B => {
+  const ca = B.part('carapace', 'الدرقة الرأسية الصدرية', 'درع من الكيتين المكلسّ يغطي الرأس والصدر معاً (Cephalothorax) ويحمي الخياشيم، ويمتد في مقدمته المنقار (Rostrum).', [0, 1, 0], 1.0);
+  sph(ca, 1, 0xb3402e, [0.5, 0.1, 0], [1.3, 0.6, 0.65], { r: 0.4 }); cone(ca, 0.12, 0.7, 0xb3402e, [1.95, 0.25, 0], [0, 0, -PI / 2 + 0.2]);
+  tor(ca, 0.5, 0.03, 0x802a1f, [0.45, 0.1, 0], [0, PI / 2, 0], null, [1, 1.2, 1]);
+  const ab = B.part('abdomen', 'البطن والذيل', 'ست قطع بطنية عضلية مقوّسة تنتهي بذيل مروحي (تلسون وزعنفتان بطنيتان) تنقبض فتدفع الكركند للخلف سريعاً عند الخطر.', [-1, 0, 0.3], 1.0);
+  for (let i = 0; i < 6; i++) sph(ab, 0.4, 0xa63829, [-0.55 - i * 0.38, -0.04 * i, 0], [0.55, 0.8, 1.15], { r: 0.4 });
+  sph(ab, 0.4, 0xc24a38, [-2.95, -0.2, 0], [0.5, 0.1, 0.8]);
+  [1, -1].forEach(s => { const u = sph(ab, 0.4, 0xc24a38, [-2.9, -0.2, 0.6 * s], [0.65, 0.08, 0.4]); u.rotation.y = 0.5 * s; });
+  const cl = B.part('claws', 'المخالب الكبيرة (Chelipeds)', 'زوج مخالب أولى متضخم أحدهما للسحق والآخر للقطع، يستعمل في الدفاع والإمساك بالغذاء.', [1, 0, 0.8], 1.2);
+  [1, -1].forEach((s, i) => { limb(cl, [[1.2, -0.1, 0.4 * s], [1.9, -0.05, 0.75 * s], [2.5, -0.1, 0.95 * s]], 0.09, 0xc24a38); sph(cl, 0.3, 0xc24a38, [2.85, -0.1, 1.0 * s], [1.4, 0.6, 0.8]); cone(cl, 0.13, 0.7, 0xd0583f, [3.3, -0.1, (1.1 + (i ? 0.1 : -0.08)) * s], [0, 0, -PI / 2]); cone(cl, 0.1, 0.6, 0xd0583f, [3.25, -0.1, (0.82 + (i ? 0 : 0.0)) * s], [0, 0, -PI / 2]); });
+  const lg = B.part('legs', 'الأرجل المشّاءة', 'أربعة أزواج من الأرجل مشّاءة مفصلية (عشر أرجل مع المخالب كما في العشريات الأرجل Decapoda).', [0, -1, 0.4], 1.0);
+  [0.9, 0.55, 0.2, -0.15].forEach(x => [1, -1].forEach(s => limb(lg, [[x, -0.25, 0.3 * s], [x + 0.1, -0.35, 0.85 * s], [x + 0.3, -0.8, 1.25 * s]], 0.04, 0xa63829)));
+  const se = B.part('sensors', 'قرنا الاستشعار والعينان', 'قرنان طويلان للمس والشم وقرينان قصيران للتوازن، وعينان مركبتان على ساقين متحركتين.', [1, 1, 0], 1.2);
+  [1, -1].forEach(s => { tube(se, [[1.8, 0.2, 0.15 * s], [2.8, 0.5, 0.5 * s], [3.8, 0.4, 0.8 * s]], 0.022, 0x802a1f, null, 24); tube(se, [[1.8, 0.2, 0.08 * s], [2.2, 0.4, 0.15 * s]], 0.025, 0xc24a38, null, 8); link(se, [1.7, 0.45, 0.2 * s], [1.85, 0.65, 0.28 * s], 0.04, 0xb3402e); sph(se, 0.09, 0x111111, [1.87, 0.68, 0.29 * s], null, { r: 0.2 }); });
+});
+
+/* 2-31 عنكبوت */
+def('spider_3d', 'العنكبوت', B => {
+  const ce = B.part('cephalothorax', 'الرأس الصدري وعيونه', 'قطعة واحدة (Prosoma) تحمل العيون البسيطة (غالباً ثماني) والفكوك والأرجل، وتحوي الدماغ والمعدة الماصّة.', [1, 0.6, 0], 1.0);
+  sph(ce, 0.6, 0x4b2e1f, [0.5, 0.1, 0], [1.15, 0.65, 0.85], { r: 0.5 });
+  [[0.5, 0.45, 0.12], [0.5, 0.45, -0.12], [0.62, 0.38, 0.25], [0.62, 0.38, -0.25], [0.95, 0.3, 0.2], [0.95, 0.3, -0.2], [0.85, 0.35, 0.12], [0.85, 0.35, -0.12]].forEach((p, i) => sph(ce, i < 2 ? 0.07 : 0.05, 0x050505, p, null, { r: 0.1, ei: 0.5 }));
+  const ab = B.part('abdomen', 'البطن والمغازل الحريرية', 'قطعة كبيرة (Opisthosoma) غير مقسّمة تحوي القلب والرئات الكتابية وغدد الحرير؛ تخرج الخيوط من المغازل (Spinnerets) في نهايتها.', [-1, 0.3, 0], 1.0);
+  sph(ab, 0.85, 0x6a4a35, [-0.9, 0.25, 0], [1.2, 0.9, 0.95], { r: 0.45 });
+  for (let i = 0; i < 5; i++) tor(ab, 0.52 - i * 0.04, 0.025, 0xe0b46a, [-0.55 - i * 0.28, 0.5 - i * 0.03, 0], [0, PI / 2, 0], null, [1, 1, 1]);
+  [0.14, 0, -0.14].forEach(z => cone(ab, 0.05, 0.25, 0xe0b46a, [-2.0, 0.1, z], [0, 0, PI / 2]));
+  const lg = B.part('legs', 'الأرجل الثمانية', 'أربعة أزواج من الأرجل المفصلية؛ ومن صفات العنكبوتيات أنها بلا أجنحة ولا قرون استشعار، وجسمها قسمان.', [0, -1, 0.3], 1.0);
+  [0.9, 0.55, 0.25, -0.05].forEach((x0, i) => [1, -1].forEach(s => { const off = [1.0, 0.45, -0.4, -1.0][i]; limb(lg, [[x0, 0.0, 0.4 * s], [x0 + off * 0.5, 0.75, 1.0 * s], [x0 + off, 0.4, 1.9 * s], [x0 + off * 1.1, -0.55, 2.3 * s]], 0.045, 0x3a2315); }));
+  const mo = B.part('mouth', 'الخُلبّات والملامس', 'زوج فكوك حادة (Chelicerae) في طرفها غدد سم تحقن الفريسة، وزوج ملامس (Pedipalps) للإحساس والإمساك، وفي الذكور تساعد على نقل المني.', [1, -0.4, 0.4], 1.0);
+  [1, -1].forEach(s => { cone(mo, 0.08, 0.38, 0x1a0f08, [1.2, -0.12, 0.13 * s], [0, 0, PI / 2 + 0.3], { r: 0.2 }); limb(mo, [[1.0, 0.0, 0.3 * s], [1.4, 0.0, 0.45 * s], [1.7, -0.2, 0.4 * s]], 0.045, 0x4b2e1f); sph(mo, 0.07, 0x4b2e1f, [1.72, -0.2, 0.4 * s]); });
+});
+
+/* 2-32 فراشة */
+def('butterfly_3d', 'الفراشة', B => {
+  const wingTex = (hind) => {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const x = cv.getContext('2d');
+    const gr = x.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, hind ? '#ffb347' : '#ff7a2f'); gr.addColorStop(1, hind ? '#ff8a2a' : '#ffa24a');
+    x.fillStyle = gr; x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = 'rgba(30,12,4,0.85)'; x.lineWidth = 7; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(0, 256 + (i - 3.5) * 14); x.quadraticCurveTo(250, 256 + (i - 3.5) * 70, 500, 256 + (i - 3.5) * 150); x.stroke(); }
+    x.lineWidth = 36; x.strokeStyle = '#1a0d06'; x.strokeRect(-20, -20, 552, 552);
+    x.fillStyle = '#fff6e0'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(470 - (i % 2) * 8, 40 + i * 54, 12, 0, PI * 2); x.fill(); }
+    x.beginPath(); x.arc(hind ? 330 : 280, 270, 40, 0, PI * 2); x.fillStyle = '#1a0d06'; x.fill(); x.beginPath(); x.arc(hind ? 330 : 280, 270, 20, 0, PI * 2); x.fillStyle = '#ffe28a'; x.fill();
+    const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; return t;
+  };
+  const wingGeo = (hind) => {
+    const s = new THREE.Shape();
+    if (!hind) { s.moveTo(0.12, 0.35); s.bezierCurveTo(0.6, 1.5, 1.4, 1.5, 2.0, 1.15); s.bezierCurveTo(2.15, 0.6, 1.9, 0.0, 1.35, -0.12); s.lineTo(0.12, 0.05); s.lineTo(0.12, 0.35); }
+    else { s.moveTo(0.12, 0.05); s.bezierCurveTo(1.2, 0.3, 1.6, -0.2, 1.45, -0.7); s.bezierCurveTo(1.35, -1.2, 0.9, -1.35, 0.55, -1.5); s.bezierCurveTo(0.3, -1.2, 0.15, -0.8, 0.12, -0.35); s.lineTo(0.12, 0.05); }
+    const g = new THREE.ShapeGeometry(s, 24); g.computeBoundingBox(); const bb = g.boundingBox, p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (p.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
+    return g;
+  };
+  const wg = B.part('wings', 'الأجنحة الأربعة', 'زوجان من الأجنحة الغشائية مغطاة بحراشف دقيقة ملوّنة (من الكيتين) تعطي الألوان والنقوش، وتتحرك الأجنحة الأمامية والخلفية معاً في الطيران.', [0, 0, 1], 1.0);
+  const pivots = [];
+  [1, -1].forEach(s => { const pv = new THREE.Group(); pv.userData.s = s; [false, true].forEach(h => { const m = new THREE.MeshStandardMaterial({ map: wingTex(h), side: THREE.DoubleSide, roughness: 0.6, emissive: 0x331100, emissiveIntensity: 0.2 }); m.userData.baseOp = 1; m.userData.baseEI = 0.2; m.userData.baseEmis = new THREE.Color(0x331100); const me = new THREE.Mesh(wingGeo(h), m); me.scale.x = s; pv.add(me); }); wg.add(pv); pivots.push(pv); });
+  const hd = B.part('head', 'الرأس والخرطوم الملتف', 'عينان مركبتان كبيرتان وخرطوم (Proboscis) طويل ملتف كالنابض ينبسط لامتصاص رحيق الأزهار.', [0, 1, 0.3], 1.0);
+  sph(hd, 0.2, 0x3b2a1a, [0, 1.0, 0.05]); [1, -1].forEach(s => sph(hd, 0.11, 0x0a0a0a, [0.13 * s, 1.05, 0.12], null, { r: 0.15, ei: 0.4 }));
+  tube(hd, helixPts(0.06, 0.25, 2.5, 30, 0).map(p => [p[0], 0.9 + p[1] * 0.0 - Math.abs(p[1]) * 0.5, 0.22 + p[2] * 0.8]), 0.012, 0x6a4a2a, null, 30);
+  const an = B.part('antennae', 'قرنا الاستشعار', 'قرنان ينتهيان بنتوء مضرّس (مضرب) يحملان مستقبلات الشم واللمس والتوازن، وبه تعرف الفراشات النهارية الأزهار.', [0, 1, 0.2], 1.3);
+  [1, -1].forEach(s => { tube(an, [[0.07 * s, 1.15, 0.05], [0.4 * s, 1.7, 0.1], [0.75 * s, 2.0, 0.1]], 0.015, 0x1a0d06, null, 20); sph(an, 0.06, 0x1a0d06, [0.77 * s, 2.02, 0.1], [1, 1.4, 1]); });
+  const th = B.part('thorax', 'الصدر والأرجل الستة', 'صدر قوي مكسوّ بالشعيرات يحمل أربعة أجنحة وثلاثة أزواج من الأرجل؛ وللفراشة مستقبلات تذوق في أطراف الأرجل.', [0, 0, -1], 1.0);
+  sph(th, 0.2, 0x3b2a1a, [0, 0.55, 0], [1, 1.5, 1]);
+  [0.7, 0.5, 0.3].forEach((y, i) => [1, -1].forEach(s => limb(th, [[0.05 * s, y - 0.08, 0.1], [0.3 * s, y - 0.35, 0.18], [0.45 * s, y - 0.7, 0.25]], 0.014, 0x2a1a0a)));
+  const ab = B.part('abdomen', 'البطن', 'بطن مستطيل مقسّم إلى قطع يضم الجهاز الهضمي والتناسلي، وتوجد فتحات تنفسية جانبية تدخل منها الهواء.', [0, -1, -0.2], 1.0);
+  for (let i = 0; i < 9; i++) sph(ab, 0.15 - i * 0.008, i % 2 ? 0x2a1c10 : 0x3b2a1a, [0, 0.1 - i * 0.14, 0], [1, 0.8, 1]);
+  B.upd = function (t) { pivots.forEach(p => { p.rotation.y = -p.userData.s * (0.15 + 0.35 * (0.5 + 0.5 * Math.sin(t * 3.2))); }); };
+});
+
+/* ---------------------------------------------------------------------
+ * 3) واجهة تصدير للاختبار + تنفيذ التهيئة
+ * ------------------------------------------------------------------- */
+window.BioStage3D = { models: MODELS, Builder: Builder, version: '1.0.0' };
+if (window.__BIO_STAGE_NO_RENDER__) return;
+
+function waitFor(test, timeout, cb) {
+  const t0 = Date.now();
+  (function poll() {
+    const r = test();
+    if (r) return cb(r, true);
+    if (Date.now() - t0 > timeout) return cb(null, false);
+    setTimeout(poll, 120);
+  })();
+}
+function miniBus() {
+  const h = {};
+  return { on: (n, f) => { (h[n] = h[n] || []).push(f); return () => { h[n] = (h[n] || []).filter(x => x !== f); }; }, emit: (n, p) => { (h[n] || []).slice().forEach(f => { try { f(p); } catch (e) { console.error(e); } }); } };
+}
+function boot() {
+  waitFor(() => document.getElementById('bio-stage-root'), 20000, root => {
+    if (!root) { console.error('[book-stage] العنصر #bio-stage-root غير موجود'); return; }
+    waitFor(() => window.BioKSA, 6000, bk => {
+      if (!bk) { console.warn('[book-stage] BioKSA غير موجود، سيتم استخدام ناقل أحداث بديل'); bk = window.BioKSA = miniBus(); }
+      try { initStage(root, bk); } catch (err) { console.error('[book-stage] فشل التهيئة', err); }
+    });
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+/* ---------------------------------------------------------------------
+ * 4) المشهد الرئيسي
+ * ------------------------------------------------------------------- */
+function initStage(root, BK) {
+  const emit = (n, p) => { try { BK.emit(n, p); } catch (e) { console.warn('[book-stage] emit', n, e); } };
+
+  /* ---- الحاوية والمصيّر ---- */
+  if (!root.clientHeight) root.style.height = '100vh';
+  if (getComputedStyle(root).position === 'static') root.style.position = 'relative';
+  root.style.overflow = 'hidden';
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const dom = renderer.domElement;
+  dom.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab';
+  root.appendChild(dom);
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
+  scene.fog = new THREE.FogExp2(0x061a2e, 0.012);
+
+  /* ---- السمات والخلفية ---- */
+  const THEMES = {
+    dark: { top: '#040a1c', mid: '#07263a', bot: '#0a4a3d', fog: 0x061a2e, hemi: 0.55, key: 1.0, fill: 0.45, rim: 0.7, grid: 0x2cf5b8, additive: true, stars: 1, exposure: 1.05 },
+    light: { top: '#dff3ee', mid: '#c4e8e0', bot: '#9fd6c6', fog: 0xcdeee6, hemi: 0.95, key: 1.15, fill: 0.7, rim: 0.4, grid: 0x0a7a62, additive: false, stars: 0.0, exposure: 1.15 }
+  };
+  let bgTex = null;
+  function makeBg(t) {
+    const cv = document.createElement('canvas'); cv.width = 4; cv.height = 512; const x = cv.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, t.top); g.addColorStop(0.55, t.mid); g.addColorStop(1, t.bot);
+    x.fillStyle = g; x.fillRect(0, 0, 4, 512);
+    const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; return tx;
+  }
+
+  /* ---- الإضاءة ثلاثية النقاط ---- */
+  const hemi = new THREE.HemisphereLight(0x9ff5e0, 0x0a1a30, 0.55); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xfff2dd, 1.0); key.position.set(4, 9, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0x6fb8ff, 0.45); fill.position.set(-7, 4, 3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0x2ef2b0, 0.7); rim.position.set(0, 5, -8); scene.add(rim);
+
+  /* ---- الأرضية الشبكية المتوهجة ---- */
+  const gridMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, extensions: { derivatives: true },
+    uniforms: { uColor: { value: new THREE.Color(0x2cf5b8) }, uTime: { value: 0 }, uAlpha: { value: 1 } },
+    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: [
+      'uniform vec3 uColor; uniform float uTime; uniform float uAlpha; varying vec3 vW;',
+      'float gridLine(vec2 p, float s){ vec2 c = p / s; vec2 g = abs(fract(c - 0.5) - 0.5) / fwidth(c); return 1.0 - min(min(g.x, g.y), 1.0); }',
+      'void main(){',
+      '  float d = length(vW.xz);',
+      '  float l = max(gridLine(vW.xz, 1.0) * 0.45, gridLine(vW.xz, 5.0));',
+      '  float fade = 1.0 - smoothstep(8.0, 50.0, d);',
+      '  float wv = 1.0 - abs(fract(d * 0.05 - uTime * 0.08) * 2.0 - 1.0); wv = pow(smoothstep(0.0, 1.0, wv), 6.0);',
+      '  float glow = exp(-d * 0.12);',
+      '  vec3 col = uColor * (0.6 + 1.5 * wv + glow);',
+      '  gl_FragColor = vec4(col, (l * fade * (0.5 + 0.9 * wv) + glow * 0.05) * uAlpha);',
+      '}'
+    ].join('\n')
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), gridMat); floor.rotation.x = -PI / 2; floor.position.y = -0.65; floor.renderOrder = -2; scene.add(floor);
+  function radialTex(inner, outer) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
+    const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(cv);
+  }
+  const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshBasicMaterial({ map: radialTex('rgba(40,255,190,0.55)', 'rgba(40,255,190,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glowDisc.rotation.x = -PI / 2; glowDisc.position.y = -0.62; scene.add(glowDisc);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(5.2, 48), new THREE.MeshBasicMaterial({ map: radialTex('rgba(0,0,0,0.6)', 'rgba(0,0,0,0)'), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -PI / 2; shadow.position.y = -0.6; shadow.scale.set(1.0, 0.72, 1); scene.add(shadow);
+
+  /* ---- النجوم والغبار ---- */
+  const starGeo = new THREE.BufferGeometry(), sp = [], R0 = rng(99);
+  for (let i = 0; i < 700; i++) { const v = V3(R0() - 0.5, R0() * 0.7 + 0.02, R0() - 0.5).normalize().multiplyScalar(80 + R0() * 60); sp.push(v.x, v.y, v.z); }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcffff0, size: 0.55, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+  scene.add(stars);
+  const dustGeo = new THREE.BufferGeometry(), dp = [];
+  for (let i = 0; i < 160; i++) dp.push((R0() - 0.5) * 24, R0() * 7, (R0() - 0.5) * 18);
+  dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x7ffbd8, size: 0.06, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scene.add(dust);
+
+  /* ---------------------------------------------------------------
+   * الكتاب
+   * ------------------------------------------------------------- */
+  const W = 3.2, D = 4.1, HB = 0.24, PW = 1024, PH = 1320;
+  const book = new THREE.Group(); scene.add(book);
+
+  function canvasTex(cv) { const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; }
+  function paperMat(map, side) {
+    const m = new THREE.MeshStandardMaterial({ map: map, roughness: 0.92, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.38, side: side || THREE.FrontSide });
+    m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; return m;
+  }
+
+  /* حواف الصفحات */
+  const edgeCv = document.createElement('canvas'); edgeCv.width = 64; edgeCv.height = 128; (function () { const x = edgeCv.getContext('2d'); x.fillStyle = '#f2ead6'; x.fillRect(0, 0, 64, 128); x.strokeStyle = 'rgba(120,100,70,0.55)'; x.lineWidth = 1; for (let i = 0; i < 128; i += 3) { x.beginPath(); x.moveTo(0, i + 0.5); x.lineTo(64, i + 0.5); x.stroke(); } })();
+  const edgeTex = canvasTex(edgeCv);
+  const edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.95 }), topMat = new THREE.MeshStandardMaterial({ color: 0xf2ead6, roughness: 0.95 });
+  const blockMats = [edgeMat, edgeMat, topMat, topMat, edgeMat, edgeMat];
+  [1, -1].forEach(s => { const b = new THREE.Mesh(new THREE.BoxGeometry(W, HB, D), blockMats); b.position.set(s * W / 2, HB / 2, 0); book.add(b); });
+
+  /* الأغلفة والكعب */
+  const leather = new THREE.MeshStandardMaterial({ color: 0x0b5d46, roughness: 0.5, metalness: 0.15, emissive: 0x04281e, emissiveIntensity: 0.6 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe6b84a, roughness: 0.3, metalness: 0.85, emissive: 0x4a3100, emissiveIntensity: 0.4 });
+  [1, -1].forEach(s => {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(W + 0.2, 0.1, D + 0.24), leather); c.position.set(s * (W / 2 + 0.07), -0.05, 0); book.add(c);
+    const t1 = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.115, D + 0.26), gold); t1.position.set(s * (W + 0.15), -0.045, 0); book.add(t1);
+    [1, -1].forEach(z => { const t2 = new THREE.Mesh(new THREE.BoxGeometry(W + 0.22, 0.115, 0.035), gold); t2.position.set(s * (W / 2 + 0.07), -0.045, z * (D / 2 + 0.12)); book.add(t2); });
+  });
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, D + 0.24, 24, 1, false, 0, PI), leather);
+  spine.rotation.set(PI / 2, 0, 0); spine.position.set(0, -0.05, 0); book.add(spine);
+  const spineBand = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, D + 0.26), leather); spineBand.position.set(0, -0.1, 0); book.add(spineBand);
+  
+  /* الصفحة اليمنى (نص الدرس) واليسرى (منصة الهولوجرام) */
+  const rightCv = document.createElement('canvas'); rightCv.width = PW; rightCv.height = PH;
+  const leftCv = document.createElement('canvas'); leftCv.width = PW; leftCv.height = PH;
+  let rightTex = canvasTex(rightCv);
+  const leftTex = canvasTex(leftCv);
+  const leftBackTex = canvasTex(leftCv); leftBackTex.wrapS = THREE.RepeatWrapping; leftBackTex.repeat.x = -1; leftBackTex.offset.x = 1;
+  const rightMat = paperMat(rightTex), leftMat = paperMat(leftTex);
+  const rightPage = new THREE.Mesh(new THREE.PlaneGeometry(W, D), rightMat); rightPage.rotation.x = -PI / 2; rightPage.position.set(W / 2, HB + 0.004, 0); book.add(rightPage);
+  const leftPage = new THREE.Mesh(new THREE.PlaneGeometry(W, D), leftMat); leftPage.rotation.x = -PI / 2; leftPage.position.set(-W / 2, HB + 0.004, 0); book.add(leftPage);
+
+  /* ورقة التقليب المنحنية (Vertex Bending) */
+  const SEG = 28, SBASE = HB + 0.016;
+  const sheetGeo = new THREE.BufferGeometry();
+  const sPos = new Float32Array((SEG + 1) * 2 * 3), sUv = new Float32Array((SEG + 1) * 2 * 2), sIdx = [];
+  for (let i = 0; i <= SEG; i++) { sUv[(i * 2) * 2] = i / SEG; sUv[(i * 2) * 2 + 1] = 1; sUv[(i * 2 + 1) * 2] = i / SEG; sUv[(i * 2 + 1) * 2 + 1] = 0; }
+  for (let i = 0; i < SEG; i++) { const f0 = i * 2, n0 = i * 2 + 1, f1 = (i + 1) * 2, n1 = (i + 1) * 2 + 1; sIdx.push(f0, n0, n1, f0, n1, f1); }
+  sheetGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3)); sheetGeo.setAttribute('uv', new THREE.BufferAttribute(sUv, 2)); sheetGeo.setIndex(sIdx);
+  const frontMat = paperMat(rightTex, THREE.FrontSide), backMat = paperMat(leftBackTex, THREE.BackSide);
+  [frontMat, backMat].forEach(m => { m.transparent = true; m.polygonOffsetFactor = -2; });
+  const sheet = new THREE.Group(); sheet.visible = false;
+  sheet.add(new THREE.Mesh(sheetGeo, frontMat)); sheet.add(new THREE.Mesh(sheetGeo, backMat)); sheet.children.forEach(c => { c.frustumCulled = false; });
+  book.add(sheet);
+  function poseSheet(phi, sgn) {
+    const ds = W / SEG, lag = 0.95;
+    let x = 0, y = 0;
+    for (let i = 0; i <= SEG; i++) {
+      const u = i / SEG, th = phi + sgn * lag * Math.sin(phi) * (u * 0.85 + u * u * 0.35);
+      sPos[(i * 2) * 3] = x; sPos[(i * 2) * 3 + 1] = SBASE + y; sPos[(i * 2) * 3 + 2] = -D / 2;
+      sPos[(i * 2 + 1) * 3] = x; sPos[(i * 2 + 1) * 3 + 1] = SBASE + y; sPos[(i * 2 + 1) * 3 + 2] = D / 2;
+      x += Math.cos(th) * ds; y += Math.sin(th) * ds;
+    }
+    sheetGeo.attributes.position.needsUpdate = true; sheetGeo.computeVertexNormals();
+  }
+  poseSheet(0, -1);
+
+  /* ---------------------------------------------------------------
+   * رسم الصفحات على Canvas
+   * ------------------------------------------------------------- */
+  function rr(x, px, py, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+  function wrapText(x, text, maxW, maxLines) {
+    const words = String(text).split(/\s+/).filter(Boolean), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width <= maxW || !cur) cur = t; else { lines.push(cur); cur = w; } }
+    if (cur) lines.push(cur);
+    if (maxLines && lines.length > maxLines) { lines.length = maxLines; let l = lines[maxLines - 1]; while (l.length > 1 && x.measureText(l + '…').width > maxW) l = l.slice(0, -1); lines[maxLines - 1] = l.replace(/\s+$/, '') + '…'; }
+    return lines;
+  }
+  const cleanTxt = s => String(s || '').replace(/\[\[(.*?)\]\]/g, '$1').trim();
+  function paperBase(x, side) {
+    const g = x.createLinearGradient(0, 0, PW, PH); g.addColorStop(0, '#0c2336'); g.addColorStop(1, '#061524'); x.fillStyle = g; x.fillRect(0, 0, PW, PH);
+    x.strokeStyle = 'rgba(52,211,153,0.22)'; x.lineWidth = 4; x.strokeRect(22, 22, PW - 44, PH - 44);
+    const sg = side === 'right' ? x.createLinearGradient(0, 0, 130, 0) : x.createLinearGradient(PW, 0, PW - 130, 0);
+    sg.addColorStop(0, 'rgba(0,0,0,0.58)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = sg; x.fillRect(side === 'right' ? 0 : PW - 130, 0, 130, PH);
+    const bar = x.createLinearGradient(0, 0, PW, 0); bar.addColorStop(0, '#059669'); bar.addColorStop(0.5, '#10b981'); bar.addColorStop(1, '#38bdf8'); x.fillStyle = bar; x.fillRect(0, 0, PW, 12);
+  }
+  function lessonData(p) {
+    const L = (p && p.lesson) || {};
+    const pick = function () { for (let i = 0; i < arguments.length; i++) { const v = L[arguments[i]]; if (v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)) return v; } return ''; };
+    const flat = it => typeof it === 'string' ? cleanTxt(it) : (it && typeof it === 'object') ? cleanTxt((it.text || it.title || it.label || it.name || '') + (it.desc ? ': ' + it.desc : '')) : cleanTxt(it);
+    let pts = pick('keyPoints', 'key_points', 'points', 'goals', 'highlights', 'bullets', 'summaryPoints', 'notes');
+    if (typeof pts === 'string') pts = pts.split(/\n|•|●|\u2022/).map(cleanTxt).filter(Boolean);
+    pts = Array.isArray(pts) ? pts.map(flat).filter(Boolean) : [];
+    if (pts.length < 4 && Array.isArray(L.sections)) {
+      L.sections.forEach(sec => {
+        if (sec && sec.heading && pts.length < 5) {
+          const h = cleanTxt(sec.heading).replace(/^[^\u0600-\u06FF0-9A-Za-z]+/, '').trim();
+          if (h && !pts.includes(h)) pts.push(h);
+        }
+        if (sec && Array.isArray(sec.cards)) {
+          sec.cards.forEach(c => { if (c && c.title && pts.length < 5) { const t = cleanTxt(c.title); if (t && !pts.includes(t)) pts.push(t); } });
+        }
+      });
+    }
+    let main = pick('mainIdea', 'main_idea', 'keyIdea', 'idea', 'summary', 'objective', 'description', 'intro');
+    if (!main && Array.isArray(L.sections) && L.sections[0] && L.sections[0].paragraphs) main = L.sections[0].paragraphs[0];
+    if (typeof main === 'object') main = flat(main);
+    let tip = pick('examTip', 'exam_tip', 'examNote', 'tip', 'warning', 'quizTip', 'examAlert'); if (typeof tip === 'object') tip = flat(tip);
+    return { chapter: cleanTxt((p && p.chapterTitle) || L.chapterTitle || L.chapter || ''), title: cleanTxt(pick('title', 'name', 'heading', 'lessonTitle') || 'درس جديد'), main: cleanTxt(main), points: pts.slice(0, 5), tip: cleanTxt(tip), page: p && p.pageIndex !== undefined ? p.pageIndex : 0, total: (p && p.totalPages) || 0 };
+  }
+  function drawLessonPage(cv, data) {
+    const x = cv.getContext('2d'), RIGHT = PW - 74, LEFT = 104, CW = RIGHT - LEFT;
+    const scales = [1, 0.92, 0.84, 0.76, 0.68, 0.6];
+    for (let si = 0; si < scales.length; si++) {
+      const k = scales[si]; x.clearRect(0, 0, PW, PH); paperBase(x, 'right');
+      x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'top';
+      let y = 52;
+      if (data.chapter) {
+        x.font = '700 ' + Math.round(28 * k) + 'px ' + FONT; const txt = data.chapter, w = Math.min(CW, x.measureText(txt).width + 52);
+        x.fillStyle = 'rgba(16,185,129,0.22)'; rr(x, RIGHT - w, y, w, Math.round(54 * k), 27); x.fill();
+        x.strokeStyle = 'rgba(52,211,153,0.45)'; x.lineWidth = 2; x.stroke();
+        x.fillStyle = '#6ee7b7'; x.fillText(wrapText(x, txt, w - 40, 1)[0], RIGHT - 26, y + Math.round(11 * k)); y += Math.round(54 * k) + 30;
+      }
+      x.font = '800 ' + Math.round(62 * k) + 'px ' + FONT; x.fillStyle = '#ffffff';
+      const tl = wrapText(x, data.title, CW, 2), lh = Math.round(62 * k * 1.35);
+      tl.forEach((l, i) => x.fillText(l, RIGHT, y + i * lh)); y += tl.length * lh + 10;
+      const ac = x.createLinearGradient(RIGHT - 280, 0, RIGHT, 0); ac.addColorStop(0, 'rgba(56,189,248,0)'); ac.addColorStop(1, '#10b981'); x.fillStyle = ac; x.fillRect(RIGHT - 280, y, 280, 6); y += 30;
+      let tipLines = [], tipH = 0; const tfs = Math.round(30 * k);
+      if (data.tip) { x.font = '600 ' + tfs + 'px ' + FONT; tipLines = wrapText(x, data.tip, CW - 56, 3); tipH = Math.round(64 * k) + tipLines.length * Math.round(tfs * 1.48) + 20; }
+      const limit = PH - 115 - tipH - (tipH ? 18 : 0);
+      if (data.main) {
+        const fs = Math.round(34 * k), lh2 = Math.round(fs * 1.56); x.font = '500 ' + fs + 'px ' + FONT; const ml = wrapText(x, data.main, CW - 54, 5), bh = Math.round(58 * k) + ml.length * lh2 + 22;
+        x.fillStyle = 'rgba(16,185,129,0.14)'; rr(x, LEFT, y, CW, bh, 20); x.fill(); x.fillStyle = '#10b981'; rr(x, RIGHT - 9, y + 8, 9, bh - 16, 5); x.fill();
+        x.font = '800 ' + Math.round(32 * k) + 'px ' + FONT; x.fillStyle = '#34d399'; x.fillText('الفكرة الرئيسة', RIGHT - 30, y + 14);
+        x.font = '500 ' + fs + 'px ' + FONT; x.fillStyle = '#e2e8f0'; ml.forEach((l, i) => x.fillText(l, RIGHT - 30, y + Math.round(58 * k) + i * lh2)); y += bh + 26;
+      }
+      if (data.points.length) {
+        x.font = '800 ' + Math.round(35 * k) + 'px ' + FONT; x.fillStyle = '#38bdf8'; x.fillText('الأهداف وأبرز النقاط', RIGHT, y); y += Math.round(35 * k * 1.5);
+        const fs = Math.round(31 * k), lh3 = Math.round(fs * 1.48); x.font = '500 ' + fs + 'px ' + FONT;
+        for (let i = 0; i < data.points.length; i++) {
+          const pl = wrapText(x, data.points[i], CW - 48, 2);
+          x.fillStyle = '#10b981'; x.beginPath(); x.arc(RIGHT - 12, y + lh3 / 2 - 2, 8, 0, PI * 2); x.fill();
+          x.fillStyle = '#cbd5e1'; pl.forEach((l, j) => x.fillText(l, RIGHT - 36, y + j * lh3)); y += pl.length * lh3 + 14;
+        }
+      }
+      if (y <= limit || si === scales.length - 1) {
+        if (data.tip) {
+          const ty = PH - 104 - tipH;
+          x.fillStyle = 'rgba(245,158,11,0.14)'; rr(x, LEFT, ty, CW, tipH, 20); x.fill(); x.strokeStyle = 'rgba(251,191,36,0.55)'; x.lineWidth = 2.5; rr(x, LEFT, ty, CW, tipH, 20); x.stroke();
+          x.font = '800 ' + Math.round(31 * k) + 'px ' + FONT; x.fillStyle = '#fbbf24'; x.fillText('خلاصة للاختبار', RIGHT - 26, ty + 14);
+          x.font = '600 ' + tfs + 'px ' + FONT; x.fillStyle = '#fef3c7'; tipLines.forEach((l, i) => x.fillText(l, RIGHT - 26, ty + Math.round(64 * k) + i * Math.round(tfs * 1.48)));
+        }
+        break;
+      }
+    }
+    x.strokeStyle = 'rgba(52,211,153,0.28)'; x.lineWidth = 2; x.beginPath(); x.moveTo(LEFT, PH - 82); x.lineTo(RIGHT, PH - 82); x.stroke();
+    x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.fillStyle = '#6ee7b7'; x.font = '700 28px ' + FONT;
+    x.fillText(data.total ? 'صفحة ' + toArabicDigits(data.page + 1) + ' من ' + toArabicDigits(data.total) : 'صفحة ' + toArabicDigits(data.page + 1), PW / 2 + 24, PH - 30);
+    x.textAlign = 'left'; x.fillStyle = 'rgba(148,163,184,0.7)'; x.font = '600 23px ' + FONT; x.fillText('أحياء ١ • المنصة التفاعلية', LEFT, PH - 32);
+  }
+  function drawWelcome(cv) {
+    drawLessonPage(cv, { chapter: 'أحياء ١', title: 'مرحباً بك في الكتاب التفاعلي', main: 'اختر درساً من القائمة لتظهر هنا الفكرة الرئيسة وأبرز النقاط، ويظهر المجسم ثلاثي الأبعاد للدرس على منصة العرض.', points: ['اسحب لتدوير المشهد وتحريكه', 'استخدم عجلة الماوس أو الضم بالإصبعين للتقريب والتبعيد', 'فكّك المجسم وافحص أجزاءه بوضع الأشعة'], tip: '', page: 0, total: 0 });
+  }
+  function drawLeftPage(modelName) {
+    const x = leftCv.getContext('2d'); x.clearRect(0, 0, PW, PH); paperBase(x, 'left');
+    x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'top';
+    x.fillStyle = '#e2e8f0'; x.font = '800 50px ' + FONT; x.fillText('المجسم ثلاثي الأبعاد', PW / 2, 74);
+    x.fillStyle = '#34d399'; x.font = '700 38px ' + FONT; x.fillText(modelName || 'منصة العرض التفاعلية', PW / 2, 146);
+    x.strokeStyle = 'rgba(56,189,248,0.12)'; x.lineWidth = 2;
+    [220, 320, 410].forEach(r => { x.beginPath(); x.arc(PW / 2, PH / 2 + 20, r, 0, PI * 2); x.stroke(); });
+    x.fillStyle = 'rgba(148,163,184,0.75)'; x.font = '600 28px ' + FONT; x.fillText('اسحب للتدوير • انقر على أي جزء لفحصه', PW / 2, PH - 108);
+    leftTex.needsUpdate = true; leftBackTex.needsUpdate = true;
+  }
+  function makePageTexture(data) { const cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; if (data) drawLessonPage(cv, data); else drawWelcome(cv); return canvasTex(cv); }
+  function setRightMap(tex) { rightMat.map = tex; rightMat.emissiveMap = tex; rightMat.needsUpdate = true; }
+  function setSheetFront(tex) { frontMat.map = tex; frontMat.emissiveMap = tex; frontMat.needsUpdate = true; }
+  rightTex.dispose(); rightTex = makePageTexture(null); setRightMap(rightTex); drawLeftPage('');
+
+  /* منصة الهولوجرام */
+  const PLAT_Y = HB + 0.025, holoBase = new THREE.Group(); holoBase.position.set(-W / 2, PLAT_Y, 0); book.add(holoBase);
+  const platMat = new THREE.MeshStandardMaterial({ color: 0x07222c, roughness: 0.22, metalness: 0.85, emissive: 0x042f2e, emissiveIntensity: 0.45 });
+  const plat = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.28, 0.08, 64), platMat); plat.position.y = 0.04; holoBase.add(plat);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.85 });
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.026, 10, 96), ringMat); ring1.rotation.x = PI / 2; ring1.position.y = 0.085; holoBase.add(ring1);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.016, 10, 96), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })); ring2.rotation.x = PI / 2; ring2.position.y = 0.09; holoBase.add(ring2);
+  const hudCv = document.createElement('canvas'); hudCv.width = hudCv.height = 512; (function () { const x = hudCv.getContext('2d'); x.translate(256, 256); x.strokeStyle = '#34d399'; x.lineWidth = 3; [236, 196, 148].forEach((r, i) => { x.beginPath(); x.setLineDash(i === 1 ? [16, 10] : i === 2 ? [4, 8] : []); x.arc(0, 0, r, 0, PI * 2); x.stroke(); }); x.setLineDash([]); for (let i = 0; i < 72; i++) { x.rotate(PI / 36); x.beginPath(); x.moveTo(226, 0); x.lineTo(i % 6 === 0 ? 204 : 215, 0); x.stroke(); } })();
+  const hud = new THREE.Mesh(new THREE.CircleGeometry(1.14, 64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hudCv), transparent: true, opacity: 0.52, depthWrite: false, blending: THREE.AdditiveBlending }));
+  hud.rotation.x = -PI / 2; hud.position.y = 0.095; holoBase.add(hud);
+  const beamCv = document.createElement('canvas'); beamCv.width = 4; beamCv.height = 256; (function () { const x = beamCv.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, 'rgba(56,189,248,0)'); g.addColorStop(1, 'rgba(16,185,129,0.28)'); x.fillStyle = g; x.fillRect(0, 0, 4, 256); })();
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.12, 2.2, 48, 1, true), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(beamCv), color: 0x34d399, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  beam.position.y = 1.18; holoBase.add(beam);
+  const holoLight = new THREE.PointLight(0x38bdf8, 1.1, 6.5); holoLight.position.set(0, 1.35, 0.5); holoBase.add(holoLight);
+  const motes = new THREE.Points((function () { const g = new THREE.BufferGeometry(), a = []; for (let i = 0; i < 48; i++) { const t = R0() * PI * 2, r = 0.25 + R0() * 0.9; a.push(Math.cos(t) * r, R0() * 2.2, Math.sin(t) * r); } g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); return g; })(), new THREE.PointsMaterial({ color: 0x6ee7b7, size: 0.036, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+  holoBase.add(motes);
+  const holo = new THREE.Group(); holo.position.y = 1.75; holoBase.add(holo);
+  const pivot = new THREE.Group(); pivot.position.y = -0.32; holo.add(pivot);
+  const FIT = 2.65;
+  /* ---------------------------------------------------------------
+   * حالة المجسم وإدارته
+   * ------------------------------------------------------------- */
+  const state = { explode: false, xray: false, rotate: true, activePart: 'all', modelKey: '', modelList: [], model: null, ex: 0, age: 0, clock: 0 };
+  const known = k => !!MODELS[k];
+
+  function disposeModel(m) {
+    if (!m) return;
+    m.fit.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt.map) mt.map.dispose(); mt.dispose(); });
+    });
+    pivot.remove(m.fit);
+  }
+  function buildModel(key) {
+    const B = new Builder(); MODELS[key].build(B);
+    B.parts.forEach(p => {
+      const mats = new Set();
+      p.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt.userData.baseOp === undefined) mt.userData.baseOp = mt.opacity; if (mt.userData.baseEI === undefined) mt.userData.baseEI = mt.emissiveIntensity || 0; if (mt.userData.baseEmis === undefined && mt.emissive) mt.userData.baseEmis = mt.emissive.clone(); mats.add(mt); }); });
+      p.userData.mats = Array.from(mats);
+    });
+    const fit = new THREE.Group(); fit.add(B.root);
+    const box3 = new THREE.Box3().setFromObject(B.root), size = box3.getSize(V3(0, 0, 0)), ctr = box3.getCenter(V3(0, 0, 0));
+    B.root.position.sub(ctr);
+    const sc = FIT / Math.max(size.x, size.y, size.z, 0.001);
+    /* اتجاهات التفكيك */
+    const rootBox = new THREE.Box3().setFromObject(B.root), rc = rootBox.getCenter(V3(0, 0, 0));
+    B.parts.forEach((p, i) => {
+      p.userData.home = p.position.clone();
+      if (!p.userData.dir) {
+        const pb = new THREE.Box3().setFromObject(p), pc = pb.getCenter(V3(0, 0, 0)).sub(rc);
+        if (pc.length() < 0.25) { const a = i / B.parts.length * PI * 2; pc.set(Math.cos(a), 0.4, Math.sin(a)); }
+        p.userData.dir = pc.normalize();
+      }
+    });
+    return { key: key, name: MODELS[key].name, fit: fit, root: B.root, parts: B.parts, upd: B.upd, scale: sc, size: Math.max(size.x, size.y, size.z) };
+  }
+  function partsPayload() {
+    const m = state.model;
+    return { modelKey: state.modelKey, modelKeys: state.modelList.map(o => ({ key: o.key, name: o.name })), parts: m ? m.parts.map(p => ({ key: p.userData.key, label: p.userData.label, desc: p.userData.desc })) : [], activePart: state.activePart };
+  }
+  function emitState() { emit('model:state', { explode: state.explode, xray: state.xray, rotate: state.rotate, activePart: state.activePart, modelKey: state.modelKey }); }
+  function showModel(key) {
+    if (!known(key)) return;
+    disposeModel(state.model); state.model = null;
+    let m; try { m = buildModel(key); } catch (e) { console.error('[book-stage] فشل بناء المجسم', key, e); state.modelKey = ''; emit('model:parts-ready', partsPayload()); return; }
+    state.model = m; state.modelKey = key; state.activePart = 'all'; state.age = 0; state.ex = 0;
+    m.fit.scale.setScalar(0.001); pivot.add(m.fit); pivot.rotation.y = 0;
+    drawLeftPage(m.name);
+    emit('model:parts-ready', { modelKey: key, modelKeys: state.modelList.map(o => ({ key: o.key, name: o.name })), parts: m.parts.map(p => ({ key: p.userData.key, label: p.userData.label, desc: p.userData.desc })), activePart: 'all' });
+    emitState();
+  }
+  function mountModels(spec) {
+    const keys = (Array.isArray(spec) ? spec : String(spec || '').split(',')).map(s => String(s).trim()).filter(Boolean);
+    const valid = keys.filter(known).filter((k, i, a) => a.indexOf(k) === i);
+    state.modelList = valid.map(k => ({ key: k, name: MODELS[k].name }));
+    if (!valid.length) { disposeModel(state.model); state.model = null; state.modelKey = ''; state.activePart = 'all'; drawLeftPage(''); emit('model:parts-ready', { modelKey: '', modelKeys: [], parts: [], activePart: 'all' }); return; }
+    showModel(valid[0]);
+  }
+  function setActivePart(k) {
+    const m = state.model; if (!m) { state.activePart = 'all'; return; }
+    state.activePart = (k && k !== 'all' && m.parts.some(p => p.userData.key === k)) ? k : 'all'; emitState();
+  }
+  function updateModel(dt) {
+    const m = state.model; if (!m) return;
+    state.age += dt;
+    m.fit.scale.setScalar(m.scale * easeOutBack(clamp(state.age / 0.8, 0, 1)));
+    const k = 1 - Math.exp(-dt * 8); state.ex += ((state.explode ? 1 : 0) - state.ex) * k;
+    const pulse = 0.5 + 0.5 * Math.sin(state.clock * 5), act = state.activePart, xr = state.xray;
+    m.parts.forEach(p => {
+      const u = p.userData; p.position.copy(u.home).addScaledVector(u.dir, u.dist * state.ex * 1.15);
+      const sel = act !== 'all' && u.key === act, dim = act !== 'all' && !sel;
+      u.mats.forEach(mt => {
+        const base = mt.userData.baseOp; let t = base;
+        if (xr) t = base < 0.5 ? base * 0.8 : Math.min(base, 0.3);
+        if (dim) t *= 0.25;
+        if (sel && xr) t = base < 0.5 ? base : 0.75;
+        mt.opacity += (t - mt.opacity) * k; mt.transparent = mt.opacity < 0.995; mt.depthWrite = mt.opacity > 0.9;
+        if (mt.emissive && mt.userData.baseEmis) {
+          if (sel) { mt.emissive.copy(mt.userData.baseEmis).lerp(HI_GOLD, 0.55 + 0.3 * pulse); mt.emissiveIntensity = mt.userData.baseEI + 0.45 + 0.35 * pulse; }
+          else if (xr) { mt.emissive.copy(mt.userData.baseEmis).lerp(HI_CYAN, 0.5); mt.emissiveIntensity = mt.userData.baseEI + 0.25; }
+          else { mt.emissive.copy(mt.userData.baseEmis); mt.emissiveIntensity = mt.userData.baseEI; }
+        }
+      });
+    });
+    if (m.upd) m.upd(state.clock);
+  }
+  const HI_GOLD = new THREE.Color(0xffc233), HI_CYAN = new THREE.Color(0x22e6d0);
+
+  /* ---------------------------------------------------------------
+   * تقليب الصفحات
+   * ------------------------------------------------------------- */
+  const flip = { active: false, t: 0, dur: 0.95, dir: 1, finalTex: null, oldTex: null };
+  let pageSeq = 0;
+  function finishFlip() {
+    if (!flip.active) return;
+    flip.active = false; sheet.visible = false;
+    if (flip.dir < 0) { const old = rightTex; rightTex = flip.finalTex; setRightMap(rightTex); if (old && old !== rightTex) old.dispose(); }
+    else if (flip.oldTex && flip.oldTex !== rightTex) flip.oldTex.dispose();
+    frontMat.opacity = 1; backMat.opacity = 1; flip.finalTex = null; flip.oldTex = null;
+  }
+  function turnTo(data, dir) {
+    finishFlip();
+    const tex = makePageTexture(data);
+    if (!dir || !isFinite(dir) || dir === 0) { const old = rightTex; rightTex = tex; setRightMap(tex); if (old) old.dispose(); return; }
+    flip.dir = dir > 0 ? -1 : 1; flip.t = 0; flip.active = true; sheet.visible = true; flip.finalTex = tex;
+    if (flip.dir > 0) { flip.oldTex = rightTex; setSheetFront(flip.oldTex); rightTex = tex; setRightMap(tex); }
+    else { flip.oldTex = null; setSheetFront(tex); }
+    poseSheet(flip.dir > 0 ? 0 : PI, flip.dir > 0 ? -1 : 1);
+  }
+  function updateFlip(dt) {
+    if (!flip.active) return;
+    flip.t += dt / flip.dur; const t = clamp(flip.t, 0, 1), e = easeInOut(t);
+    const phi = flip.dir > 0 ? PI * e : PI * (1 - e);
+    poseSheet(phi, flip.dir > 0 ? -1 : 1);
+    const fade = t > 0.88 ? 1 - (t - 0.88) / 0.12 : 1; frontMat.opacity = fade; backMat.opacity = fade;
+    if (t >= 1) finishFlip();
+  }
+
+  /* ---------------------------------------------------------------
+   * الكاميرا والتفاعل
+   * ------------------------------------------------------------- */
+  const view = { az: 0, el: 0.95, dist: 10.5, tAz: 0, tEl: 0.95, tDist: 10.5, fit: 1, interacting: 0 };
+  const target = V3(0, 0.75, 0.15);
+  const D0 = { az: 0, el: 0.95, dist: 10.5 };
+  function resize() {
+    const w = Math.max(root.clientWidth, 2), h = Math.max(root.clientHeight, 2);
+    renderer.setSize(w, h, false); camera.aspect = w / h; view.fit = Math.max(1, 1.5 / camera.aspect); camera.updateProjectionMatrix();
+  }
+  resize();
+  const ro = (window.ResizeObserver) ? new ResizeObserver(resize) : null; if (ro) ro.observe(root); window.addEventListener('resize', resize);
+  const ptrs = new Map(); let moved = 0, pinch = 0;
+  const pd = () => { const a = Array.from(ptrs.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+  dom.addEventListener('pointerdown', e => { try { dom.setPointerCapture(e.pointerId); } catch (_) { } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; if (ptrs.size === 2) pinch = pd(); dom.style.cursor = 'grabbing'; });
+  dom.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (ptrs.size === 1) { view.tAz = clamp(view.tAz - dx * 0.006, -1.45, 1.45); view.tEl = clamp(view.tEl + dy * 0.005, 0.2, 1.4); moved += Math.abs(dx) + Math.abs(dy); }
+    else if (ptrs.size === 2) { const d = pd(); if (pinch) view.tDist = clamp(view.tDist * pinch / d, 4.5, 22); pinch = d; moved += 10; }
+  });
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function tap(e) {
+    const m = state.model; if (!m) return;
+    const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObject(m.fit, true).filter(h => h.object.isMesh);
+    if (!hits.length) return;
+    let o = hits[0].object; while (o && !(o.userData && o.userData.key && o.userData.mats)) o = o.parent;
+    if (o) { const k = o.userData.key; setActivePart(state.activePart === k ? 'all' : k); emit('model:part-click', { key: k, activePart: state.activePart }); }
+  }
+  const endPtr = e => { if (ptrs.size === 1 && moved < 6 && e.type === 'pointerup') tap(e); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) dom.style.cursor = 'grab'; };
+  dom.addEventListener('pointerup', endPtr); dom.addEventListener('pointercancel', endPtr); dom.addEventListener('pointerleave', e => { if (ptrs.has(e.pointerId) && e.buttons === 0) endPtr(e); });
+  dom.addEventListener('wheel', e => { e.preventDefault(); view.tDist = clamp(view.tDist * Math.exp(e.deltaY * 0.0012), 4.5, 22); }, { passive: false });
+  dom.addEventListener('contextmenu', e => e.preventDefault());
+  function resetView() { view.tAz = D0.az; view.tEl = D0.el; view.tDist = D0.dist; }
+
+  /* ---------------------------------------------------------------
+   * السمة
+   * ------------------------------------------------------------- */
+  function applyTheme(name) {
+    const t = THEMES[name === 'light' ? 'light' : 'dark'];
+    if (bgTex) bgTex.dispose(); bgTex = makeBg(t); scene.background = bgTex; scene.fog.color.setHex(t.fog);
+    hemi.intensity = t.hemi; key.intensity = t.key; fill.intensity = t.fill; rim.intensity = t.rim; renderer.toneMappingExposure = t.exposure;
+    gridMat.uniforms.uColor.value.setHex(t.grid); gridMat.blending = t.additive ? THREE.AdditiveBlending : THREE.NormalBlending; gridMat.uniforms.uAlpha.value = t.additive ? 1 : 0.6; gridMat.needsUpdate = true;
+    glowDisc.visible = t.additive; shadow.material.opacity = t.additive ? 1 : 0.35; stars.visible = t.stars > 0; dust.material.blending = t.additive ? THREE.AdditiveBlending : THREE.NormalBlending; dust.material.color.setHex(t.additive ? 0x7ffbd8 : 0x0a7a62);
+  }
+  applyTheme('dark');
+
+  /* ---------------------------------------------------------------
+   * الربط مع BioKSA
+   * ------------------------------------------------------------- */
+  const offs = [];
+  const sub = (n, f) => { const r = BK.on(n, f); if (typeof r === 'function') offs.push(r); };
+  let lastLessonKey = null, firstPage = true;
+  sub('lesson:change', payload => {
+    payload = payload || {};
+    const data = lessonData(payload), seq = ++pageSeq; lastPageData = data;
+    const lessonId = (payload.lesson && (payload.lesson.id || payload.lesson.title)) + '|' + payload.pageIndex;
+    const dir = firstPage ? 0 : (payload.dir || 0); firstPage = false;
+    turnTo(data, lastLessonKey === lessonId ? 0 : dir); lastLessonKey = lessonId;
+    const spec = payload.lesson && (payload.lesson.model3d || payload.lesson.model3D || payload.lesson.model);
+    const specStr = Array.isArray(spec) ? spec.join(',') : String(spec || '');
+    const cur = state.modelList.map(o => o.key).join(',');
+    if (specStr.split(',').map(s => s.trim()).filter(known).join(',') === cur && state.model) { emit('model:parts-ready', partsPayload()); }
+    else mountModels(specStr);
+    void seq;
+  });
+  sub('model:command', payload => {
+    payload = payload || {}; const a = payload.action, v = payload.value;
+    switch (a) {
+      case 'explode': state.explode = typeof v === 'boolean' ? v : !state.explode; emitState(); break;
+      case 'xray': state.xray = typeof v === 'boolean' ? v : !state.xray; emitState(); break;
+      case 'rotate': state.rotate = typeof v === 'boolean' ? v : !state.rotate; emitState(); break;
+      case 'reset': state.explode = false; state.xray = false; state.rotate = true; state.activePart = 'all'; pivot.rotation.y = 0; resetView(); emitState(); break;
+      case 'select-part': setActivePart(v); break;
+      case 'switch-model': {
+        const k = (v && v.key) ? v.key : v;
+        if (known(k)) { if (!state.modelList.some(o => o.key === k)) state.modelList.push({ key: k, name: MODELS[k].name }); showModel(k); }
+        break;
+      }
+      default: break;
+    }
+  });
+  sub('stage:snapshot', payload => {
+    renderer.render(scene, camera);
+    let name = (payload && payload.filename) || 'bio-ksa-snapshot'; if (!/\.png$/i.test(name)) name += '.png';
+    dom.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/png');
+  });
+  sub('theme:change', payload => applyTheme(payload && payload.theme));
+
+  let lastPageData = null;
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+    if (flip.active) return;
+    const old = rightTex; rightTex = makePageTexture(lastPageData); setRightMap(rightTex); if (old) old.dispose();
+  });
+
+  /* ---------------------------------------------------------------
+   * حلقة الرسم
+   * ------------------------------------------------------------- */
+  const clock = new THREE.Clock(); let raf = 0, destroyed = false;
+  function frame() {
+    if (destroyed) return; raf = requestAnimationFrame(frame);
+    const dt = Math.min(clock.getDelta(), 0.05); state.clock += dt; const t = state.clock;
+    const k = 1 - Math.exp(-dt * 7);
+    view.az += (view.tAz - view.az) * k; view.el += (view.tEl - view.el) * k; view.dist += (view.tDist - view.dist) * k;
+    const d = view.dist * view.fit, sway = Math.sin(t * 0.35) * 0.02;
+    camera.position.set(target.x + d * Math.sin(view.az + sway) * Math.cos(view.el), target.y + d * Math.sin(view.el), target.z + d * Math.cos(view.az + sway) * Math.cos(view.el));
+    camera.lookAt(target);
+    book.position.y = Math.sin(t * 0.9) * 0.05 + 0.1; shadow.scale.setScalar(1 - Math.sin(t * 0.9) * 0.015);
+    gridMat.uniforms.uTime.value = t;
+    updateFlip(dt);
+    hud.rotation.z += dt * 0.35; ring2.rotation.z -= dt * 0.4;
+    ringMat.opacity = 0.75 + 0.2 * Math.sin(t * 2.2); beam.material.opacity = 0.16 + 0.05 * Math.sin(t * 1.7);
+    const mp = motes.geometry.attributes.position; for (let i = 0; i < mp.count; i++) { let y = mp.getY(i) + dt * 0.25; if (y > 2.8) y = 0; mp.setY(i, y); } mp.needsUpdate = true;
+    holo.position.y = 1.75 + Math.sin(t * 1.4) * 0.07;
+    if (state.rotate && state.model) pivot.rotation.y += dt * 0.55;
+    updateModel(dt);
+    stars.rotation.y += dt * 0.004; dust.rotation.y += dt * 0.01;
+    renderer.render(scene, camera);
+  }
+  frame();
+
+  window.BioStage3D.destroy = function () {
+    destroyed = true; cancelAnimationFrame(raf); offs.forEach(f => { try { f(); } catch (_) { } });
+    if (ro) ro.disconnect(); window.removeEventListener('resize', resize);
+    disposeModel(state.model); renderer.dispose(); if (dom.parentNode) dom.parentNode.removeChild(dom);
+  };
+  window.BioStage3D.state = state;
+}
+
+})();
