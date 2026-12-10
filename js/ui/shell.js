@@ -767,6 +767,7 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); prev(); }
       else if (e.key === "/") { e.preventDefault(); openSearch(); }
     });
+    
 
     window.addEventListener("hashchange", function () {
       var id = decodeURIComponent(location.hash.slice(1));

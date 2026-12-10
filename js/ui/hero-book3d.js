@@ -1,6 +1,7 @@
 /**
- * محرك الكتاب ثلاثي الأبعاد العائم للواجهة الرئيسية — biology-ksa
- * يعتمد على Three.js (r128) ويعرض أغلفة الكتب الحقيقية بإضاءة استوديو هادئة
+ * محرك الكتاب ثلاثي الأبعاد العائم — منصة biology-ksa
+ * يدمج هندسة الكتاب المقوّى وخاماته (book-materials.js)
+ * مع بيئة الإضاءة السينمائية (studio-env.js) مع معايرة شدة الإضاءة لـ r128
  * يصدّر: window.HeroBook3D.mount(containerEl, initialBook)
  */
 (() => {
@@ -13,114 +14,8 @@
   }
 
   const PI = Math.PI;
-  const FONT = '"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif';
 
-  /* -------------------------------------------------------------------
-   * 1) خامات إجرائية عالية الدقة (حواف الورق + غلاف بديل راقٍ للكتب القادمة)
-   * ----------------------------------------------------------------- */
-  function makePageEdgeTexture(vertical) {
-    const cv = document.createElement('canvas');
-    cv.width = vertical ? 128 : 512;
-    cv.height = vertical ? 512 : 128;
-    const x = cv.getContext('2d');
-
-    const base = vertical
-      ? x.createLinearGradient(0, 0, cv.width, 0)
-      : x.createLinearGradient(0, 0, 0, cv.height);
-    base.addColorStop(0, '#dcd5c3');
-    base.addColorStop(0.14, '#f5f2e8');
-    base.addColorStop(0.86, '#f2eee2');
-    base.addColorStop(1, '#d5cebc');
-    x.fillStyle = base;
-    x.fillRect(0, 0, cv.width, cv.height);
-
-    // خطوط طبقات الأوراق الدقيقة
-    const span = vertical ? cv.width : cv.height;
-    for (let i = 4; i < span - 4; i += 4) {
-      x.fillStyle = i % 8 === 0 ? 'rgba(90, 78, 58, 0.14)' : 'rgba(90, 78, 58, 0.06)';
-      if (vertical) x.fillRect(i, 0, 1.2, cv.height);
-      else x.fillRect(0, i, cv.width, 1.2);
-    }
-
-    const tex = new THREE.CanvasTexture(cv);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-
-  function makeFallbackCover(book) {
-    const cv = document.createElement('canvas');
-    cv.width = 720;
-    cv.height = 940;
-    const x = cv.getContext('2d');
-    const accent = book.spineColor || '#0F6E65';
-    const warm = book.accentColor || '#B87425';
-
-    // خلفية بيضاء مطفأة مشابهة لأغلفة الوزارة
-    x.fillStyle = '#fbfaf6';
-    x.fillRect(0, 0, 720, 940);
-
-    // موجة علوية متناسقة مع غلاف أحياء ١
-    x.fillStyle = accent;
-    x.beginPath();
-    x.moveTo(0, 155);
-    x.quadraticCurveTo(360, 88, 720, 215);
-    x.lineTo(720, 260);
-    x.quadraticCurveTo(360, 145, 0, 205);
-    x.closePath();
-    x.fill();
-
-    // إطار داخلي خفيف
-    x.strokeStyle = 'rgba(20, 32, 29, 0.08)';
-    x.lineWidth = 3;
-    x.strokeRect(24, 24, 672, 892);
-
-    // نص المقرر
-    x.direction = 'rtl';
-    x.textAlign = 'center';
-    x.fillStyle = '#4B5D58';
-    x.font = '600 24px ' + FONT;
-    x.fillText('التعليم الثانوي · نظام المسارات', 360, 92);
-
-    x.fillStyle = '#14201D';
-    x.font = '700 76px ' + FONT;
-    x.fillText(book.title || 'الأحياء', 360, 345);
-
-    x.fillStyle = '#4B5D58';
-    x.font = '500 28px ' + FONT;
-    x.fillText(book.subtitle || 'النسخة التفاعلية ثلاثية الأبعاد', 360, 415);
-
-    // ميدالية دائرية وسط الغلاف
-    const grad = x.createRadialGradient(360, 610, 20, 360, 610, 140);
-    grad.addColorStop(0, warm);
-    grad.addColorStop(1, accent);
-    x.globalAlpha = 0.16;
-    x.fillStyle = grad;
-    x.beginPath();
-    x.arc(360, 610, 138, 0, PI * 2);
-    x.fill();
-    x.globalAlpha = 1;
-
-    x.strokeStyle = accent;
-    x.lineWidth = 3;
-    x.beginPath();
-    x.arc(360, 610, 138, 0, PI * 2);
-    x.stroke();
-
-    // رمز كتابي نظيف داخل الدائرة
-    x.fillStyle = accent;
-    x.font = '700 42px ' + FONT;
-    x.fillText(book.code || 'BIO', 360, 624);
-
-    x.fillStyle = '#7A8B86';
-    x.font = '600 22px ' + FONT;
-    x.fillText(book.available ? 'الطبعة التفاعلية' : 'قيد الإعداد — قريباً', 360, 865);
-
-    const tex = new THREE.CanvasTexture(cv);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-
-  function makeShadowTexture() {
+  function makeFallbackShadowTexture() {
     const cv = document.createElement('canvas');
     cv.width = cv.height = 256;
     const x = cv.getContext('2d');
@@ -133,17 +28,50 @@
     return new THREE.CanvasTexture(cv);
   }
 
-  /* -------------------------------------------------------------------
-   * 2) دالة تركيب مسرح الكتاب العائم داخل أي عنصر
-   * ----------------------------------------------------------------- */
+  /* ضبط خامات الكتاب لمنع اللمعان الأبيض الزائد فوق الغلاف */
+  function refineBookMaterials(group) {
+    if (!group) return;
+    group.traverse(obj => {
+      if (!obj.isMesh || !obj.material) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach(m => {
+        if ('envMapIntensity' in m) m.envMapIntensity = 0.12;
+        if ('clearcoat' in m) m.clearcoat = 0.03;
+        if ('clearcoatRoughness' in m) m.clearcoatRoughness = 0.55;
+        if ('roughness' in m && m.roughness < 0.65) m.roughness = 0.72;
+        m.needsUpdate = true;
+      });
+    });
+  }
+
+  /* معايرة شدة إضاءة الاستوديو لتناسب Three.js r128 دون حرق ألوان الغلاف */
+  function calibrateStudioLighting(scene, renderer, theme) {
+    const isLight = theme === 'light';
+    const scale = isLight ? 0.32 : 0.45;
+    scene.traverse(obj => {
+      if (!obj.isLight) return;
+      if (obj.userData.__calTheme === theme) return;
+      obj.intensity = Math.min(obj.intensity * scale, isLight ? 0.72 : 0.95);
+      obj.userData.__calTheme = theme;
+    });
+    scene.fog = null;
+    renderer.toneMappingExposure = isLight ? 0.85 : 0.95;
+  }
+
   function mount(container, initialBook) {
     if (!container) return null;
+
+    const BM = window.BookMaterials;
+    if (!BM || typeof BM.buildHardcoverBook !== 'function') {
+      console.error('[hero-book3d] BookMaterials غير محمّلة — حمّل js/book3d/book-materials.js قبل هذا الملف');
+      return null;
+    }
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 0.88;
 
     const dom = renderer.domElement;
     dom.style.cssText = 'width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline:none;';
@@ -156,157 +84,73 @@
     camera.position.set(0, 0.18, 7.6);
     camera.lookAt(0, -0.05, 0);
 
-    // إضاءة استوديو ناعمة متناغمة مع الهوية الورقية الدافئة
-    const hemi = new THREE.HemisphereLight(0xfffdf8, 0xd9d4c7, 0.92);
-    scene.add(hemi);
-
-    const key = new THREE.DirectionalLight(0xfffaf0, 0.85);
-    key.position.set(4.2, 6.2, 6.5);
-    scene.add(key);
-
-    const fill = new THREE.DirectionalLight(0xdff4f0, 0.42);
-    fill.position.set(-5.5, 2.5, 4.0);
-    scene.add(fill);
-
-    const rim = new THREE.DirectionalLight(0xf6e6cc, 0.35);
-    rim.position.set(0, 3.5, -6.5);
-    scene.add(rim);
-
-    // أبعاد مطابقة لنسبة غلاف كتاب الوزارة (637 × 822 ≈ 0.775)
-    const W = 2.18;
-    const H = 2.82;
-    const T = 0.34;
-    const BT = 0.032; // سماكة لوح الغلاف المقوّى
-
     const stageGroup = new THREE.Group();
     scene.add(stageGroup);
 
     const bookGroup = new THREE.Group();
     stageGroup.add(bookGroup);
 
-    // خامات قابلة للتحديث عند تبديل الكتاب
-    const frontMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.48,
-      metalness: 0.03
-    });
-    const trimMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f2ec,
-      roughness: 0.6,
-      metalness: 0.02
-    });
-    const spineMat = new THREE.MeshStandardMaterial({
-      color: 0x0f6e65,
-      roughness: 0.52,
-      metalness: 0.05
-    });
-    const backMat = new THREE.MeshStandardMaterial({
-      color: 0xf4f2ec,
-      roughness: 0.58,
-      metalness: 0.02
-    });
+    const EnvAPI = window.BookStudioEnv;
+    const studioEnv = EnvAPI && typeof EnvAPI.attach === 'function'
+      ? EnvAPI.attach(scene, renderer, camera, {
+          bookSize: { width: 2.15, height: 2.95, depth: 0.42 },
+          bookCenter: { x: 0, y: 0, z: 0 },
+          floorY: -1.82,
+          floatRange: 0.11,
+          setBackground: false,
+          bookRoot: bookGroup
+        })
+      : null;
 
-    // 1) الغلاف الأمامي (+Z يحمل صورة الغلاف الحقيقية)
-    const frontBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(W, H, BT),
-      [spineMat, trimMat, trimMat, trimMat, frontMat, trimMat]
-    );
-    frontBoard.position.set(0, 0, (T - BT) / 2);
-    bookGroup.add(frontBoard);
-
-    // 2) الغلاف الخلفي
-    const backBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(W, H, BT),
-      [spineMat, trimMat, trimMat, trimMat, trimMat, backMat]
-    );
-    backBoard.position.set(0, 0, -(T - BT) / 2);
-    bookGroup.add(backBoard);
-
-    // 3) الكعب المنحني على اليمين (+X للكتاب العربي)
-    const spineGeo = new THREE.CylinderGeometry(T / 2, T / 2, H, 24, 1, false, 0, PI);
-    const spineMesh = new THREE.Mesh(spineGeo, spineMat);
-    spineMesh.scale.set(0.42, 1, 1);
-    spineMesh.position.set(W / 2 - 0.01, 0, 0);
-    bookGroup.add(spineMesh);
-
-    // حزّ طي الغلاف الدقيق بجانب الكعب لإحساس التجليد الحقيقي
-    const creaseMat = new THREE.MeshBasicMaterial({ color: 0x0b1f1c, transparent: true, opacity: 0.14 });
-    const crease = new THREE.Mesh(new THREE.PlaneGeometry(0.018, H - 0.02), creaseMat);
-    crease.position.set(W / 2 - 0.11, 0, T / 2 + 0.002);
-    bookGroup.add(crease);
-
-    // 4) حزمة الصفحات الورقية الداخلية (تظهر من اليسار والأعلى والأسفل)
-    const edgeV = makePageEdgeTexture(true);
-    const edgeH = makePageEdgeTexture(false);
-    edgeV.anisotropy = maxAniso;
-    edgeH.anisotropy = maxAniso;
-
-    const pagesEdgeVMat = new THREE.MeshStandardMaterial({ map: edgeV, roughness: 0.88, metalness: 0 });
-    const pagesEdgeHMat = new THREE.MeshStandardMaterial({ map: edgeH, roughness: 0.88, metalness: 0 });
-    const pagesSolidMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.9 });
-
-    const pageBlock = new THREE.Mesh(
-      new THREE.BoxGeometry(W - 0.075, H - 0.085, T - BT * 2),
-      [pagesSolidMat, pagesEdgeVMat, pagesEdgeHMat, pagesEdgeHMat, pagesSolidMat, pagesSolidMat]
-    );
-    pageBlock.position.set(-0.022, 0, 0);
-    bookGroup.add(pageBlock);
-
-    // 5) ظل عائم ناعم أسفل الكتاب يتنفس مع ارتفاعه
-    const shadowTex = makeShadowTexture();
-    const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.9, 1.35),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.9, depthWrite: false })
-    );
-    shadowPlane.rotation.x = -PI / 2;
-    shadowPlane.position.set(0, -1.78, 0);
-    scene.add(shadowPlane);
-
-    // تحميل الأغلفة مع ذاكرة تخزين مؤقت لمنع إعادة التحميل
-    const loader = new THREE.TextureLoader();
-    const texCache = new Map();
-    let currentReqId = 0;
-
-    function applyCoverTexture(tex) {
-      tex.encoding = THREE.sRGBEncoding;
-      tex.anisotropy = maxAniso;
-      tex.minFilter = THREE.LinearMipmapLinearFilter;
-      tex.generateMipmaps = true;
-      frontMat.map = tex;
-      frontMat.needsUpdate = true;
+    const currentTheme = () => document.documentElement.dataset.theme || 'dark';
+    if (studioEnv) {
+      calibrateStudioLighting(scene, renderer, currentTheme());
     }
 
-    function setBook(book, animateSpin) {
-      if (!book) return;
-      const reqId = ++currentReqId;
+    let fallbackShadow = null;
+    let fallbackShadowTex = null;
+    if (!studioEnv) {
+      scene.add(new THREE.HemisphereLight(0xfffdf8, 0xd9d4c7, 0.72));
+      const key = new THREE.DirectionalLight(0xfffaf0, 0.75);
+      key.position.set(4.2, 6.2, 6.5);
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xdff4f0, 0.32);
+      fill.position.set(-5.5, 2.5, 4.0);
+      scene.add(fill);
 
-      const spCol = new THREE.Color(book.spineColor || '#0F6E65');
-      spineMat.color.copy(spCol);
-      backMat.color.set(book.backColor || '#f2efe7');
+      fallbackShadowTex = makeFallbackShadowTexture();
+      fallbackShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.9, 1.35),
+        new THREE.MeshBasicMaterial({ map: fallbackShadowTex, transparent: true, opacity: 0.9, depthWrite: false })
+      );
+      fallbackShadow.rotation.x = -PI / 2;
+      fallbackShadow.position.set(0, -1.78, 0);
+      scene.add(fallbackShadow);
+    }
 
-      // اعرض الغلاف البديل فوراً، ثم استبدله بالصورة الحقيقية عند اكتمال التحميل
-      const fbKey = 'fb:' + book.id;
-      let fbTex = texCache.get(fbKey);
-      if (!fbTex) {
-        fbTex = makeFallbackCover(book);
-        texCache.set(fbKey, fbTex);
+    BM.retainShared();
+    const loader = new THREE.TextureLoader();
+    const coverCache = new Map();
+    const buildOpts = { cache: coverCache, anisotropy: maxAniso };
+
+    let book = null;
+
+    function setBook(cfg, animateSpin) {
+      if (!cfg) return;
+
+      const next = BM.buildHardcoverBook(cfg, loader, buildOpts);
+      refineBookMaterials(next);
+      const prev = book;
+      book = next;
+      bookGroup.add(next);
+
+      if (studioEnv && typeof studioEnv.enableBookShadows === 'function') {
+        studioEnv.enableBookShadows(next);
       }
-      applyCoverTexture(fbTex);
 
-      if (book.coverUrl) {
-        if (texCache.has(book.coverUrl)) {
-          applyCoverTexture(texCache.get(book.coverUrl));
-        } else {
-          loader.load(
-            book.coverUrl,
-            tex => {
-              texCache.set(book.coverUrl, tex);
-              if (reqId === currentReqId) applyCoverTexture(tex);
-            },
-            undefined,
-            () => { /* تبقى الصورة البديلة الراقية في حال لم تُضف الصورة بعد */ }
-          );
-        }
+      if (prev) {
+        bookGroup.remove(prev);
+        if (prev.userData && prev.userData.dispose) prev.userData.dispose();
       }
 
       if (animateSpin) {
@@ -314,7 +158,6 @@
       }
     }
 
-    // حالة الحركة والتفاعل (زاوية عرض أنيقة تبرز الغلاف وحافة الصفحات اليسرى)
     const BASE_RY = 0.28;
     const BASE_RX = -0.05;
     const anim = {
@@ -360,7 +203,6 @@
       anim.dragging = false;
       dom.style.cursor = 'grab';
       try { dom.releasePointerCapture(e.pointerId); } catch (_) {}
-      // عودة ناعمة لزاوية العرض المثالية
       anim.targetRy = BASE_RY;
       anim.targetRx = BASE_RX;
     };
@@ -403,7 +245,6 @@
 
       const damp = 1 - Math.exp(-dt * 6.5);
 
-      // امتصاص نبضة الدوران عند تبديل الكتاب
       if (Math.abs(anim.spinImpulse) > 0.001) {
         const step = anim.spinImpulse * (1 - Math.exp(-dt * 5.2));
         anim.ry += step;
@@ -417,23 +258,28 @@
       anim.rx += (goalRx - anim.rx) * damp;
       anim.zoomZ += (anim.targetZoomZ - anim.zoomZ) * damp;
 
-      // طفو هادئ وواقعي
       const floatY = Math.sin(elapsed * 1.35) * 0.095;
       bookGroup.position.y = floatY;
       bookGroup.rotation.y = anim.ry;
       bookGroup.rotation.x = anim.rx;
       bookGroup.rotation.z = Math.sin(elapsed * 0.85) * 0.018;
 
-      // تزامن الظل مع ارتفاع الكتاب
-      const shScale = 1 - floatY * 0.45;
-      shadowPlane.scale.set(shScale, shScale, 1);
-      shadowPlane.material.opacity = 0.88 - floatY * 0.9;
+      if (book && book.userData.update) book.userData.update(elapsed);
+
+      if (studioEnv) {
+        studioEnv.update(dt, elapsed, floatY);
+        calibrateStudioLighting(scene, renderer, currentTheme());
+      } else if (fallbackShadow) {
+        const shScale = 1 - floatY * 0.45;
+        fallbackShadow.scale.set(shScale, shScale, 1);
+        fallbackShadow.material.opacity = 0.88 - floatY * 0.9;
+      }
 
       camera.position.z = anim.zoomZ;
       renderer.render(scene, camera);
     }
 
-    setBook(initialBook || { id: 'bio1', title: 'الأحياء ١', coverUrl: 'assets/covers/bio1.png', spineColor: '#0F6E65' }, false);
+    setBook(initialBook || { id: 'bio1', title: 'أحياء ١', coverUrl: 'assets/covers/bio1.png', spineColor: '#0F6E65' }, false);
     frame();
 
     return {
@@ -459,6 +305,7 @@
         frame();
       },
       destroy() {
+        if (destroyed) return;
         destroyed = true;
         cancelAnimationFrame(raf);
         if (ro) ro.disconnect();
@@ -468,10 +315,23 @@
         dom.removeEventListener('pointerup', onPointerUp);
         dom.removeEventListener('pointercancel', onPointerUp);
         dom.removeEventListener('pointerleave', onPointerLeave);
-        texCache.forEach(t => t.dispose());
-        edgeV.dispose();
-        edgeH.dispose();
-        shadowTex.dispose();
+
+        if (book) {
+          bookGroup.remove(book);
+          if (book.userData && book.userData.dispose) book.userData.dispose();
+          book = null;
+        }
+        coverCache.forEach(t => t.dispose());
+        coverCache.clear();
+        BM.releaseShared();
+
+        if (studioEnv) studioEnv.dispose();
+        if (fallbackShadow) {
+          fallbackShadow.geometry.dispose();
+          fallbackShadow.material.dispose();
+        }
+        if (fallbackShadowTex) fallbackShadowTex.dispose();
+
         renderer.dispose();
         if (dom.parentNode) dom.parentNode.removeChild(dom);
       }
