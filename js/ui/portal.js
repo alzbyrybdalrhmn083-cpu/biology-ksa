@@ -424,46 +424,79 @@
       }
       .prtl-ch-head h2 { margin: 0; font-size: 26px; font-weight: 700; color: #14201D; }
       .prtl-ch-head p { margin: 4px 0 0; font-size: 13.5px; color: #4B5D58; }
-      .prtl-ch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .prtl-ch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
       .prtl-ch-card {
         appearance: none;
         text-align: right;
         width: 100%;
-        padding: 16px 18px;
-        border-radius: 16px;
+        padding: 0;
+        border-radius: 18px;
         border: 1px solid rgba(20, 32, 29, 0.09);
         background: #FFFFFF;
         color: #14201D;
         font-family: inherit;
         cursor: pointer;
         display: flex;
-        align-items: flex-start;
-        gap: 14px;
-        box-shadow: 0 2px 8px rgba(20, 32, 29, 0.03);
-        transition: all 0.22s ease;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(20, 32, 29, 0.04);
+        transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .prtl-ch-card:hover {
         border-color: #0F6E65;
-        transform: translateY(-2px);
-        box-shadow: 0 14px 28px -12px rgba(15, 110, 101, 0.22);
+        transform: translateY(-3px);
+        box-shadow: 0 16px 32px -12px rgba(15, 110, 101, 0.22);
       }
+      .prtl-ch-media {
+        position: relative;
+        width: 100%;
+        height: 158px;
+        background: linear-gradient(135deg, #ECEAE2 0%, #DFEAE6 100%);
+        overflow: hidden;
+      }
+      .prtl-ch-media.is-fallback::after {
+        content: attr(data-num);
+        position: absolute;
+        left: 16px;
+        bottom: -10px;
+        font-size: 68px;
+        font-weight: 700;
+        color: rgba(15, 110, 101, 0.11);
+        line-height: 1;
+        pointer-events: none;
+      }
+      .prtl-ch-img {
+        width: 100%;
+        height: 100%;
+        object-position: center 18%;
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .prtl-ch-card:hover .prtl-ch-img { transform: scale(1.05); }
+      .prtl-ch-media.is-fallback .prtl-ch-img { display: none; }
       .prtl-ch-num {
-        flex-shrink: 0;
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: #F6F5F0;
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        min-width: 34px;
+        height: 30px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
         border: 1px solid rgba(20, 32, 29, 0.08);
         color: #0F6E65;
-        display: grid;
-        place-items: center;
-        font-size: 13.5px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12.5px;
         font-weight: 700;
+        box-shadow: 0 4px 12px rgba(20, 32, 29, 0.1);
         transition: background 0.2s ease, color 0.2s ease;
       }
       .prtl-ch-card:hover .prtl-ch-num { background: #0F6E65; color: #FFFFFF; border-color: #0F6E65; }
-      .prtl-ch-body { flex: 1; min-width: 0; }
-      .prtl-ch-body h3 { margin: 0 0 5px; font-size: 14.5px; font-weight: 700; color: #14201D; line-height: 1.4; }
+      .prtl-ch-body { flex: 1; padding: 14px 16px 16px; display: flex; flex-direction: column; }
+      .prtl-ch-body h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #14201D; line-height: 1.4; }
       .prtl-ch-lessons {
         font-size: 12px;
         color: #7A8B86;
@@ -474,7 +507,8 @@
         overflow: hidden;
       }
       .prtl-ch-meta {
-        margin-top: 9px;
+        margin-top: auto;
+        padding-top: 12px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -763,10 +797,15 @@
           ${state.chapters.length ? state.chapters.map((ch, idx) => {
             const isRef = /مرجع|ملحق|دليل/i.test(ch.title) && idx === state.chapters.length - 1;
             const num = isRef ? 'ملحق' : (idx < 9 ? '٠' + toAr(idx + 1) : toAr(idx + 1));
+            const fileKey = isRef ? 'ref' : 'ch' + (idx + 1);
+            const imgBase = `assets/chapters/${book.id}/${fileKey}`;
             const preview = ch.lessons.slice(0, 3).map(x => x.lesson.title).join(' · ');
             return `
               <button type="button" class="prtl-ch-card" data-pidx="${ch.firstIndex}">
-                <div class="prtl-ch-num">${num}</div>
+                <div class="prtl-ch-media" data-num="${num}">
+                  <img class="prtl-ch-img" src="${imgBase}.png" data-alt-src="${imgBase}.jpg" alt="${ch.title}" loading="lazy">
+                  <span class="prtl-ch-num">${num}</span>
+                </div>
                 <div class="prtl-ch-body">
                   <h3>${ch.title}</h3>
                   <div class="prtl-ch-lessons">${preview}</div>
@@ -782,6 +821,17 @@
 
     const startBtn = panel.querySelector('#prtlStartBook');
     if (startBtn) startBtn.onclick = () => enterOpenBook(0);
+    panel.querySelectorAll('.prtl-ch-img').forEach(img => {
+      img.addEventListener('error', () => {
+        const alt = img.dataset.altSrc;
+        if (alt) {
+          delete img.dataset.altSrc;
+          img.src = alt;
+        } else {
+          img.closest('.prtl-ch-media')?.classList.add('is-fallback');
+        }
+      });
+    });
     panel.querySelectorAll('[data-pidx]').forEach(card => {
       card.onclick = () => enterOpenBook(Number(card.dataset.pidx));
     });
