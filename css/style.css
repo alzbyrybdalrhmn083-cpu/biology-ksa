@@ -389,6 +389,27 @@ ul { margin: 0; padding: 0; }
 .ui-res small { display: block; color: var(--ui-green); font-weight: 600; margin-top: 1px; }
 .ui-res span { display: block; color: var(--ui-muted); font-size: .84rem; margin-top: 2px; }
 .ui-search-hint { padding: 22px 12px; text-align: center; color: var(--ui-muted); font-size: .92rem; }
+/* البحث السريع: مجموعات النتائج + بطاقة المصطلح + تمييز الكلمة المطابقة */
+.ui-modal.ui-modal-over { z-index: 10050; }
+.ui-res-group {
+  padding: 10px 12px 4px; font-size: .78rem; font-weight: 700; letter-spacing: .02em; color: var(--ui-muted);
+}
+.ui-res-group:first-child { padding-top: 4px; }
+.ui-res-term { border-inline-start: 3px solid var(--ui-green); background: var(--ui-field); }
+.ui-res-term strong { font-size: 1.02rem; }
+.ui-res .ui-res-def { color: var(--ui-text); opacity: .88; font-size: .88rem; line-height: 1.7; margin-top: 4px; }
+.ui-res-term small { margin-top: 6px; }
+mark.ui-hl {
+  background: #fcd34d; color: #231a00;
+  border-radius: 4px; padding: 0 2px; font-weight: 700;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+[data-theme="light"] mark.ui-hl { background: #fde68a; color: #3a2a00; box-shadow: inset 0 -2px 0 #f59e0b; }
+@media (forced-colors: active) { mark.ui-hl { background: Mark; color: MarkText; } }
+@media (max-width: 720px) {
+  .ui-search-card { max-height: calc(92dvh - 16px); }
+  .ui-res .ui-res-def { font-size: .86rem; }
+}
 
 /* ---------- وضع القراءة (المستند) ---------- */
 .ui-reader-card { width: min(920px, 100%); height: calc(100vh - var(--ui-gap) * 2); }

@@ -332,7 +332,7 @@
     if (p._fields) return p._fields;
     var v = p.view, f = [];
     function add(label, text, w) {
-      text = String(text || "").trim();
+      text = cleanMarks(text);
       if (text) f.push({ label: label, text: text, norm: normalize(text), w: w });
     }
     add("عنوان الدرس", v.title, 12);
@@ -354,6 +354,77 @@
     v.qa.forEach(function (x) { add("حلول التقويم", x.q + " " + x.a, 2); });
     p._fields = f;
     return f;
+  }
+
+  /* يزيل وسوم [[المصطلح]] من النص المعروض في نتائج البحث */
+  function cleanMarks(t) {
+    return String(t == null ? "" : t).replace(/\[\[(.*?)\]\]/g, "$1").trim();
+  }
+
+  function escHTML(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  /* خريطة من النص المطبَّع إلى مواضع الحروف في النص الأصلي (لتجاهل التشكيل والتطويل) */
+  function normMap(text) {
+    var norm = "", map = [];
+    for (var i = 0; i < text.length; i++) {
+      var n = normalize(text.charAt(i));
+      for (var k = 0; k < n.length; k++) { norm += n.charAt(k); map.push(i); }
+    }
+    return { norm: norm, map: map };
+  }
+
+  /* نطاقات التطابق [بداية، نهاية) في النص الأصلي */
+  function matchRanges(text, tokens) {
+    var nm = normMap(text), ranges = [];
+    tokens.forEach(function (vs) {
+      vs.forEach(function (v) {
+        if (!v) return;
+        var from = 0, at;
+        while ((at = nm.norm.indexOf(v, from)) !== -1) {
+          var s = nm.map[at], e = nm.map[at + v.length - 1] + 1;
+          while (e < text.length && !normalize(text.charAt(e))) e++; /* ضمّ التشكيل اللاحق */
+          ranges.push([s, e]);
+          from = at + v.length;
+        }
+      });
+    });
+    ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+    var out = [];
+    ranges.forEach(function (r) {
+      var last = out[out.length - 1];
+      if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+      else out.push([r[0], r[1]]);
+    });
+    return out;
+  }
+
+  /* مقتطف حول أول تطابق */
+  function snippet(text, tokens, len) {
+    text = cleanMarks(text);
+    len = len || 120;
+    if (text.length <= len) return text;
+    var r = matchRanges(text, tokens)[0];
+    var start = r ? Math.max(0, r[0] - Math.floor(len / 3)) : 0;
+    if (start > 0) { var sp = text.indexOf(" ", start); if (sp !== -1 && sp < start + 15) start = sp + 1; }
+    var end = Math.min(text.length, start + len);
+    return (start > 0 ? "…" : "") + text.slice(start, end).trim() + (end < text.length ? "…" : "");
+  }
+
+  /* يعيد HTML آمناً مع تمييز الكلمات المطابقة بوسم <mark> */
+  function highlight(text, query) {
+    text = String(text == null ? "" : text);
+    var tokens = typeof query === "string" ? tokenize(query) : (query || []);
+    if (!tokens.length) return escHTML(text);
+    var html = "", pos = 0;
+    matchRanges(text, tokens).forEach(function (r) {
+      html += escHTML(text.slice(pos, r[0])) + '<mark class="ui-hl">' + escHTML(text.slice(r[0], r[1])) + "</mark>";
+      pos = r[1];
+    });
+    return html + escHTML(text.slice(pos));
   }
 
   function tokenize(query) {
@@ -396,12 +467,45 @@
         title: p.view.title,
         chapterTitle: p.chapterTitle,
         label: best ? best.label : "",
-        snippet: best ? (best.text.length > 110 ? best.text.slice(0, 110) + "…" : best.text) : ""
+        snippet: best ? snippet(best.text, tokens, 120) : ""
       });
     });
 
     out.sort(function (a, b) { return b.score - a.score || a.index - b.index; });
     return out.slice(0, limit || 12);
+  }
+
+  /* بحث المصطلحات: يعيد المصطلح وتعريفه والدرس الذي ورد فيه */
+  function searchTerms(query, limit) {
+    var tokens = tokenize(query);
+    if (!tokens.length) return [];
+    var best = {};
+    state.pages.forEach(function (p) {
+      p.view.terms.forEach(function (t) {
+        var term = cleanMarks(t.term), def = cleanMarks(t.def);
+        if (!term) return;
+        var nt = normalize(term).trim(), nd = normalize(def), score = 0, all = true;
+        tokens.forEach(function (vs) {
+          var s = 0;
+          vs.forEach(function (v) {
+            if (nt === v) s = Math.max(s, 100);
+            else if (nt.indexOf(v) === 0) s = Math.max(s, 60);
+            else if (nt.indexOf(v) !== -1) s = Math.max(s, 40);
+            else if (nd.indexOf(v) !== -1) s = Math.max(s, 8);
+          });
+          if (!s) all = false;
+          score += s;
+        });
+        if (!score || (tokens.length > 1 && !all && score < 40)) return;
+        if (all) score += 10;
+        if (!best[nt] || best[nt].score < score) {
+          best[nt] = { index: p.index, score: score, term: term, def: def, title: p.view.title, chapterTitle: p.chapterTitle };
+        }
+      });
+    });
+    return Object.keys(best).map(function (k) { return best[k]; })
+      .sort(function (a, b) { return b.score - a.score || a.term.length - b.term.length || a.index - b.index; })
+      .slice(0, limit || 6);
   }
 
   /* ------------------------------ الواجهة ------------------------------ */
@@ -421,6 +525,9 @@
       return -1;
     },
     search: search,
+    searchTerms: searchTerms,
+    highlight: highlight,
+    tokenize: tokenize,
     normalize: normalize
   };
 
