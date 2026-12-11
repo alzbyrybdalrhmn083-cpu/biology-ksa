@@ -495,30 +495,56 @@
 
   /* ------------------------------ البحث ------------------------------ */
 
+  var searchPick = null; /* معالج اختيار النتيجة عند فتح البحث من الواجهة الرئيسية */
+
   function renderSearch() {
     var q = el["search-input"].value.trim();
     var box = el["search-results"];
     if (!q) {
-      box.innerHTML = '<div class="ui-search-hint">اكتب كلمة مثل اسم عضية أو مصطلح، وسأدلّك على الدرس المناسب.</div>';
+      box.innerHTML = '<div class="ui-search-hint">اكتب كلمة مثل اسم عضية أو مصطلح، وسأدلّك على تعريفه والدرس المناسب.</div>';
       return;
     }
-    var res = D.search(q, 12);
-    if (!res.length) {
+    var terms = D.searchTerms ? D.searchTerms(q, 5) : [];
+    var res = D.search(q, 10);
+    if (!res.length && !terms.length) {
       box.innerHTML = '<div class="ui-search-hint">لم أجد نتائج لـ «' + esc(q) + "». جرّب كلمة أخرى أو أبسط.</div>";
       return;
     }
-    box.innerHTML = res.map(function (r) {
-      return '<button type="button" class="ui-res" data-goto="' + r.index + '"><strong>' + esc(r.title) + "</strong><small>" +
-        esc(r.chapterTitle) + (r.label ? " · " + esc(r.label) : "") + "</small>" +
-        (r.snippet ? "<span>" + esc(r.snippet) + "</span>" : "") + "</button>";
-    }).join("");
+    var tk = D.tokenize ? D.tokenize(q) : [];
+    function hl(t) { return D.highlight ? D.highlight(t, tk) : esc(t); }
+    var h = "";
+    if (terms.length) {
+      h += '<div class="ui-res-group">المصطلحات</div>' + terms.map(function (r) {
+        var def = r.def.length > 170 ? r.def.slice(0, 170) + "…" : r.def;
+        return '<button type="button" class="ui-res ui-res-term" data-goto="' + r.index + '"><strong>' + hl(r.term) + "</strong>" +
+          (def ? '<span class="ui-res-def">' + hl(def) + "</span>" : "") +
+          "<small>افتح الدرس: " + esc(r.title) + "</small></button>";
+      }).join("");
+    }
+    if (res.length) {
+      h += '<div class="ui-res-group">الدروس</div>' + res.map(function (r) {
+        return '<button type="button" class="ui-res" data-goto="' + r.index + '"><strong>' + hl(r.title) + "</strong><small>" +
+          esc(r.chapterTitle) + (r.label ? " · " + esc(r.label) : "") + "</small>" +
+          (r.snippet ? "<span>" + hl(r.snippet) + "</span>" : "") + "</button>";
+      }).join("");
+    }
+    box.innerHTML = h;
   }
 
-  function openSearch() {
-    if (S.present) setPresent(false);
+  /* opts.onPick(index): يُستدعى بدل goTo (مثلاً من الواجهة الرئيسية)، opts.overPortal: فوق البوابة */
+  function openSearch(opts) {
+    opts = opts && typeof opts === "object" && !opts.type ? opts : {};
+    searchPick = typeof opts.onPick === "function" ? opts.onPick : null;
+    el.search.classList.toggle("ui-modal-over", !!opts.overPortal);
+    if (S.present && !opts.overPortal) setPresent(false);
     el["search-input"].value = "";
     renderSearch();
     openModal(el.search, el["search-input"]);
+  }
+
+  function portalVisible() {
+    var pr = g("bio-portal-root");
+    return !!(pr && !pr.classList.contains("is-hidden"));
   }
 
   /* ------------------------------ السبورة ------------------------------ */
@@ -700,6 +726,13 @@
     document.addEventListener("click", function (e) {
       var t = e.target.closest("[data-goto]");
       if (t) {
+        var fromSearch = !el.search.hidden && el.search.contains(t);
+        if (fromSearch && searchPick) {
+          var pick = searchPick; searchPick = null;
+          closeModal(el.search);
+          pick(+t.dataset.goto);
+          return;
+        }
         goTo(+t.dataset.goto);
         if (!el.search.hidden) closeModal(el.search);
         closeDrawer();
@@ -765,7 +798,7 @@
       if (!el.search.hidden) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); next(); }        /* في الواجهة العربية اليسار = التالي */
       else if (e.key === "ArrowRight") { e.preventDefault(); prev(); }
-      else if (e.key === "/") { e.preventDefault(); openSearch(); }
+      else if (e.key === "/" && !portalVisible()) { e.preventDefault(); openSearch(); }
     });
     
 
@@ -834,5 +867,5 @@
   else init();
 
   /* واجهة صغيرة للتصحيح والتحكم الخارجي */
-  window.BioShell = { goTo: goTo, next: next, prev: prev, setTab: setTab, toast: toast, getIndex: function () { return S.idx; } };
+  window.BioShell = { openSearch: openSearch, goTo: goTo, next: next, prev: prev, setTab: setTab, toast: toast, getIndex: function () { return S.idx; } };
 })();

@@ -79,6 +79,7 @@
   ];
 
   const ICONS = {
+    search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
     arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>`,
     arrowRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
     home: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`,
@@ -1203,6 +1204,9 @@
     if (!tools) return;
     const isDark = state.theme === 'dark';
     tools.innerHTML = `
+      <button type="button" class="prtl-hud-btn" id="prtlSearchBtn" title="بحث سريع في الدروس والمصطلحات (/)" aria-label="بحث سريع في الدروس والمصطلحات">
+        ${ICONS.search}
+      </button>
       <button type="button" class="prtl-hud-btn" id="prtlThemeToggle" title="${isDark ? 'التبديل للوضع الفاتح' : 'التبديل للوضع الداكن'}" aria-label="تبديل المظهر">
         ${isDark ? ICONS.sun : ICONS.moon}
       </button>
@@ -1217,8 +1221,18 @@
     `;
     tools.querySelector('#prtlThemeToggle').onclick = e => animateThemeChange(isDark ? 'light' : 'dark', e);
     tools.querySelector('#prtlFullToggle').onclick = toggleFullscreen;
+    tools.querySelector('#prtlSearchBtn').onclick = openPortalSearch;
     const res = tools.querySelector('#prtlQuickResume');
     if (res) res.onclick = () => enterOpenBook(null);
+  }
+
+  /* البحث السريع من الواجهة الرئيسية: يفتح نافذة البحث فوق البوابة ثم يدخل الدرس المختار */
+  function openPortalSearch() {
+    if (!window.BioShell || typeof window.BioShell.openSearch !== 'function') return;
+    window.BioShell.openSearch({
+      overPortal: true,
+      onPick: idx => { syncChapters(); enterOpenBook(idx); }
+    });
   }
 
   function updateNavThemeIcon() {
@@ -1718,6 +1732,16 @@
 
   function boot() {
     mountLayout();
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== '/' || !state.portalVisible || e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      const modal = document.getElementById('ui-search');
+      if (modal && !modal.hidden) return;
+      e.preventDefault();
+      openPortalSearch();
+    });
 
     const BK = window.BioKSA;
     if (BK) {
