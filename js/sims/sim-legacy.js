@@ -2,7 +2,7 @@
  * مختبرات الدروس المنقولة من النسخة الأولى (v1) — منصة biology-ksa (أحياء ١)
  * تضيف تجربة تفاعلية للدروس التي كانت تعرض بطاقات المراجعة فقط:
  * 1-rev · 2-rev · 4-1 · 4-rev · 5-rev · 6-rev · 7-3 · 7-rev · ref-1 · ref-2
- * المصدر: js/labs.js و js/ch4…ch7-studio.js و js/ref-studio.js (منسوخة كما هي)
+ * المصدر: legacy/js/labs.js و legacy/js/ch4…ch7-studio.js و legacy/js/ref-studio.js (منسوخة كما هي)
  * الربط: window.BioKSA.registerSim — لا تعدّل sim-manager.js ولا bridge.js
  */
 (() => {
