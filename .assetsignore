@@ -1,0 +1,8 @@
+# ملفات الإعداد والخادم لا تُنشر كملفات ثابتة عامة
+worker.js
+wrangler.jsonc
+.assetsignore
+.git
+.gitattributes
+.wrangler
+node_modules
