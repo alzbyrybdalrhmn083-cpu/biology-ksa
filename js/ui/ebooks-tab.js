@@ -17,7 +17,7 @@
       subtitle: 'كتاب الطالب · السنة الأولى المشتركة · نظام المسارات',
       coverUrl: 'assets/covers/bio1.png',
       driveId: '1zp_ymYYpcLS_2F7m0Lc1mL7RJMX-TDDX',
-      sizeLabel: '272 ميجابايت'
+      sizeLabel: '69 ميجابايت'
     }
   ];
 
@@ -93,7 +93,6 @@
               <a class="prtl-btn prtl-btn-ghost sm" href="${driveUrl.download(b.driveId)}" target="_blank" rel="noopener">${ICONS.download}<span>تحميل</span></a>
               <button type="button" class="prtl-btn prtl-btn-ghost sm" data-ebk-toggle>${ICONS.eye}<span>معاينة داخل الموقع</span></button>
             </div>
-            <p class="ebk-note">حجم الكتاب كبير، لذلك ستعرض Google صفحة تأكيد فحص الفيروسات عند التحميل؛ اضغط «تنزيل على أي حال» للمتابعة.</p>
           </div>
         </div>
         <div class="ebk-viewer is-hidden" data-ebk-viewer>
