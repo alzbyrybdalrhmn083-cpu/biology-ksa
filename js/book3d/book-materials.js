@@ -45,7 +45,7 @@
   const TUNING = {
     bumpEdge: 1.2,
     bumpCover: 0.02,                  // ملمس خفيف للغلاف الخلفي فقط (0.7 كانت تسبب تحبيباً نقطياً)
-    bumpSpine: 0.9,
+    bumpSpine: 0.03,                  // كانت 0.9 وتسبب تحبيباً نقطياً على الكعب
     clearcoat: 0.18,
     paperRoughness: 0.85,
     concavity: 0.028                  // عمق تقعّر الحافة المفتوحة للورق
