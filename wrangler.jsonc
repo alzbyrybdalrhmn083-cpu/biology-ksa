@@ -1,8 +1,20 @@
 {
   "name": "biology-ksa",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
   },
-  "previews": {}
+  // عدّاد الزيارات (الإنتاج): biology-ksa-visits
+  "kv_namespaces": [
+    { "binding": "VISITS_KV", "id": "84620b0772364252b53d3c07fa7087ad" }
+  ],
+  // معاينات الفروع تستخدم مساحة منفصلة حتى لا تُحسب في العدّاد الحقيقي: biology-ksa-visits-preview
+  "previews": {
+    "kv_namespaces": [
+      { "binding": "VISITS_KV", "id": "c8043cb00d6c4ac2bd15434e362b58c1" }
+    ]
+  }
 }
