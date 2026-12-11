@@ -16,7 +16,7 @@
       title: 'أحياء ١',
       subtitle: 'كتاب الطالب · السنة الأولى المشتركة · نظام المسارات',
       coverUrl: 'assets/covers/bio1.png',
-      driveId: '12G38oEO_Yyj_OQsaw2kBCiNadBb9Cgdk',
+      driveId: '1zp_ymYYpcLS_2F7m0Lc1mL7RJMX-TDDX',
       sizeLabel: '272 ميجابايت'
     }
   ];
