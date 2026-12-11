@@ -44,7 +44,7 @@
   // قيم قابلة للضبط من الخارج قبل البناء (BookMaterials.tuning.bumpCover = ...)
   const TUNING = {
     bumpEdge: 1.2,
-    bumpCover: 0.7,
+    bumpCover: 0.02,                  // ملمس خفيف للغلاف الخلفي فقط (0.7 كانت تسبب تحبيباً نقطياً)
     bumpSpine: 0.9,
     clearcoat: 0.18,
     paperRoughness: 0.85,
@@ -589,9 +589,7 @@
       color: 0xffffff,
       map: fallbackTex,
       roughness: 0.55,
-      roughnessMap: grain,
-      bumpMap: grain,
-      bumpScale: TUNING.bumpCover,
+      // غلاف مطبوع أملس: بلا bump/roughness من خريطة الحبيبات (كانت تسبب تشويشاً نقطياً فوق النص)
       metalness: 0,
       clearcoat: TUNING.clearcoat,
       clearcoatRoughness: 0.4
