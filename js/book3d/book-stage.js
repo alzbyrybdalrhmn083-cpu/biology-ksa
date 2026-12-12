@@ -138,6 +138,7 @@ function label(text, o) {
   const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
   sm.userData.baseOp = 1;
   const sp = new THREE.Sprite(sm); sp.scale.set(o.w || 0.9, (o.w || 0.9) / 4, 1);
+  sp.userData.callout = { text: text, bg: o.bg || '', color: o.color || '' };
   if (o.pos) sp.position.set(o.pos[0], o.pos[1], o.pos[2]);
   return sp;
 }
@@ -2441,14 +2442,14 @@ function initStage(root, BK) {
       hemiSky: 0x9be8cf, hemiGnd: 0x04130f, hemi: 0.55, key: 1.05, keyC: 0xfff1de, fill: 0.4, fillC: 0x34d399, rim: 0.7, rimC: 0xcfe3ff,
       grid: 0x34d399, gridAlpha: 0.9, additive: true, stars: 1, exposure: 1.04,
       dust: 0xe9c979, dustOp: 0.48, shadowOp: 0.95, vig: 1.0, paperEmissive: 0.64, paperLit: 0.17,
-      cover: 0.8, leather: 0x173a2c, env: 0.32, edge: 0xd9cfb8, flipShadow: 0.5, contactOp: 0.62, blobOp: 0.55
+      cover: 0.8, leather: 0x173a2c, env: 0.32, edge: 0xd9cfb8, flipShadow: 0.5, contactOp: 0.62, blobOp: 0.42
     },
     light: {
       top: '#FBF9F4', mid: '#F4F1E8', bot: '#E6E1D3', fog: 0xF2EFE6, fogD: 0.0015,
       hemiSky: 0xfffcf5, hemiGnd: 0xd5cebc, hemi: 0.68, key: 0.95, keyC: 0xfff1de, fill: 0.32, fillC: 0xd9eee7, rim: 0.4, rimC: 0xcfe3ff,
       grid: 0x0F6E65, gridAlpha: 0.14, additive: false, stars: 0, exposure: 0.94,
       dust: 0x0F6E65, dustOp: 0.22, shadowOp: 0.42, vig: 0.78, paperEmissive: 0.6, paperLit: 0.24,
-      cover: 1.0, leather: 0x1F4D3A, env: 0.55, edge: 0xfffaf0, flipShadow: 0.26, contactOp: 0.34, blobOp: 0.4
+      cover: 1.0, leather: 0x1F4D3A, env: 0.55, edge: 0xfffaf0, flipShadow: 0.26, contactOp: 0.34, blobOp: 0.3
     }
   };
   let bgTex = null, contactBase = 0.5, flipShadowK = 0.4, blobBase = 0.5;
@@ -2463,8 +2464,8 @@ function initStage(root, BK) {
   const hemi = new THREE.HemisphereLight(0x9be8cf, 0x04130f, 0.55); scene.add(hemi);
   /* ضوء رئيسي دافئ من الأمام-اليسار-الأعلى يُسقط ظل المجسم للخلف على الصفحة اليسرى */
   const key = new THREE.DirectionalLight(0xfff1de, 1.0); key.position.set(-3.2, 11, 7.5); scene.add(key);
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  key.castShadow = true; key.shadow.mapSize.set(coarsePtr ? 1024 : 2048, coarsePtr ? 1024 : 2048);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  key.castShadow = true; key.shadow.radius = 4; key.shadow.mapSize.set(coarsePtr ? 1024 : 2048, coarsePtr ? 1024 : 2048);
   Object.assign(key.shadow.camera, { left: -4.6, right: 4.6, top: 3.6, bottom: -3.6, near: 2, far: 30 }); key.shadow.camera.updateProjectionMatrix();
   key.shadow.bias = -0.0006; key.shadow.normalBias = 0.02;
   const fill = new THREE.DirectionalLight(0x34d399, 0.4); fill.position.set(-7, 4, 3); scene.add(fill);
@@ -2518,8 +2519,8 @@ function initStage(root, BK) {
   const W = 3.25, D = 4.15, PW = 1024, PH = 1320;
   /* أبعاد التجليد: سماكة اللوح، بروز الغلاف عن الورق (squares)، فجوة المفصل عند الكعب */
   const BT = 0.085, SQ = 0.09, HG = 0.07, BW = W + SQ - HG, BD = D + 2 * SQ;
-  const T_TOTAL = 0.56;                     // سماكة كتلة الورق الكلية (يمين + يسار)
-  let hL = 0.30, hR = 0.26;                 // ارتفاع كتلتي الورق يساراً ويميناً (تتبع موضع الدرس في الكتاب)
+  const T_TOTAL = 0.36;                     // سماكة كتلة الورق الكلية (يمين + يسار)
+  let hL = 0.22, hR = 0.14;                 // ارتفاع كتلتي الورق يساراً ويميناً (تتبع موضع الدرس في الكتاب)
   let spread = 1;                           // مقدار انحناء الصفحات (٠ مغلق، ١ مفتوح)
   const book = new THREE.Group(); scene.add(book);
   /* النصف الأيمن (الغلاف الأمامي + كتلة الورق اليمنى + صفحة الدرس) يدور حول محور الكعب عند الفتح والإغلاق */
@@ -2549,7 +2550,7 @@ function initStage(root, BK) {
         'float pd = dot(pn, vec3(0.2425, 0.9093, 0.3384));',
         'gl_FragColor.rgb *= clamp((0.5 + 0.5 * max(pd, 0.0)) / 0.95465, 0.5, 1.03);',
         '#ifdef USE_SHADOWMAP',
-        'gl_FragColor.rgb *= mix(0.58, 1.0, getShadowMask());',
+        'gl_FragColor.rgb *= mix(0.74, 1.0, getShadowMask());',
         '#endif',
         '#include <tonemapping_fragment>'].join('\n'));
   }
@@ -2562,6 +2563,9 @@ function initStage(root, BK) {
     const t = (dn - 0.3) / 0.7; return PA - 0.4 * PA * t * t * (3 - 2 * t);
   }
   const prof = d => profN(Math.abs(d) / W) * spread;
+  /* تلاقي الصفحتين عند التجليد: مهما اختلفت سماكة الرزمتين تنحدر كل صفحة نحو ارتفاع مشترك عند الكعب (بلا درجة أو انكسار) */
+  const gutH = (d, h) => ((hL + hR) / 2 - h) * (1 - ssm0(Math.abs(d) / (0.3 * W))) * spread;
+  function ssm0(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
   /* خامات إجرائية بلا صور خارجية */
   function grainCanvas(size, seed, base, spreadV, count, rmin, rmax, alpha) {
@@ -2696,7 +2700,7 @@ function initStage(root, BK) {
       const j = (R() - 0.5) * 0.06, c = Math.round(clamp(239 * (1 + j), 0, 255));
       x.fillStyle = 'rgb(' + c + ',' + Math.round(c * 0.963) + ',' + Math.round(c * 0.88) + ')';
       if (vertical) x.fillRect(0, L - p - 3, S, 3); else x.fillRect(p, 0, 3, S);
-      x.fillStyle = 'rgba(90,72,46,' + (0.16 + R() * 0.12).toFixed(3) + ')';
+      x.fillStyle = 'rgba(84,64,38,' + (((p / 4) % 8 === 0 ? 0.5 : 0.3) + R() * 0.14).toFixed(3) + ')';
       if (vertical) x.fillRect(0, L - p - 4, S, 1); else x.fillRect(p + 3, 0, 1, S);
     }
     const hp = 0.07 * L, g = vertical ? x.createLinearGradient(0, L, 0, L - hp) : x.createLinearGradient(0, 0, hp, 0);
@@ -2711,7 +2715,7 @@ function initStage(root, BK) {
   function blockGeo(sg, h) {
     const top = h + prof(W), pts = [[0, 0]], offs = [0, 0.0045, -0.0015, 0.003], cav = 0.022;
     for (let s = 0; s < 4; s++) for (let k = 0; k <= 4; k++) { const y = top * (s + k / 4) / 4; pts.push([W - cav * Math.sin(PI * y / top) + offs[s], y]); }
-    const N = 44; for (let i = 1; i <= N; i++) { const xx = W * Math.pow(1 - i / N, 1.8); pts.push([xx, h + prof(xx)]); }
+    const N = 44; for (let i = 1; i <= N; i++) { const xx = W * Math.pow(1 - i / N, 1.8); pts.push([xx, h + prof(xx) + gutH(xx, h)]); }
     const shp = new THREE.Shape(); shp.moveTo(0, 0); for (let i = 1; i < pts.length; i++) shp.lineTo(pts[i][0] * sg, pts[i][1]);
     const g = new THREE.ExtrudeGeometry(shp, { depth: D, bevelEnabled: false, curveSegments: 1 });
     g.translate(0, 0, -D / 2); return g;
@@ -2728,10 +2732,22 @@ function initStage(root, BK) {
   })();
   const spine = new THREE.Mesh(spineGeo, spineMat); spine.frustumCulled = false; book.add(spine);
   const hbCv = document.createElement('canvas'); hbCv.width = 8; hbCv.height = 256;
-  (function () { const x = hbCv.getContext('2d'); for (let i = 0; i < 64; i++) { x.fillStyle = i % 2 ? '#efe4c8' : '#1d4a37'; x.fillRect(0, i * 4, 8, 4); x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(0, i * 4 + 3, 8, 1); } })();
+  (function () { const x = hbCv.getContext('2d'); for (let i = 0; i < 64; i++) { x.fillStyle = i % 2 ? '#b8954a' : '#173d2d'; x.fillRect(0, i * 4, 8, 4); x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(0, i * 4 + 3, 8, 1); } })();
   const headTex = canvasTex(hbCv); headTex.wrapS = headTex.wrapT = THREE.RepeatWrapping; headTex.repeat.set(6, 1); headTex.rotation = PI / 2;
   const headMat = new THREE.MeshPhysicalMaterial({ map: headTex, roughness: 0.7, metalness: 0, sheen: new THREE.Color(0x9fd8b5) });
   const headbands = [new THREE.Mesh(new THREE.BufferGeometry(), headMat), new THREE.Mesh(new THREE.BufferGeometry(), headMat)];
+  /* سماكة قشرة الكعب عند طرفيه + بطانة داكنة تسدّ التجويف بين الكعب والملازم (لا فراغات ظاهرة) */
+  const SPT = 0.024, capGeo = new THREE.BufferGeometry(), fillGeo = new THREE.BufferGeometry();
+  (function () {
+    const n = NSP + 1, cIdx = [], fIdx = [];
+    for (let e = 0; e < 2; e++) { const o = e * 2 * n; for (let i = 0; i < NSP; i++) { const a = o + i, b = o + n + i; if (e) cIdx.push(a, b, a + 1, a + 1, b, b + 1); else cIdx.push(a, a + 1, b, a + 1, b + 1, b); } }
+    for (let e = 0; e < 2; e++) { const o = e * (n + 1); for (let i = 0; i < NSP; i++) { if (e) fIdx.push(o, o + 1 + i, o + 2 + i); else fIdx.push(o, o + 2 + i, o + 1 + i); } }
+    capGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(4 * n * 3), 3)); capGeo.setIndex(cIdx);
+    fillGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * (n + 1) * 3), 3)); fillGeo.setIndex(fIdx);
+  })();
+  const spineCap = new THREE.Mesh(capGeo, leather), spineFill = new THREE.Mesh(fillGeo, new THREE.MeshBasicMaterial({ color: 0x0f2119, side: THREE.DoubleSide }));
+  [spineCap, spineFill].forEach(m => { m.frustumCulled = false; book.add(m); });
+  const _in = []; for (let i = 0; i <= NSP; i++) _in.push(new THREE.Vector2());
   headbands.forEach(m => { m.frustumCulled = false; book.add(m); });
   const _sp = [], _v = new THREE.Vector2();
   for (let i = 0; i <= NSP; i++) _sp.push(new THREE.Vector2());
@@ -2753,10 +2769,24 @@ function initStage(root, BK) {
     pos.needsUpdate = true; spineGeo.computeVertexNormals(); spineGeo.computeBoundingSphere();
     /* أشرطة الرأس والذيل: تتبع الكعب من الداخل */
     const cx = _sp.reduce((s, p) => s + p.x, 0) / _sp.length, cy = _sp.reduce((s, p) => s + p.y, 0) / _sp.length;
+    /* الحافة الداخلية للقشرة: إزاحة عمودية على المماس نحو الداخل */
+    for (let i = 0; i <= NSP; i++) {
+      const a = _sp[Math.max(0, i - 1)], b = _sp[Math.min(NSP, i + 1)]; let nx = -(b.y - a.y), ny = b.x - a.x; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+      if (nx * (cx - _sp[i].x) + ny * (cy - _sp[i].y) < 0) { nx = -nx; ny = -ny; }
+      _in[i].set(_sp[i].x + nx * SPT, _sp[i].y + ny * SPT);
+    }
+    const cp = capGeo.attributes.position, fp = fillGeo.attributes.position, n1 = NSP + 1;
+    const fcx = _in.reduce((s, p) => s + p.x, 0) / n1, fcy = _in.reduce((s, p) => s + p.y, 0) / n1;
+    for (let e = 0; e < 2; e++) {
+      const z = (e ? 1 : -1) * BD / 2, zf = (e ? 1 : -1) * (D / 2 + 0.03);
+      for (let i = 0; i <= NSP; i++) { cp.setXYZ(e * 2 * n1 + i, _sp[i].x, _sp[i].y, z); cp.setXYZ(e * 2 * n1 + n1 + i, _in[i].x, _in[i].y, z); fp.setXYZ(e * (n1 + 1) + 1 + i, _in[i].x, _in[i].y, zf); }
+      fp.setXYZ(e * (n1 + 1), fcx, fcy, zf);
+    }
+    cp.needsUpdate = true; fp.needsUpdate = true; capGeo.computeVertexNormals(); capGeo.computeBoundingSphere(); fillGeo.computeBoundingSphere();
     headbands.forEach((m, j) => {
-      const z = (j ? 1 : -1) * (D / 2 + 0.008), pts = [];
-      for (let i = 5; i <= NSP - 5; i += 2) { const p = _sp[i], dx = cx - p.x, dy = cy - p.y, l = Math.hypot(dx, dy) || 1; pts.push(new THREE.Vector3(p.x + dx / l * 0.06, p.y + dy / l * 0.06, z)); }
-      m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.017, 8, false);
+      const z = (j ? 1 : -1) * (D / 2 + 0.006), pts = [];
+      for (let i = 4; i <= NSP - 4; i += 2) { const p = _in[i], dx = fcx - p.x, dy = fcy - p.y, l = Math.hypot(dx, dy) || 1; pts.push(new THREE.Vector3(p.x + dx / l * 0.016, p.y + dy / l * 0.016, z)); }
+      m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.014, 8, false);
     });
   }
 
@@ -2769,8 +2799,8 @@ function initStage(root, BK) {
 
   /* الأسطح المنحنية للصفحات (٦٦×٨ مقاطع) تُعاد تشكيلها عند تغيّر الانحناء */
   const shapes = [];
-  function shapePage(r) { const a = r.g.attributes.position; for (let i = 0; i < a.count; i++) { const lx = a.getX(i), d = r.side > 0 ? lx + r.w / 2 : r.w / 2 - lx; a.setZ(i, prof(d)); } a.needsUpdate = true; r.g.computeVertexNormals(); }
-  function pageGeo(w, side) { const g = new THREE.PlaneGeometry(w, D, Math.max(10, Math.round(w * 20)), 8), r = { g: g, w: w, side: side }; shapes.push(r); shapePage(r); return g; }
+  function shapePage(r) { const a = r.g.attributes.position; for (let i = 0; i < a.count; i++) { const lx = a.getX(i), d = r.side > 0 ? lx + r.w / 2 : r.w / 2 - lx; a.setZ(i, prof(d) + gutH(d, r.hs === 'L' ? hL : hR)); } a.needsUpdate = true; r.g.computeVertexNormals(); }
+  function pageGeo(w, side, hs) { const g = new THREE.PlaneGeometry(w, D, Math.max(10, Math.round(w * 20)), 8), r = { g: g, w: w, side: side, hs: hs || (side > 0 ? 'R' : 'L') }; shapes.push(r); shapePage(r); return g; }
   const rightCv = document.createElement('canvas'); rightCv.width = PW * RES; rightCv.height = PH * RES;
   const leftCv = document.createElement('canvas'); leftCv.width = PW * RES; leftCv.height = PH * RES;
   let rightTex = canvasTex(rightCv);
@@ -2796,7 +2826,7 @@ function initStage(root, BK) {
   pageVigMat.toneMapped = false;
   const vigGeo = pageGeo(GUT, 1);
   const vigR = new THREE.Mesh(vigGeo, pageVigMat); vigR.rotation.x = -PI / 2; vigR.position.set(GUT / 2, 0, 0); rh.add(vigR);
-  const vigL = new THREE.Mesh(vigGeo, pageVigMat); vigL.rotation.set(-PI / 2, 0, PI); vigL.position.set(-GUT / 2, 0, 0); book.add(vigL);
+  const vigL = new THREE.Mesh(pageGeo(GUT, 1, 'L'), pageVigMat); vigL.rotation.set(-PI / 2, 0, PI); vigL.position.set(-GUT / 2, 0, 0); book.add(vigL);
 
   /* ورقة التقليب المقوّسة 36×6 + أوراق المروحة عند فتح الكتاب */
   const SEG = 36, ZSEG = 6;
@@ -2826,18 +2856,18 @@ function initStage(root, BK) {
   flipShadowMat.toneMapped = false;
   const fsGeo = pageGeo(W, 1);
   const fsR = new THREE.Mesh(fsGeo, flipShadowMat); fsR.rotation.x = -PI / 2; fsR.position.set(W / 2, 0, 0); fsR.visible = false; book.add(fsR);
-  const fsL = new THREE.Mesh(fsGeo, flipShadowMat); fsL.rotation.set(-PI / 2, 0, PI); fsL.position.set(-W / 2, 0, 0); fsL.visible = false; book.add(fsL);
+  const fsL = new THREE.Mesh(pageGeo(W, 1, 'L'), flipShadowMat); fsL.rotation.set(-PI / 2, 0, PI); fsL.position.set(-W / 2, 0, 0); fsL.visible = false; book.add(fsL);
 
   /* ظل تلامس ناعم تحت المجسم يلتصق بالورقة المنحنية (خريطة شعاعية على سطح الصفحة نفسها) */
   const blobCv = document.createElement('canvas'); blobCv.width = blobCv.height = 128;
-  (function () { const x = blobCv.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 63); g.addColorStop(0, 'rgba(0,0,0,0.85)'); g.addColorStop(0.45, 'rgba(0,0,0,0.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); })();
+  (function () { const x = blobCv.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 63); g.addColorStop(0, 'rgba(0,0,0,0.6)'); g.addColorStop(0.3, 'rgba(0,0,0,0.4)'); g.addColorStop(0.65, 'rgba(0,0,0,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); })();
   const blobTex = new THREE.CanvasTexture(blobCv);
   const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false });
   blobMat.toneMapped = false;
-  const blob = new THREE.Mesh(pageGeo(W, 1), blobMat); blob.rotation.set(-PI / 2, 0, PI); blob.position.set(-W / 2, 0, 0); book.add(blob);
-  const MODEL_D = 0.52;   // موضع المجسم على الصفحة اليسرى (نسبة من عرضها بدءاً من التجليد)
+  const blob = new THREE.Mesh(pageGeo(W, 1, 'L'), blobMat); blob.rotation.set(-PI / 2, 0, PI); blob.position.set(-W / 2, 0, 0); book.add(blob);
+  const MODEL_D = 0.52, MODEL_Z = 0.5;   // موضع المجسم على الصفحة اليسرى (نسبة من عرضها بدءاً من التجليد)
   function setBlob(r, k) {
-    blobTex.repeat.set(W / (2 * r), D / (2 * r)); blobTex.offset.set(0.5 - MODEL_D * blobTex.repeat.x, 0.5 - 0.5 * blobTex.repeat.y); blobK = k;
+    blobTex.repeat.set(W / (2 * r), D / (2 * r)); blobTex.offset.set(0.5 - MODEL_D * blobTex.repeat.x, 0.5 - (0.5 + MODEL_Z / D) * blobTex.repeat.y); blobK = k;
   }
   let blobK = 0;
 
@@ -2849,7 +2879,7 @@ function initStage(root, BK) {
     const yh = (hL + hR) / 2 + 0.006; rightHalf.position.y = yh; rh.position.y = -yh; spineDirty = true;
   }
   function stackFor(idx, total) {
-    const f = total > 1 ? clamp(idx / (total - 1), 0, 1) : 0, r = 0.07 + (T_TOTAL - 0.14) * f;
+    const f = total > 1 ? clamp(idx / (total - 1), 0, 1) : 0, mn = 0.12, r = mn + (T_TOTAL - 2 * mn) * f;
     return [T_TOTAL - r, r];
   }
   applyStack(false);
@@ -2879,7 +2909,7 @@ function initStage(root, BK) {
     for (let v = 0; v < sN; v++) {
       const i = sCol[v], u = i / SEG, w = sRow[v], o = sR[v] * (SEG + 1) + i, cx = chX[o];
       const curl = 0.12 * amp * Math.pow(u, 1.5) * Math.sin(PI * w);
-      const base = (1 - lift) * (cx >= 0 ? hR : hL) + lift * hMid + 0.018;
+      const hs = cx >= 0 ? hR : hL, hM = (hL + hR) / 2, base = (1 - lift) * (hs + gutH(cx, hs)) + lift * (hMid + (hM - hMid) * (1 - ssm(0, 0.3 * W, Math.abs(cx)))) + 0.018;
       attr.setXYZ(v, cx, base + chY[o] + curl + prof(cx) * (1 - lift) + p0 * lift, -D / 2 + w * D);
     }
     if (info) { const mid = (ZSEG >> 1) * (SEG + 1) + SEG; info.tipX = chX[mid]; info.lift = chY[mid]; }
@@ -3041,7 +3071,7 @@ function initStage(root, BK) {
   rightTex.dispose(); rightTex = makePageTexture(null); setRightMap(rightTex); drawLeftPage('');
 
   /* مرساة المجسم: يقف مباشرة على الورقة اليسرى (بلا منصة) مع ظل تلامس وظل اتجاهي حقيقي */
-  const holoBase = new THREE.Group(); holoBase.position.set(-W * MODEL_D, hL, 0); book.add(holoBase);
+  const holoBase = new THREE.Group(); holoBase.position.set(-W * MODEL_D, hL, MODEL_Z); book.add(holoBase);
   const holo = new THREE.Group(); holoBase.add(holo);
   const pivot = new THREE.Group(); holo.add(pivot);
   const FIT = 2.4;
@@ -3052,7 +3082,105 @@ function initStage(root, BK) {
   const state = { explode: false, xray: false, rotate: true, activePart: 'all', modelKey: '', modelList: [], model: null, ex: 0, age: 0, clock: 0 };
   const known = k => !!MODELS[k];
 
+  /* ---------------------------------------------------------------
+   * أسهم الشرح (Leader-Line Callouts): بطاقات عربية خارج حدود المجسم يصلها خط إرشادي بنقطة تثبيت على الجزء
+   * ------------------------------------------------------------- */
+  if (!document.getElementById('bk-callout-css')) {
+    const st = document.createElement('style'); st.id = 'bk-callout-css';
+    st.textContent = '.bk-co-layer{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .25s ease}' +
+      '.bk-co-layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
+      '.bk-co{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;font:700 12.5px/1.25 ' + FONT + ';padding:5px 10px;border-radius:7px;color:#f3ebd8;background:rgba(12,30,23,0.86);border:1px solid rgba(201,162,75,0.55);box-shadow:0 3px 12px rgba(0,0,0,0.28);transition:opacity .2s ease;will-change:transform}' +
+      '.bk-co i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-start:6px;vertical-align:1px}' +
+      '.bk-co-layer.dense .bk-co{font-size:11px;padding:3px 8px}' +
+      '[data-theme="light"] .bk-co{color:#1d3328;background:rgba(255,251,241,0.94);border-color:rgba(160,124,46,0.6);box-shadow:0 3px 12px rgba(40,30,10,0.16)}' +
+      '.bk-co-line{fill:none;stroke:#c9a24b;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}' +
+      '.bk-co-dot{fill:#c9a24b;stroke:#fff8e6;stroke-width:1.4}' +
+      '[data-theme="light"] .bk-co-line{stroke:#9c7a2e}[data-theme="light"] .bk-co-dot{fill:#9c7a2e;stroke:#fffaf0}' +
+      '@media (max-width:700px){.bk-co{font-size:10px;padding:2px 7px;border-radius:6px}.bk-co i{width:5px;height:5px}.bk-co-layer.dense .bk-co{font-size:9px;padding:2px 5px}}';
+    document.head.appendChild(st);
+  }
+  const coLayer = document.createElement('div'); coLayer.className = 'bk-co-layer'; coLayer.setAttribute('aria-hidden', 'true');
+  const SVGNS = 'http://www.w3.org/2000/svg', coSvg = document.createElementNS(SVGNS, 'svg'); coLayer.appendChild(coSvg); root.appendChild(coLayer);
+  const callouts = [], _cv = V3(0, 0, 0), _cb = new THREE.Box3(), _cc = V3(0, 0, 0);
+  let coBox = null, coShown = false;
+  function clearCallouts() {
+    callouts.forEach(c => { c.el.remove(); c.line.remove(); c.dot.remove(); }); callouts.length = 0; coBox = null;
+  }
+  function buildCallouts(m) {
+    clearCallouts();
+    const sprites = []; m.root.traverse(o => { if (o.isSprite && o.userData.callout) sprites.push(o); });
+    m.fit.updateWorldMatrix(true, true);
+    sprites.forEach(sp => {
+      sp.visible = false;
+      const par = sp.parent, cd = sp.userData.callout;
+      /* نقطة التثبيت: مركز أقرب جسم إلى موضع البطاقة الأصلي داخل الجزء نفسه */
+      let best = null, bd = Infinity;
+      par.traverse(o => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        o.geometry.boundingBox.getCenter(_cc); _cc.applyMatrix4(o.matrixWorld); const wp = _cv.setFromMatrixPosition(sp.matrixWorld), d = _cc.distanceToSquared(wp); if (d < bd) { bd = d; best = _cc.clone(); } });
+      const anchor = best ? par.worldToLocal(best) : sp.position.clone();
+      const el = document.createElement('div'); el.className = 'bk-co';
+      if (cd.bg) { const i = document.createElement('i'); i.style.background = cd.bg.replace(/,\s*[\d.]+\)$/, ',1)').replace('rgba', 'rgba'); el.appendChild(i); }
+      el.appendChild(document.createTextNode(cd.text)); coLayer.appendChild(el);
+      const line = document.createElementNS(SVGNS, 'polyline'); line.setAttribute('class', 'bk-co-line'); coSvg.appendChild(line);
+      const dot = document.createElementNS(SVGNS, 'circle'); dot.setAttribute('class', 'bk-co-dot'); dot.setAttribute('r', '3'); coSvg.appendChild(dot);
+      const key = (function () { let o = par; while (o && !(o.userData && o.userData.key)) o = o.parent; return o ? o.userData.key : ''; })();
+      callouts.push({ el: el, line: line, dot: dot, par: par, anchor: anchor, key: key, w: 0, h: 0, sx: 0, sy: 0, x: 0, y: 0, side: 1 });
+    });
+    coBox = meshBox(m.fit); m.fit.updateMatrixWorld(true); coBox.applyMatrix4(new THREE.Matrix4().copy(m.fit.matrixWorld).invert());
+  }
+  function proj(v, w, h) { v.project(camera); return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, z: v.z }; }
+  function updateCallouts(visible) {
+    const show = visible && callouts.length > 0;
+    if (show !== coShown) { coShown = show; coLayer.style.opacity = show ? '1' : '0'; }
+    if (!show) return;
+    const m = state.model, w = root.clientWidth, h = root.clientHeight;
+    /* صندوق المجسم على الشاشة */
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < 8; i++) { _cv.set(i & 1 ? coBox.max.x : coBox.min.x, i & 2 ? coBox.max.y : coBox.min.y, i & 4 ? coBox.max.z : coBox.min.z).applyMatrix4(m.fit.matrixWorld); const p = proj(_cv, w, h); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    /* منطقة عنوان الصفحة اليسرى (ممنوعة على البطاقات) */
+    let tx0 = Infinity, ty0 = Infinity, tx1 = -Infinity, ty1 = -Infinity;
+    [[-W + 0.15, -D / 2 + 0.1], [-0.15, -D / 2 + 0.1], [-W + 0.15, -D / 2 + 0.85], [-0.15, -D / 2 + 0.85]].forEach(q => { _cv.set(q[0], hL + 0.02, q[1]).applyMatrix4(book.matrixWorld); const p = proj(_cv, w, h); tx0 = Math.min(tx0, p.x); tx1 = Math.max(tx1, p.x); ty0 = Math.min(ty0, p.y); ty1 = Math.max(ty1, p.y); });
+    /* حافة الكعب على الشاشة: البطاقات لا تعبر إلى الصفحة اليمنى (نص الدرس) */
+    _cv.set(0, hL, 0).applyMatrix4(book.matrixWorld); const gx = proj(_cv, w, h).x - 8;
+    const cxm = (x0 + x1) / 2, top = Math.max(64, 8), bot = h - 96, GAP = 6, PAD = 22;
+    const cols = { '-1': [], '1': [] };
+    callouts.forEach(c => {
+      if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }
+      _cv.copy(c.anchor).applyMatrix4(c.par.matrixWorld); const p = proj(_cv, w, h); c.sx = p.x; c.sy = p.y;
+      c.side = p.x < cxm ? -1 : 1;
+    });
+    /* موازنة العمودين: إن ضاق جانب عن البطاقات ننقل الفائض للجانب الآخر */
+    const room = s => s < 0 ? x0 - PAD - 8 : Math.min(w - 8, gx) - (x1 + PAD);
+    callouts.forEach(c => { if (room(c.side) < c.w) c.side = room(-c.side) >= c.w ? -c.side : -1; cols[c.side].push(c); });
+    let dense = false;
+    [-1, 1].forEach(sd => {
+      const col = cols[sd]; if (!col.length) return;
+      col.sort((a, b) => a.sy - b.sy);
+      const total = col.reduce((s, c) => s + c.h + GAP, 0); if (total > bot - top) dense = true;
+      const colX = c => sd < 0 ? Math.max(8, x0 - PAD - c.w) : Math.min(Math.min(w - 8, gx) - c.w, x1 + PAD);
+      /* منع التصادم: كنس للأسفل ثم للأعلى، مع تجاوز منطقة العنوان */
+      let yPrev = top - GAP;
+      col.forEach(c => {
+        c.x = colX(c); let y = Math.max(c.sy - c.h / 2, yPrev + GAP, top);
+        if (c.x < tx1 && c.x + c.w > tx0 && y < ty1 && y + c.h > ty0) y = ty1 + GAP;
+        c.y = y; yPrev = y + c.h;
+      });
+      let yNext = bot + GAP;
+      for (let i = col.length - 1; i >= 0; i--) { const c = col[i]; if (c.y + c.h > yNext - GAP) c.y = Math.max(top, yNext - GAP - c.h); yNext = c.y; }
+    });
+    coLayer.classList.toggle('dense', dense);
+    const act = state.activePart;
+    callouts.forEach(c => {
+      const ex = c.side < 0 ? c.x + c.w : c.x, ey = c.y + c.h / 2, elb = ex + (c.side < 0 ? 12 : -12);
+      c.el.style.transform = 'translate(' + Math.round(c.x) + 'px,' + Math.round(c.y) + 'px)';
+      c.line.setAttribute('points', c.sx.toFixed(1) + ',' + c.sy.toFixed(1) + ' ' + elb.toFixed(1) + ',' + ey.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1));
+      c.dot.setAttribute('cx', c.sx.toFixed(1)); c.dot.setAttribute('cy', c.sy.toFixed(1));
+      const op = (act && act !== 'all' && c.key !== act) ? '0.3' : '1';
+      if (c.op !== op) { c.op = op; c.el.style.opacity = op; c.line.style.opacity = op; c.dot.style.opacity = op; }
+    });
+  }
   function disposeModel(m) {
+    clearCallouts();
     if (!m) return;
     m.fit.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt.map) mt.map.dispose(); mt.dispose(); }); });
     pivot.remove(m.fit);
@@ -3061,13 +3189,15 @@ function initStage(root, BK) {
     const B = new Builder(); MODELS[key].build(B);
     B.parts.forEach(p => {
       const mats = new Set();
-      p.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt.color && !mt.userData.baseCol) mt.userData.baseCol = mt.color.clone(); if (mt.userData.baseOp === undefined) mt.userData.baseOp = mt.opacity; if (mt.userData.baseEI === undefined) mt.userData.baseEI = mt.emissiveIntensity || 0; if (mt.userData.baseEmis === undefined && mt.emissive) mt.userData.baseEmis = mt.emissive.clone(); if (mt.clearcoat !== undefined && !mt.userData.ccTamed) { mt.clearcoat = Math.min(mt.clearcoat, 0.22); mt.clearcoatRoughness = Math.max(mt.clearcoatRoughness, 0.34); mt.userData.ccTamed = true; } mats.add(mt); }); });
+      p.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (!mt.userData.lit) { mt.userData.lit = true; if (mt.emissiveIntensity !== undefined && mt.userData.baseEI === undefined) mt.emissiveIntensity *= 0.55; if (mt.isMeshStandardMaterial) { mt.envMap = envTex; mt.envMapIntensity = 0.75; mt.needsUpdate = true; } } if (mt.color && !mt.userData.baseCol) mt.userData.baseCol = mt.color.clone(); if (mt.userData.baseOp === undefined) mt.userData.baseOp = mt.opacity; if (mt.userData.baseEI === undefined) mt.userData.baseEI = mt.emissiveIntensity || 0; if (mt.userData.baseEmis === undefined && mt.emissive) mt.userData.baseEmis = mt.emissive.clone(); if (mt.clearcoat !== undefined && !mt.userData.ccTamed) { mt.clearcoat = Math.min(mt.clearcoat, 0.22); mt.clearcoatRoughness = Math.max(mt.clearcoatRoughness, 0.34); mt.userData.ccTamed = true; } mats.add(mt); }); });
       p.userData.mats = Array.from(mats);
     });
     const fit = new THREE.Group(); fit.add(B.root);
-    const box3 = new THREE.Box3().setFromObject(B.root), size = box3.getSize(V3(0, 0, 0)), ctr = box3.getCenter(V3(0, 0, 0));
+    /* صندوق الإحاطة من الأجسام فقط (بدون بطاقات التسميات) ثم تكبير ذكي: أكبر حجم يبقى داخل حدود الصفحة أثناء الدوران */
+    const box3 = meshBox(B.root), size = box3.getSize(V3(0, 0, 0)), ctr = box3.getCenter(V3(0, 0, 0));
     B.root.position.sub(ctr);
-    const sc = FIT / Math.max(size.x, size.y, size.z, 0.001);
+    const foot = Math.max(Math.hypot(size.x, size.z) / 2, 0.01);
+    const sc = Math.min(FIT * 1.42 / Math.max(size.x, size.y, size.z, 0.001), 1.3 / foot, 2.4 / Math.max(size.y, 0.01));
     const rootBox = new THREE.Box3().setFromObject(B.root), rc = rootBox.getCenter(V3(0, 0, 0));
     B.parts.forEach((p, i) => {
       p.userData.home = p.position.clone();
@@ -3075,6 +3205,11 @@ function initStage(root, BK) {
     });
     B.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
     return { key: key, name: MODELS[key].name, fit: fit, root: B.root, parts: B.parts, upd: B.upd, scale: sc, size: Math.max(size.x, size.y, size.z), hy: size.y / 2, fr: Math.max(size.x, size.z) / 2 };
+  }
+  function meshBox(obj) {
+    const b = new THREE.Box3(), tb = new THREE.Box3(); obj.updateMatrixWorld(true);
+    obj.traverse(o => { if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); b.union(tb); } });
+    if (b.isEmpty()) b.setFromObject(obj); return b;
   }
   function partsPayload() {
     const m = state.model;
@@ -3089,6 +3224,7 @@ function initStage(root, BK) {
     m.fit.scale.setScalar(0.001); pivot.add(m.fit); pivot.rotation.y = 0;
     /* إجلاس المجسم على الورقة: قاعدته فوق سطح الصفحة بنصف ملّيمتر، وظل التلامس بحجم بصمته */
     pivot.position.y = m.hy * m.scale + 0.006; setBlob(Math.max(0.5, m.fr * m.scale * 1.05), 1);
+    buildCallouts(m);
     drawLeftPage(m.name); emit('model:parts-ready', partsPayload()); emitState();
   }
   function mountModels(spec) {
@@ -3209,7 +3345,7 @@ function initStage(root, BK) {
     finishFlip();
     const tex = makePageTexture(data);
     const fromPeek = peek.active && !!dir && isFinite(dir) && ((dir > 0) === (peek.dir > 0));
-    const e0 = fromPeek ? clamp(peek.p, 0, 0.6) : 0, a0 = fromPeek ? peek.amp : 0;
+    const e0 = fromPeek ? clamp(peek.p, 0, 0.95) : 0, a0 = fromPeek ? peek.amp : 0;
     clearPeek(); if (!fromPeek) lead.w = 1;
     if (!dir || !isFinite(dir) || dir === 0) { const old = rightTex; rightTex = tex; setRightMap(tex); if (old) old.dispose(); return; }
     flip.dir = dir > 0 ? -1 : 1; flip.t = e0 > 0 ? invEase(e0) : 0; flip.active = true; sheet.visible = true; flip.finalTex = tex;
@@ -3238,9 +3374,18 @@ function initStage(root, BK) {
   const EZ = { expoOut: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t), p2io: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, p3o: t => 1 - Math.pow(1 - t, 3), sineOut: t => Math.sin(t * PI / 2) };
   const segT = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
   const OPEN_T = 3.0, CLOSE_T = 1.75;
-  const bk = { mode: 'closed', t: 0, speed: 1, cover: PI, spread: 0, shift: 1, enter: 0, bounce: 0, model: 0, from: null, pending: null };
+  const bk = { mode: 'closed', t: 0, speed: 1, cover: PI, spread: 0, shift: 1, enter: 0, bounce: 0, model: 0, from: null, pending: null, hover: 0, hoverT: 0 };
+  /* أول ظهور: يدخل الكتاب مغلقاً ويبقى بانتظار نقرة القارئ على الغلاف */
+  const hint = document.createElement('div');
+  hint.className = 'bk-open-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'انقر على الكتاب لفتحه';
+  hint.style.cssText = 'position:absolute;left:50%;top:70%;transform:translate(-50%,8px);padding:9px 20px;border-radius:999px;font:600 14px ' + FONT + ';letter-spacing:0;color:#f3ebd8;background:rgba(10,30,22,0.62);border:1px solid rgba(201,162,75,0.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,0.25);pointer-events:none;opacity:0;transition:opacity .45s ease,transform .45s ease;z-index:3;white-space:nowrap;direction:rtl';
+  root.appendChild(hint);
+  let hintOn = false;
+  function setHint(on) { if (on === hintOn) return; hintOn = on; hint.style.opacity = on ? '1' : '0'; hint.style.transform = on ? 'translate(-50%,0)' : 'translate(-50%,8px)'; }
+  function startWaiting() { bk.mode = 'waiting'; bk.t = 0; bk.speed = 1; }
   function startOpening() {
-    bk.mode = 'opening'; bk.t = reduceMotion ? OPEN_T : 0; bk.speed = 1;
+    const from = bk.mode === 'waiting' ? Math.min(bk.t, 0.9) : 0;
+    bk.mode = 'opening'; bk.t = reduceMotion ? OPEN_T : from; bk.speed = 1; bk.hoverT = 0; setHint(false);
     leaves.forEach(l => { l.e = 0; l.amp = 0; l.m.visible = false; });
   }
   function startClosing() {
@@ -3249,18 +3394,34 @@ function initStage(root, BK) {
     bk.from = { cover: bk.cover, spread: bk.spread, shift: bk.shift, enter: bk.enter, model: bk.model };
     bk.mode = 'closing'; bk.t = 0; bk.speed = 1; leaves.forEach(l => { l.m.visible = false; });
   }
+  const rif = { t: -1, dir: 1 }, RIF_STEP = 0.065, RIF_DUR = 0.62;
+  function startRiffle(d) { rif.t = 0; rif.dir = d; leaves.forEach(l => { l.e = 0; l.amp = 0; }); sfxPaper(0.6); }
   function updateLeaves(dt) {
+    const riff = bk.mode === 'open' && rif.t >= 0;
+    if (riff) { rif.t += dt; if (rif.t > RIF_STEP * NLEAF + RIF_DUR) rif.t = -1; }
     leaves.forEach((l, i) => {
-      const a = 1.1 + i * 0.06, e = bk.mode === 'opening' ? easeInOut(segT(bk.t, a, a + 1.05)) : 0;
-      const vel = clamp(Math.abs(e - l.e) / Math.max(dt, 1e-4) * 1.05 / 3 / Math.max(bk.speed, 1), 0, 1); l.e = e;
+      let e = 0, dur = 1.05;
+      if (bk.mode === 'opening') { const a = 1.1 + i * 0.06; e = easeInOut(segT(bk.t, a, a + 1.05)); }
+      else if (riff) { const a = i * RIF_STEP; e = easeInOut(segT(rif.t, a, a + RIF_DUR)); dur = RIF_DUR; }
+      const vel = clamp(Math.abs(e - l.e) / Math.max(dt, 1e-4) * dur / 3 / Math.max(bk.speed, 1), 0, 1); l.e = e;
       if (e < 0.002 || e > 0.999) { l.m.visible = false; return; }
       l.amp += (clamp(0.3 * Math.sin(PI * e) + 0.8 * vel, 0, 1) - l.amp) * (1 - Math.exp(-dt * 12));
       l.m.visible = true; l.m.material.opacity = e > 0.9 ? 1 - (e - 0.9) / 0.1 : 1;
-      lead.w = 1; poseStrip(l.m.geometry, PI * (1 - e), 1, e, l.amp, null);
+      const back = riff && rif.dir < 0;
+      if (!flip.active || flip.t <= 0) lead.w = 1;
+      poseStrip(l.m.geometry, back ? PI * e : PI * (1 - e), back ? -1 : 1, e, l.amp, null);
     });
   }
   function updateBook(dt) {
-    if (bk.mode === 'opening') {
+    bk.hover += (bk.hoverT - bk.hover) * (1 - Math.exp(-dt * 10));
+    if (bk.mode === 'waiting') {
+      bk.t += dt; const t = bk.t;
+      bk.enter = reduceMotion ? 1 : EZ.expoOut(segT(t, 0, 0.9)); bk.bounce = reduceMotion ? 0 : Math.sin(PI * segT(t, 0.7, 1.0)) * 0.025;
+      bk.cover = PI; bk.shift = 1; bk.spread = 0; bk.model = 0;
+      setHint(t > 1.1 && !stageCovered());
+      /* التلميح يلتصق أسفل الكتاب المغلق مباشرة على كل الشاشات */
+      if (hintOn) { const v = V3(-(HG + BW / 2), -BT, BD / 2 + 0.05).applyMatrix4(book.matrixWorld).project(camera); hint.style.top = Math.round((-v.y * 0.5 + 0.5) * root.clientHeight + 18) + 'px'; }
+    } else if (bk.mode === 'opening') {
       bk.t += dt * bk.speed; const t = bk.t;
       bk.enter = EZ.expoOut(segT(t, 0, 0.9)); bk.bounce = Math.sin(PI * segT(t, 0.7, 1.0)) * 0.025;
       const c = easeInOut(segT(t, 0.9, 2.3)); bk.cover = PI * (1 - c);
@@ -3357,8 +3518,9 @@ function initStage(root, BK) {
     const was = edge.live, dirv = edge.dir, amt = edge.amt, vx = edge.vx;
     edge.id = null; edge.live = false;
     if (!was) return;
-    if (ok && (amt > 0.20 || (vx > 0.32 && amt > 0.05))) {
-      peek.hold = true; peek.target = Math.max(peek.target, 0.24);
+    /* الإفلات: إكمال القلبة إن تجاوزت المنتصف أو كان السحب سريعاً، وإلا تعود الورقة بنابض ناعم */
+    if (ok && (amt > 0.45 || (vx > 0.3 && amt > 0.06))) {
+      peek.hold = true; peek.target = Math.min(0.97, Math.max(peek.target, amt + 0.08));
       requestFlip(dirv);
       if (peek.timer) clearTimeout(peek.timer);
       peek.timer = setTimeout(() => { peek.timer = 0; if (peek.active && !flip.active) { peek.hold = false; peek.target = 0; } }, 750);
@@ -3367,6 +3529,7 @@ function initStage(root, BK) {
   dom.addEventListener('pointerdown', e => {
     try { dom.setPointerCapture(e.pointerId); } catch (_) { }
     if (bk.mode === 'opening' || bk.mode === 'closing') bk.speed = 3;
+    if (bk.mode === 'waiting' && (e.pointerType !== 'mouse' || e.button === 0) && hitBook(e)) { bk.armed = e.pointerId; }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; view.vAz = 0; view.vEl = 0; view.lastMove = performance.now(); introAge = 99;
     if (ptrs.size === 2) { pinch = pd(); cancelEdge(); }
     dom.style.cursor = 'grabbing';
@@ -3376,7 +3539,11 @@ function initStage(root, BK) {
     }
   });
   dom.addEventListener('pointermove', e => {
-    if (ptrs.size === 0) { if (e.pointerType === 'mouse' && !flip.active) dom.style.cursor = edgeZone(e) ? 'ew-resize' : 'grab'; return; }
+    if (ptrs.size === 0) {
+      if (e.pointerType !== 'mouse') return;
+      if (bk.mode === 'waiting') { const h = hitBook(e); bk.hoverT = h ? 1 : 0; dom.style.cursor = h ? 'pointer' : 'grab'; return; }
+      if (!flip.active) dom.style.cursor = (bk.mode === 'open' && edgeZone(e)) ? 'ew-resize' : 'grab'; return;
+    }
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (edge.id === e.pointerId && ptrs.size === 1) {
@@ -3388,7 +3555,11 @@ function initStage(root, BK) {
       }
       if (edge.live) {
         const now = performance.now(); edge.vx += ((e.clientX - edge.lx) * edge.dir / Math.max(now - edge.lt, 1) - edge.vx) * 0.45; edge.lx = e.clientX; edge.lt = now;
-        edge.amt = clamp(tx * edge.dir / (dom.clientWidth * 0.16), 0, 1); peek.target = edge.amt * 0.58; moved += 8; return;
+        /* الورقة تتبع المؤشر نفسه: نُسقط المؤشر على مستوى الصفحات ونحسب زاوية الورقة التي يقع طرفها الحر تحته، وصف الإمساك يتبع موضعه العمودي */
+        const pp = pagePoint(e);
+        if (pp) { edge.amt = clamp(Math.acos(clamp(-edge.dir * pp.x / W, -1, 1)) / PI, 0, 0.97); lead.w += (clamp((pp.z + D / 2) / D, 0, 1) - lead.w) * 0.5; }
+        else edge.amt = clamp(tx * edge.dir / (dom.clientWidth * 0.45), 0, 0.97);
+        peek.target = edge.amt; moved += 8; return;
       }
     }
     if (ptrs.size === 1) {
@@ -3399,7 +3570,12 @@ function initStage(root, BK) {
     }
     else if (ptrs.size === 2) { const d = pd(); if (pinch) view.tDist = clamp(view.tDist * pinch / d, DIST_MIN, DIST_MAX); pinch = d; moved += 10; }
   });
+  function hitBook(e) {
+    const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera); return ray.intersectObject(book, true).some(h => h.object.isMesh && h.object.visible);
+  }
   function tap(e) {
+    if (bk.mode === 'waiting') { if (bk.armed === e.pointerId && hitBook(e)) startOpening(); bk.armed = null; return; }
     const m = state.model; if (!m) return;
     const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
@@ -3409,7 +3585,7 @@ function initStage(root, BK) {
     if (o) { const k = o.userData.key; setActivePart(state.activePart === k ? 'all' : k); emit('model:part-click', { key: k, activePart: state.activePart }); }
   }
   const endPtr = e => { if (ptrs.size === 1 && (moved < 6 || edge.live || performance.now() - view.lastMove > 90)) { view.vAz = 0; view.vEl = 0; } if (edge.id === e.pointerId) finishEdge(e.type === 'pointerup'); if (ptrs.size === 1 && moved < 6 && e.type === 'pointerup') tap(e); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) dom.style.cursor = 'grab'; };
-  dom.addEventListener('pointerup', endPtr); dom.addEventListener('pointercancel', endPtr); dom.addEventListener('pointerleave', e => { if (ptrs.has(e.pointerId) && e.buttons === 0) endPtr(e); });
+  dom.addEventListener('pointerup', endPtr); dom.addEventListener('pointercancel', endPtr); dom.addEventListener('pointerleave', e => { bk.hoverT = 0; if (ptrs.has(e.pointerId) && e.buttons === 0) endPtr(e); });
   dom.addEventListener('dblclick', () => resetView());
   dom.addEventListener('wheel', e => { e.preventDefault(); view.tDist = clamp(view.tDist * Math.exp(e.deltaY * 0.0012), DIST_MIN, DIST_MAX); }, { passive: false });
   dom.addEventListener('contextmenu', e => e.preventDefault());
@@ -3476,12 +3652,15 @@ function initStage(root, BK) {
     if (firstPage) { firstPage = false; apply(); return; }
     /* فصل جديد: يُغلق الكتاب ثم يُفتح بالمحتوى الجديد */
     /* تقليل الحركة: لا تقليب ولا إغلاق، بل تلاشٍ متقاطع قصير (0.3 ث) */
-    if (reduceMotion) { crossfade(apply); return; }
-    if (chapterChanged && bk.mode !== 'closed') { bk.pending = apply; startClosing(); return; }
+    /* تنقّل القارئ والكتاب مغلق ينتظر: نفتحه مباشرة بالمحتوى الجديد (دخول البوابة لا يفتحه) */
+    const openIfWaiting = () => { if (bk.mode === 'waiting' && introDone && !stageCovered()) startOpening(); };
+    if (reduceMotion) { crossfade(apply); openIfWaiting(); return; }
     if (bk.mode === 'closing') { bk.pending = apply; return; }
-    if (bk.mode !== 'open') { apply(); return; }
+    if (bk.mode !== 'open') { apply(); openIfWaiting(); return; }
+    /* فصل جديد والكتاب مفتوح: تقليب سريع لعدة ورقات (Riffle) ثم تهبط صفحة الفصل الجديد، دون إغلاق الكتاب */
+    if (chapterChanged && !same) { const d = dir || 1; turnTo(data, d); flip.t = -0.42; startRiffle(d); }
     /* درس داخل الفصل نفسه: تقليب صفحة منحنية واحدة دون إغلاق الكتاب */
-    turnTo(data, same ? 0 : dir);
+    else turnTo(data, same ? 0 : dir);
     if (flip.active) pendingStack = stk; else { hL = stk[0]; hR = stk[1]; applyStack(true); }
     syncModels(payload);
     void seq;
@@ -3542,7 +3721,7 @@ function initStage(root, BK) {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (stageCovered()) { coveredFor += dt; if (coveredFor > 0.6) return; } else coveredFor = 0;
     /* دخول سينمائي عند أول ظهور للكتاب: الكاميرا تهبط وتقترب بنعومة إلى زاوية القراءة */
-    if (!introDone && !coveredFor) { introDone = true; startOpening(); if (!reduceMotion) { view.dist = view.tDist * 1.1; view.el = Math.min(EL_MAX, view.tEl + 0.08); introAge = 0; } }
+    if (!introDone && !coveredFor) { introDone = true; startWaiting(); if (!reduceMotion) { view.dist = view.tDist * 1.1; view.el = Math.min(EL_MAX, view.tEl + 0.08); introAge = 0; } }
     if (introAge < 9) introAge += dt;
     state.clock += dt; const t = state.clock;
     if (!ptrs.size && (Math.abs(view.vAz) > 1e-3 || Math.abs(view.vEl) > 1e-3)) {
@@ -3562,8 +3741,8 @@ function initStage(root, BK) {
 
     updateBook(dt);
     const bob = reduceMotion ? 0 : Math.sin(t * 0.9), en = 1 - bk.enter;
-    book.position.set(bk.shift * W / 2, bob * 0.045 + 0.08 + en * 0.25 - bk.bounce, en * -0.6);
-    book.rotation.y = en * 0.314; book.scale.setScalar(0.94 + 0.06 * bk.enter);
+    book.position.set(bk.shift * W / 2, bob * 0.045 + 0.08 + en * 0.25 - bk.bounce + bk.hover * 0.07, en * -0.6);
+    book.rotation.y = en * 0.314 - bk.hover * 0.035; book.scale.setScalar(0.94 + 0.06 * bk.enter);
     /* تمايل خفيف جداً + ميلان بسيط يتفاعل مع اندفاع الورقة أثناء التقليب */
     const flipPush = flip.active ? flip.dir * Math.sin(PI * clamp(flip.t, 0, 1)) * 0.006 : 0;
     book.rotation.z += ((reduceMotion ? 0 : Math.sin(t * 0.55) * 0.0035) + flipPush - book.rotation.z) * (1 - Math.exp(-dt * 6));
@@ -3575,7 +3754,7 @@ function initStage(root, BK) {
 
     if (spineDirty) updateSpine();
     holoBase.position.y = hL + prof(W * MODEL_D) + 0.004;
-    const flipMask = flip.active ? Math.sin(PI * clamp(flip.t, 0, 1)) : (peek.active ? clamp(peek.p * 2.2, 0, 1) : 0);
+    const flipMask = rif.t >= 0 ? 1 : flip.active ? Math.sin(PI * clamp(flip.t, 0, 1)) : (peek.active ? clamp(peek.p * 2.2, 0, 1) : 0);
     const hs = lerp(holo.scale.x, (1 - flipMask * 0.92) * (0.9 + 0.1 * bk.model), 1 - Math.exp(-dt * 14)), mk = bk.model;
     holo.scale.setScalar(hs); holo.position.y = (1 - mk) * 0.04;
     holo.visible = mk > 0.02 && hs > 0.05;
@@ -3585,11 +3764,12 @@ function initStage(root, BK) {
     updateModel(dt);
     stars.rotation.y += dt * 0.004; dust.rotation.y += dt * 0.01;
     renderer.render(scene, camera);
+    updateCallouts(holo.visible && bk.model > 0.9 && flipMask < 0.05 && hs > 0.9 && !coveredFor);
   }
   frame();
 
   window.BioStage3D.destroy = function () {
-    destroyed = true; cancelAnimationFrame(raf); clearTimeout(fadeT); document.removeEventListener('visibilitychange', onVisibility); offs.forEach(f => { try { f(); } catch (_) { } });
+    destroyed = true; cancelAnimationFrame(raf); clearTimeout(fadeT); if (hint.parentNode) hint.parentNode.removeChild(hint); clearCallouts(); if (coLayer.parentNode) coLayer.parentNode.removeChild(coLayer); document.removeEventListener('visibilitychange', onVisibility); offs.forEach(f => { try { f(); } catch (_) { } });
     if (ro) ro.disconnect(); window.removeEventListener('resize', resize);
     root.removeEventListener('pointermove', onRootMove); root.removeEventListener('pointerleave', onRootLeave);
     if (themeObs) themeObs.disconnect(); sfxDetach(); if (peek.timer) clearTimeout(peek.timer);
