@@ -2430,7 +2430,8 @@ function initStage(root, BK) {
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.25, 400);
+  /* عدسة أضيق (٣٠°) من مسافة أبعد: تشوّه منظوري أقل للنص على الصفحات مع إبراز عمق الكتاب والمجسم */
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.25, 400);
   scene.fog = new THREE.FogExp2(0x04130f, 0.005);
 
   /* ---- السمات والخلفية ---- */
@@ -2441,7 +2442,7 @@ function initStage(root, BK) {
       grid: 0x34d399, gridAlpha: 0.9, additive: true, stars: 1, exposure: 1.04,
       ring1: 0x34d399, ring2: 0xe9c979, dust: 0xe9c979, dustOp: 0.48, shadowOp: 0.95, vig: 1.0, paperEmissive: 0.66, paperLit: 0.2,
       leather: 0x0a4d3b, leatherEmis: 0x03221a, leatherEI: 0.26, plat: 0x07222c, platEmis: 0x042f2e, platEI: 0.45, holoLight: 0.8,
-      edge: 0xd6cfbd, contactOp: 0.62, ribbon: 0x9a6a1a
+      edge: 0xd6cfbd, flipShadow: 0.5, contactOp: 0.62, ribbon: 0x9a6a1a
     },
     light: {
       top: '#FBF9F4', mid: '#F4F1E8', bot: '#E6E1D3', fog: 0xF2EFE6, fogD: 0.0015,
@@ -2449,10 +2450,10 @@ function initStage(root, BK) {
       grid: 0x0F6E65, gridAlpha: 0.14, additive: false, stars: 0, exposure: 0.94,
       ring1: 0x0F6E65, ring2: 0xb8892c, dust: 0x0F6E65, dustOp: 0.22, shadowOp: 0.42, vig: 0.72, paperEmissive: 0.56, paperLit: 0.26,
       leather: 0x0D5B49, leatherEmis: 0x052820, leatherEI: 0.08, plat: 0x103F38, platEmis: 0x082924, platEI: 0.15, holoLight: 0.3,
-      edge: 0xffffff, contactOp: 0.34, ribbon: 0xa66f16
+      edge: 0xffffff, flipShadow: 0.26, contactOp: 0.34, ribbon: 0xa66f16
     }
   };
-  let bgTex = null, contactBase = 0.5;
+  let bgTex = null, contactBase = 0.5, flipShadowK = 0.4;
   function makeBg(t) {
     const cv = document.createElement('canvas'); cv.width = 4; cv.height = 512; const x = cv.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, t.top); g.addColorStop(0.55, t.mid); g.addColorStop(1, t.bot);
@@ -2522,8 +2523,20 @@ function initStage(root, BK) {
      حتى تبقى ألوان النص وتباينه كما رُسمت تماماً، مع تظليل خفيف من الإضاءة يحفظ الإحساس بالعمق */
   function paperMat(map, side) {
     const m = new THREE.MeshLambertMaterial({ map: map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.6, side: side || THREE.FrontSide });
-    m.toneMapped = false;
+    m.toneMapped = false; m.onBeforeCompile = paperShade;
     m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1; return m;
+  }
+
+  /* تظليل الورق حسب ميلانه لكل بكسل: الورقة المنحنية تُظلَّل بتدرّج طبيعي، والمسطّحة تبقى بسطوعها الأصلي تماماً (= ١) */
+  function paperShade(sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaperN;')
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvPaperN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaperN;')
+      .replace('#include <tonemapping_fragment>', [
+        'vec3 pn = normalize(vPaperN) * (gl_FrontFacing ? 1.0 : -1.0);',
+        'float pd = dot(pn, vec3(0.2425, 0.9093, 0.3384));',
+        'gl_FragColor.rgb *= clamp((0.5 + 0.5 * max(pd, 0.0)) / 0.95465, 0.5, 1.03);',
+        '#include <tonemapping_fragment>'].join('\n'));
   }
 
   /* انحناء الصفحات نحو التجليد (Gutter) كما في الكتاب الحقيقي المفتوح */
@@ -2684,25 +2697,54 @@ function initStage(root, BK) {
   sheet.children.forEach(c => { c.frustumCulled = false; });
   book.add(sheet);
 
-  const chX = new Float32Array(SEG + 1), chY = new Float32Array(SEG + 1), chT = new Float32Array(SEG + 1);
+  /* ظل الورقة المقلّبة على الصفحة التي تغطيها: يمتد حتى إسقاط طرفها ويشتد كلما اقتربت منها */
+  const fsCv = document.createElement('canvas'); fsCv.width = 256; fsCv.height = 4;
+  (function () { const x = fsCv.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 0);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(0.55, 'rgba(0,0,0,0.8)'); g.addColorStop(0.86, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 4); })();
+  const fsTex = new THREE.CanvasTexture(fsCv); fsTex.minFilter = THREE.LinearFilter; fsTex.generateMipmaps = false;
+  const flipShadowMat = new THREE.MeshBasicMaterial({ map: fsTex, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, fog: false });
+  flipShadowMat.toneMapped = false;
+  const fsGeo = pageGeo(W, 1);
+  const fsR = new THREE.Mesh(fsGeo, flipShadowMat); fsR.rotation.x = -PI / 2; fsR.position.set(W / 2, HB + 0.0085, 0); fsR.visible = false; book.add(fsR);
+  const fsL = new THREE.Mesh(fsGeo, flipShadowMat); fsL.rotation.set(-PI / 2, 0, PI); fsL.position.set(-W / 2, HB + 0.0085, 0); fsL.visible = false; book.add(fsL);
+  function updateFlipShadow() {
+    const on = sheet.visible, tx = sheetInfo.tipX, reach = Math.abs(tx);
+    if (!on || reach < 0.05) { fsR.visible = fsL.visible = false; return; }
+    /* كلما ارتفعت الورقة اتسع الظل وخفّ، وكلما اقتربت من الصفحة ضاق واشتد */
+    const h = clamp(sheetInfo.lift / W, 0, 1), k = (1 - h * 0.55) * clamp(reach / 0.6, 0, 1) * Math.min(1, frontMat.opacity);
+    fsTex.repeat.set(W / Math.max(reach * 1.08, 0.05), 1);
+    flipShadowMat.opacity = k * flipShadowK;
+    fsR.visible = tx > 0; fsL.visible = tx < 0;
+  }
+
+  const NR = ZSEG + 1, chX = new Float32Array(NR * (SEG + 1)), chY = new Float32Array(NR * (SEG + 1));
+  const sR = new Uint8Array(sN); for (let v = 0; v < sN; v++) sR[v] = Math.round(sRow[v] * ZSEG);
   const ssm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  /* lead.w: صف الإمساك (١ = الزاوية السفلية القريبة من القارئ). الزاوية الممسوكة تسبق بقية الورقة فتنثني قطرياً كالورق الحقيقي */
+  const lead = { w: 1, k: 0.42 }, sheetInfo = { tipX: 0, lift: 0 };
   /* amp: مقدار انثناء الورقة؛ يُحسب من سرعة التقليب حتى يتأخر طرفها الحر كالورق الحقيقي ثم يستقر عند الهبوط */
   function poseSheet(phi, sgn, prog, ampIn) {
-    const ds = W / SEG, p = clamp(prog === undefined ? 0.5 : prog, 0, 1);
-    const amp = ampIn !== undefined ? ampIn : Math.sin(PI * p) * (1 - 0.45 * ssm(0.45, 1, p));
+    const ds = W / SEG, p = clamp(prog === undefined ? 0.5 : prog, 0, 1), sp = Math.sin(PI * p);
+    const amp = ampIn !== undefined ? ampIn : sp * (1 - 0.45 * ssm(0.45, 1, p));
     const lift = ssm(0, 1, clamp(Math.min(p, 1 - p) * 7, 0, 1));
-    let x = 0, y = 0;
-    for (let i = 0; i <= SEG; i++) {
-      const u = i / SEG, q = 0.55 * u + 0.45 * (1 - Math.cos(u * PI * 0.5));
-      const th = clamp(phi + sgn * 1.15 * amp * q, 0, PI);
-      chX[i] = x; chY[i] = y; chT[i] = th;
-      x += Math.cos(th) * ds; y += Math.sin(th) * ds;
+    for (let r = 0; r < NR; r++) {
+      const w = r / ZSEG, kr = clamp(1 - Math.abs(w - lead.w), 0, 1) - 0.5;
+      const ph = phi - sgn * lead.k * sp * kr, o = r * (SEG + 1);
+      let x = 0, y = 0;
+      for (let i = 0; i <= SEG; i++) {
+        const u = i / SEG, q = 0.55 * u + 0.45 * (1 - Math.cos(u * PI * 0.5));
+        const th = clamp(ph + sgn * 1.15 * amp * q, 0, PI);
+        chX[o + i] = x; chY[o + i] = y;
+        x += Math.cos(th) * ds; y += Math.sin(th) * ds;
+      }
     }
     for (let v = 0; v < sN; v++) {
-      const i = sCol[v], u = i / SEG, w = sRow[v];
+      const i = sCol[v], u = i / SEG, w = sRow[v], o = sR[v] * (SEG + 1) + i, cx = chX[o];
       const curl = 0.12 * amp * Math.pow(u, 1.5) * Math.sin(PI * w);
-      sAttr.setXYZ(v, chX[i], SBASE + chY[i] + curl - (gut(Math.abs(chX[i])) * (1 - lift) + DIP * lift), -D / 2 + w * D);
+      sAttr.setXYZ(v, cx, SBASE + chY[o] + curl - (gut(Math.abs(cx)) * (1 - lift) + DIP * lift), -D / 2 + w * D);
     }
+    const mid = (ZSEG >> 1) * (SEG + 1) + SEG; sheetInfo.tipX = chX[mid]; sheetInfo.lift = chY[mid];
     sAttr.needsUpdate = true; sheetGeo.computeVertexNormals();
   }
   poseSheet(0, -1, 0);
@@ -3044,7 +3086,7 @@ function initStage(root, BK) {
     const tex = makePageTexture(data);
     const fromPeek = peek.active && !!dir && isFinite(dir) && ((dir > 0) === (peek.dir > 0));
     const e0 = fromPeek ? clamp(peek.p, 0, 0.6) : 0, a0 = fromPeek ? peek.amp : 0;
-    clearPeek();
+    clearPeek(); if (!fromPeek) lead.w = 1;
     if (!dir || !isFinite(dir) || dir === 0) { const old = rightTex; rightTex = tex; setRightMap(tex); if (old) old.dispose(); return; }
     flip.dir = dir > 0 ? -1 : 1; flip.t = e0 > 0 ? invEase(e0) : 0; flip.active = true; sheet.visible = true; flip.finalTex = tex;
     if (flip.dir > 0) { flip.oldTex = rightTex; setSheetFront(flip.oldTex); rightTex = tex; setRightMap(tex); }
@@ -3068,7 +3110,9 @@ function initStage(root, BK) {
   /* ---------------------------------------------------------------
    * الكاميرا والتفاعل والسحب لتقليب الصفحات
    * ------------------------------------------------------------- */
-  const D0 = { az: 0, el: 0.78, dist: 9.2 };
+  const D0 = { az: 0, el: 0.9, dist: 11.8 };
+  /* حدود تدوير مريحة: تكفي لإظهار ثلاثية الأبعاد دون أن تصل لزوايا يصعب فيها قراءة النص */
+  const AZ_MAX = 0.95, EL_MIN = 0.5, EL_MAX = 1.3, DIST_MIN = 6.2, DIST_MAX = 22;
   const view = { az: D0.az, el: D0.el, dist: D0.dist, tAz: D0.az, tEl: D0.el, tDist: D0.dist, fit: 1, fitT: 1, vAz: 0, vEl: 0, lastMove: 0 };
   const target = V3(0, 0.65, 0.15);
   const par = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -3081,6 +3125,8 @@ function initStage(root, BK) {
     renderer.setSize(w, h, false); camera.aspect = asp;
     view.fitT = Math.max(1, 4.4 / (Math.tan(camera.fov * PI / 360) * asp * D0.dist));
     if (firstSize) { view.fit = view.fitT; firstSize = false; }
+    /* على الجوال الطولي تغطي لوحة الدرس النصف السفلي: نرفع إطار الكتاب للأعلى ليبقى ظاهراً */
+    if (asp < 0.9) camera.setViewOffset(w, h, 0, Math.round(h * 0.21), w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
   resize();
@@ -3145,12 +3191,12 @@ function initStage(root, BK) {
   }
   dom.addEventListener('pointerdown', e => {
     try { dom.setPointerCapture(e.pointerId); } catch (_) { }
-    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; view.vAz = 0; view.vEl = 0; view.lastMove = performance.now();
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; view.vAz = 0; view.vEl = 0; view.lastMove = performance.now(); introAge = 99;
     if (ptrs.size === 2) { pinch = pd(); cancelEdge(); }
     dom.style.cursor = 'grabbing';
     if (ptrs.size === 1 && !flip.active && !peek.active && (e.pointerType !== 'mouse' || e.button === 0)) {
       const d = edgeZone(e);
-      if (d) { edge.id = e.pointerId; edge.dir = d; edge.x0 = e.clientX; edge.y0 = e.clientY; edge.lx = e.clientX; edge.lt = performance.now(); edge.vx = 0; edge.amt = 0; edge.live = false; }
+      if (d) { const pp = pagePoint(e); lead.w = pp ? clamp((pp.z + D / 2) / D, 0, 1) : 1; edge.id = e.pointerId; edge.dir = d; edge.x0 = e.clientX; edge.y0 = e.clientY; edge.lx = e.clientX; edge.lt = performance.now(); edge.vx = 0; edge.amt = 0; edge.live = false; }
     }
   });
   dom.addEventListener('pointermove', e => {
@@ -3170,12 +3216,12 @@ function initStage(root, BK) {
       }
     }
     if (ptrs.size === 1) {
-      view.tAz = clamp(view.tAz - dx * 0.006, -1.35, 1.35); view.tEl = clamp(view.tEl + dy * 0.005, 0.38, 1.38); moved += Math.abs(dx) + Math.abs(dy);
+      view.tAz = clamp(view.tAz - dx * 0.0055, -AZ_MAX, AZ_MAX); view.tEl = clamp(view.tEl + dy * 0.0045, EL_MIN, EL_MAX); moved += Math.abs(dx) + Math.abs(dy);
       /* تسجيل سرعة التدوير لإكمال الحركة بقصور ذاتي ناعم بعد الإفلات */
       const now = performance.now(), mdt = Math.max((now - (view.lastMove || now - 16)) / 1000, 0.008); view.lastMove = now;
-      view.vAz = clamp(view.vAz + (-dx * 0.006 / mdt - view.vAz) * 0.35, -3, 3); view.vEl = clamp(view.vEl + (dy * 0.005 / mdt - view.vEl) * 0.35, -2, 2);
+      view.vAz = clamp(view.vAz + (-dx * 0.0055 / mdt - view.vAz) * 0.35, -3, 3); view.vEl = clamp(view.vEl + (dy * 0.0045 / mdt - view.vEl) * 0.35, -2, 2);
     }
-    else if (ptrs.size === 2) { const d = pd(); if (pinch) view.tDist = clamp(view.tDist * pinch / d, 4.8, 18); pinch = d; moved += 10; }
+    else if (ptrs.size === 2) { const d = pd(); if (pinch) view.tDist = clamp(view.tDist * pinch / d, DIST_MIN, DIST_MAX); pinch = d; moved += 10; }
   });
   function tap(e) {
     const m = state.model; if (!m) return;
@@ -3189,7 +3235,7 @@ function initStage(root, BK) {
   const endPtr = e => { if (ptrs.size === 1 && (moved < 6 || edge.live || performance.now() - view.lastMove > 90)) { view.vAz = 0; view.vEl = 0; } if (edge.id === e.pointerId) finishEdge(e.type === 'pointerup'); if (ptrs.size === 1 && moved < 6 && e.type === 'pointerup') tap(e); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) dom.style.cursor = 'grab'; };
   dom.addEventListener('pointerup', endPtr); dom.addEventListener('pointercancel', endPtr); dom.addEventListener('pointerleave', e => { if (ptrs.has(e.pointerId) && e.buttons === 0) endPtr(e); });
   dom.addEventListener('dblclick', () => resetView());
-  dom.addEventListener('wheel', e => { e.preventDefault(); view.tDist = clamp(view.tDist * Math.exp(e.deltaY * 0.0012), 4.8, 18); }, { passive: false });
+  dom.addEventListener('wheel', e => { e.preventDefault(); view.tDist = clamp(view.tDist * Math.exp(e.deltaY * 0.0012), DIST_MIN, DIST_MAX); }, { passive: false });
   dom.addEventListener('contextmenu', e => e.preventDefault());
   function resetView() { view.tAz = D0.az; view.tEl = D0.el; view.tDist = D0.dist; view.vAz = 0; view.vEl = 0; }
 
@@ -3215,7 +3261,7 @@ function initStage(root, BK) {
     motes.material.color.setHex(t.ring1); motes.material.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending; motes.material.opacity = isLight ? 0.28 : 0.55; motes.material.needsUpdate = true;
     holoLight.intensity = t.holoLight;
     [rightMat, leftMat, frontMat, backMat].forEach(m => { m.emissiveIntensity = t.paperEmissive; m.color.setScalar(t.paperLit); });
-    edgeCapMat.color.setHex(t.edge); edgeSideMat.color.setHex(t.edge); contact.material.opacity = t.contactOp; contactBase = t.contactOp; ribbonMat.color.setHex(t.ribbon);
+    edgeCapMat.color.setHex(t.edge); edgeSideMat.color.setHex(t.edge); contact.material.opacity = t.contactOp; contactBase = t.contactOp; flipShadowK = t.flipShadow; ribbonMat.color.setHex(t.ribbon);
     vigK = t.vig; pageVigMat.opacity = vigK; if (!flip.active) sheetVigMat.opacity = vigK;
     if (!skipRedraw && changed) {
       if (!flip.active) { const old = rightTex; rightTex = makePageTexture(lastPageData); setRightMap(rightTex); if (old) old.dispose(); } else themeDirty = true;
@@ -3281,7 +3327,7 @@ function initStage(root, BK) {
   /* ---------------------------------------------------------------
    * حلقة الرسم
    * ------------------------------------------------------------- */
-  const clock = new THREE.Clock(); let raf = 0, destroyed = false, coveredFor = 0, portalEl = null;
+  const clock = new THREE.Clock(); let raf = 0, destroyed = false, coveredFor = 0, portalEl = null, introDone = false, introAge = 99;
   /* الأداء: لا رسم أثناء تغطية البوابة الرئيسية للمسرح بالكامل */
   function stageCovered() {
     if (!portalEl || !portalEl.isConnected) portalEl = document.getElementById('bio-portal-root');
@@ -3300,19 +3346,22 @@ function initStage(root, BK) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
     if (stageCovered()) { coveredFor += dt; if (coveredFor > 0.6) return; } else coveredFor = 0;
+    /* دخول سينمائي عند أول ظهور للكتاب: الكاميرا تهبط وتقترب بنعومة إلى زاوية القراءة */
+    if (!introDone && !coveredFor) { introDone = true; if (!reduceMotion) { view.dist = view.tDist * 1.32; view.el = Math.min(EL_MAX + 0.1, view.tEl + 0.3); view.az = view.tAz + 0.42; introAge = 0; } }
+    if (introAge < 9) introAge += dt;
     state.clock += dt; const t = state.clock;
     if (!ptrs.size && (Math.abs(view.vAz) > 1e-3 || Math.abs(view.vEl) > 1e-3)) {
       const fr = Math.exp(-dt * 6.5);
-      view.tAz = clamp(view.tAz + view.vAz * dt * 0.6, -1.35, 1.35); view.tEl = clamp(view.tEl + view.vEl * dt * 0.6, 0.38, 1.38);
+      view.tAz = clamp(view.tAz + view.vAz * dt * 0.6, -AZ_MAX, AZ_MAX); view.tEl = clamp(view.tEl + view.vEl * dt * 0.6, EL_MIN, EL_MAX);
       view.vAz *= fr; view.vEl *= fr;
     }
-    const k = 1 - Math.exp(-dt * 8.5);
+    const k = 1 - Math.exp(-dt * (introAge < 2 ? 2.4 : 8.5));
     view.az += (view.tAz - view.az) * k; view.el += (view.tEl - view.el) * k; view.dist += (view.tDist - view.dist) * k;
     view.fit += (view.fitT - view.fit) * (1 - Math.exp(-dt * 5));
     const pk = 1 - Math.exp(-dt * 2.6), drag = ptrs.size > 0;
     par.x += ((drag ? 0 : par.tx) - par.x) * pk; par.y += ((drag ? 0 : par.ty) - par.y) * pk;
     const d = view.dist * view.fit, sway = reduceMotion ? 0 : Math.sin(t * 0.35) * 0.018;
-    const caz = view.az + sway + par.x * 0.04, cel = clamp(view.el - par.y * 0.025, 0.32, 1.42);
+    const caz = view.az + sway + par.x * 0.04, cel = clamp(view.el - par.y * 0.025, EL_MIN - 0.06, EL_MAX + 0.06);
     camera.position.set(target.x + d * Math.sin(caz) * Math.cos(cel), target.y + d * Math.sin(cel), target.z + d * Math.cos(caz) * Math.cos(cel));
     camera.lookAt(target);
 
@@ -3325,7 +3374,7 @@ function initStage(root, BK) {
     shadow.scale.set(1.06 * (1 - bob * 0.015), 0.76 * (1 - bob * 0.015), 1);
     contact.scale.setScalar(1 + bob * 0.03); contact.material.opacity = contactBase * (1 - bob * 0.18);
     gridMat.uniforms.uTime.value = t;
-    updateFlip(dt); updatePeek(dt);
+    updateFlip(dt); updatePeek(dt); updateFlipShadow();
 
     hud.rotation.z += dt * 0.32; ring2.rotation.z -= dt * 0.38;
     ringMat.opacity = 0.72 + 0.18 * Math.sin(t * 2.2);
@@ -3354,7 +3403,14 @@ function initStage(root, BK) {
     root.removeEventListener('pointermove', onRootMove); root.removeEventListener('pointerleave', onRootLeave);
     if (themeObs) themeObs.disconnect(); sfxDetach(); if (peek.timer) clearTimeout(peek.timer);
     if (sfx.ctx && sfx.ctx.close) { try { sfx.ctx.close(); } catch (_) { } }
-    disposeModel(state.model); renderer.dispose(); if (dom.parentNode) dom.parentNode.removeChild(dom);
+    disposeModel(state.model);
+    /* منع تسرّب الذاكرة: إتلاف كل الهندسات والخامات والخرائط في المشهد */
+    const seen = new Set();
+    scene.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (seen.has(m)) return; seen.add(m);
+        ['map', 'emissiveMap', 'bumpMap', 'roughnessMap', 'alphaMap'].forEach(k => { if (m[k] && !seen.has(m[k])) { seen.add(m[k]); m[k].dispose(); } }); m.dispose(); }); });
+    [rightTex, leftTex, sheetBackTex, bgTex].forEach(t => { if (t && !seen.has(t)) t.dispose(); });
+    renderer.dispose(); if (dom.parentNode) dom.parentNode.removeChild(dom);
   };
   window.BioStage3D.state = state;
   window.BioStage3D.sound = { setMuted: setMuted, toggleMute: () => setMuted(!sfx.muted), isMuted: () => sfx.muted };
