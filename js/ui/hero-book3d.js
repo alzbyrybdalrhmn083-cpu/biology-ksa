@@ -68,7 +68,10 @@
     }
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    /* سقف دقة البكسل: ١٫٥ للجوال و٢ كحد أقصى */
+    const coarsePtr = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    const dprCap = () => Math.min(window.devicePixelRatio || 1, (coarsePtr || window.innerWidth < 900) ? 1.5 : 2);
+    renderer.setPixelRatio(dprCap());
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.88;
@@ -222,6 +225,7 @@
     function resize() {
       const w = Math.max(container.clientWidth, 10);
       const h = Math.max(container.clientHeight, 10);
+      renderer.setPixelRatio(dprCap());
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -237,8 +241,18 @@
     const clock = new THREE.Clock();
     let elapsed = 0;
 
+    /* إيقاف التحديث عند إخفاء التبويب واستئنافه عند العودة (دون المساس بإيقاف البوابة) */
+    let tabHidden = document.hidden;
+    const onVisibility = () => {
+      tabHidden = document.hidden;
+      if (tabHidden) { cancelAnimationFrame(raf); raf = 0; }
+      else if (!paused && !destroyed && !raf) { clock.getDelta(); raf = requestAnimationFrame(frame); }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     function frame() {
       if (paused || destroyed) return;
+      if (tabHidden) { raf = 0; return; }
       raf = requestAnimationFrame(frame);
       const dt = Math.min(clock.getDelta(), 0.05);
       elapsed += dt;
@@ -308,6 +322,7 @@
         if (destroyed) return;
         destroyed = true;
         cancelAnimationFrame(raf);
+        document.removeEventListener('visibilitychange', onVisibility);
         if (ro) ro.disconnect();
         window.removeEventListener('resize', resize);
         dom.removeEventListener('pointerdown', onPointerDown);
