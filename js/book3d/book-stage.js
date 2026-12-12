@@ -3079,7 +3079,7 @@ function initStage(root, BK) {
   /* ---------------------------------------------------------------
    * حالة المجسم وإدارته
    * ------------------------------------------------------------- */
-  const state = { explode: false, xray: false, rotate: true, activePart: 'all', modelKey: '', modelList: [], model: null, ex: 0, age: 0, clock: 0 };
+  const state = { explode: false, xray: false, rotate: false, activePart: 'all', modelKey: '', modelList: [], model: null, ex: 0, age: 0, clock: 0 };
   const known = k => !!MODELS[k];
 
   /* ---------------------------------------------------------------
@@ -3220,7 +3220,8 @@ function initStage(root, BK) {
     if (!known(key)) return;
     disposeModel(state.model); state.model = null;
     let m; try { m = buildModel(key); } catch (e) { console.error('[book-stage] فشل بناء المجسم', key, e); state.modelKey = ''; emit('model:parts-ready', partsPayload()); return; }
-    state.model = m; state.modelKey = key; state.activePart = 'all'; state.age = 0; state.ex = 0;
+    /* المجسم ثابت افتراضياً بزاوية مواجهة للقارئ عند كل درس؛ الدوران التلقائي يُفعَّل من لوحة الدرس */
+    state.model = m; state.modelKey = key; state.activePart = 'all'; state.age = 0; state.ex = 0; if (!state.keepRotate) state.rotate = false; state.keepRotate = false;
     m.fit.scale.setScalar(0.001); pivot.add(m.fit); pivot.rotation.y = 0;
     /* إجلاس المجسم على الورقة: قاعدته فوق سطح الصفحة بنصف ملّيمتر، وظل التلامس بحجم بصمته */
     pivot.position.y = m.hy * m.scale + 0.006; setBlob(Math.max(0.5, m.fr * m.scale * 1.05), 1);
@@ -3671,12 +3672,12 @@ function initStage(root, BK) {
       case 'explode': state.explode = typeof v === 'boolean' ? v : !state.explode; emitState(); break;
       case 'xray': state.xray = typeof v === 'boolean' ? v : !state.xray; emitState(); break;
       case 'rotate': state.rotate = typeof v === 'boolean' ? v : !state.rotate; emitState(); break;
-      case 'reset': state.explode = false; state.xray = false; state.rotate = true; state.activePart = 'all'; pivot.rotation.y = 0; resetView(); emitState(); break;
+      case 'reset': state.explode = false; state.xray = false; state.rotate = false; state.activePart = 'all'; pivot.rotation.y = 0; resetView(); emitState(); break;
       case 'mute': setMuted(typeof v === 'boolean' ? v : !sfx.muted); break;
       case 'select-part': setActivePart(v); break;
       case 'switch-model': {
         const k = (v && v.key) ? v.key : v;
-        if (known(k)) { if (!state.modelList.some(o => o.key === k)) state.modelList.push({ key: k, name: MODELS[k].name }); showModel(k); }
+        if (known(k)) { if (!state.modelList.some(o => o.key === k)) state.modelList.push({ key: k, name: MODELS[k].name }); state.keepRotate = true; showModel(k); }
         break;
       }
       default: break;
@@ -3701,7 +3702,7 @@ function initStage(root, BK) {
   /* ---------------------------------------------------------------
    * حلقة الرسم
    * ------------------------------------------------------------- */
-  const clock = new THREE.Clock(); let raf = 0, destroyed = false, coveredFor = 0, portalEl = null, introDone = false, introAge = 99;
+  const clock = new THREE.Clock(); let rotV = 0, raf = 0, destroyed = false, coveredFor = 0, portalEl = null, introDone = false, introAge = 99;
   /* الأداء: لا رسم أثناء تغطية البوابة الرئيسية للمسرح بالكامل */
   function stageCovered() {
     if (!portalEl || !portalEl.isConnected) portalEl = document.getElementById('bio-portal-root');
@@ -3760,7 +3761,9 @@ function initStage(root, BK) {
     holo.visible = mk > 0.02 && hs > 0.05;
     blobMat.opacity = state.model ? blobBase * blobK * mk * clamp((hs - 0.1) / 0.9, 0, 1) : 0;
 
-    if (state.rotate && state.model) pivot.rotation.y += dt * 0.52;
+    /* الدوران التلقائي يتوقف مؤقتاً أثناء السحب ثم يستأنف بتسارع ناعم، ويتوقف فوراً عند إطفائه */
+    if (!state.rotate) rotV = 0; else rotV += ((ptrs.size ? 0 : 0.52) - rotV) * (1 - Math.exp(-dt * (ptrs.size ? 14 : 2.2)));
+    if (state.model && rotV > 1e-4) pivot.rotation.y += dt * rotV;
     updateModel(dt);
     stars.rotation.y += dt * 0.004; dust.rotation.y += dt * 0.01;
     renderer.render(scene, camera);
