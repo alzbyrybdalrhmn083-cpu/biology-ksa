@@ -123,10 +123,13 @@ function ringMesh(g, rOut, rIn, depth, c, pos, o) {
   geo.translate(0, 0, -depth / 2);
   return add(g, geo, mat(c, Object.assign({ side: THREE.DoubleSide }, o || {})), pos);
 }
+/* بطاقة تسمية داخل المشهد (Sprite تواجه القارئ دائماً): تُرسم بدقة ١٫٥× مع خرائط تصغير (Mipmaps)
+   وتباين عالٍ حتى تبقى حروفها العربية حادة عند التكبير في وضع الفحص */
+const LABEL_RES = 1.5;
 function label(text, o) {
   o = o || {};
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
-  const x = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = 512 * LABEL_RES; cv.height = 128 * LABEL_RES;
+  const x = cv.getContext('2d'); x.scale(LABEL_RES, LABEL_RES);
   x.fillStyle = o.bg || 'rgba(6,22,40,0.72)';
   x.beginPath();
   if (x.roundRect) x.roundRect(6, 14, 500, 100, 40); else x.rect(6, 14, 500, 100);
@@ -134,7 +137,8 @@ function label(text, o) {
   x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillStyle = o.color || '#ffffff'; x.font = '700 ' + (o.font || 50) + 'px ' + FONT;
   x.fillText(text, 256, 66);
-  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+  /* r128: encoding هو واجهة فضاء الألوان الصحيحة لهذا الإصدار (colorSpace ظهرت في r152) */
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
   const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
   sm.userData.baseOp = 1;
   const sp = new THREE.Sprite(sm); sp.scale.set(o.w || 0.9, (o.w || 0.9) / 4, 1);
@@ -311,9 +315,13 @@ def('taxonomy_pyramid', 'هرم التصنيف الثماني', B => {
 /* 2-6 بكتيريا (عصوية) */
 def('bacteria', 'بكتيريا', B => {
   const R = rng(11), rotZ = [0, 0, PI / 2];
-  const cp = B.part('capsule', 'المحفظة والجدار الخلوي', 'المحفظة طبقة هلامية تحمي البكتيريا وتساعدها على الالتصاق، يليها جدار خلوي من الببتيدوجليكان يحدد الشكل ثم الغشاء البلازمي.', [0, 1, 0]);
-  caps(cp, 0.78, 2.0, 0x9be7ff, [0, 0, 0], rotZ, { op: 0.15 });
-  caps(cp, 0.68, 2.0, 0x4aa3ff, [0, 0, 0], rotZ, { op: 0.3 });
+  /* الطبقات من الخارج إلى الداخل: المحفظة ← الجدار الخلوي ← الغشاء البلازمي (أجزاء مستقلة ليُقشَّر كلٌّ منها في العرض المفكك) */
+  const cp = B.part('capsule', 'المحفظة', 'طبقة هلامية خارجية من السكريات المتعددة تحمي البكتيريا من الجفاف ومن البلعمة، وتساعدها على الالتصاق بالأسطح.', [0, 1, 0]);
+  caps(cp, 0.8, 2.0, 0x9be7ff, [0, 0, 0], rotZ, { op: 0.16 });
+  const wl = B.part('wall', 'الجدار الخلوي', 'جدار صلب من الببتيدوجليكان يحدد شكل الخلية ويحميها من الانفجار؛ يختلف سمكه بين موجبة جرام وسالبة جرام.', [0, 1, 0]);
+  caps(wl, 0.7, 2.0, 0x4aa3ff, [0, 0, 0], rotZ, { op: 0.34 });
+  const mb = B.part('membrane', 'الغشاء البلازمي', 'غشاء رقيق من طبقتين فوسفوليبيديتين يلي الجدار مباشرة، ينظّم دخول المواد وخروجها وتجري عليه تفاعلات إنتاج الطاقة.', [0, 1, 0]);
+  caps(mb, 0.62, 2.0, 0xa58cff, [0, 0, 0], rotZ, { op: 0.26 });
   const cy = B.part('cytoplasm', 'السيتوبلازم والرايبوسومات', 'مادة شبه سائلة تحوي رايبوسومات صغيرة (70S) تصنّع البروتين؛ ولا تحتوي البكتيريا عضيات محاطة بأغشية.', [0, -1, 0.3]);
   caps(cy, 0.55, 2.0, 0xffd29a, [0, 0, 0], rotZ, { op: 0.25 });
   for (let i = 0; i < 45; i++) { const x = (R() - 0.5) * 2.5; if (Math.abs(x) > 1.4) continue; sph(cy, 0.045, 0xff7a45, [x, (R() - 0.5) * 0.8, (R() - 0.5) * 0.8]); }
@@ -327,7 +335,9 @@ def('bacteria', 'بكتيريا', B => {
   const pi = B.part('pili', 'الهُديبات (Pili)', 'زوائد بروتينية قصيرة رفيعة تساعد البكتيريا على الالتصاق بالأسطح والخلايا، وتُستخدم في الاقتران لتبادل البلازميدات بين البكتيريا.', [0, 0.4, 1]);
   fib(30, 0.8).forEach(v => { if (Math.abs(v.x) < 0.9) link(pi, V3(v.x * 1.2, v.y, v.z), V3(v.x * 1.2 + v.x * 0.5, v.y * 1.4, v.z * 1.4), 0.015, 0xd9e2ff); });
   /* تسميات تفاعلية داخل المشهد */
-  cp.add(tagLabel('المحفظة والجدار الخلوي', { pos: [0.95, 1.3, 0.2], w: 1.35 }));
+  cp.add(tagLabel('المحفظة', { pos: [0.95, 1.3, 0.2], w: 0.95 }));
+  wl.add(tagLabel('الجدار الخلوي', { pos: [-0.6, 1.15, 0.3], w: 1.15 }));
+  mb.add(tagLabel('الغشاء البلازمي', { pos: [0.2, 0.95, 0.5], w: 1.2 }));
   cy.add(tagLabel('السيتوبلازم والرايبوسومات', { pos: [0.55, -1.35, 0.3], w: 1.45 }));
   nu.add(tagLabel('نظير النواة', { pos: [-0.75, 0.62, 0.9], w: 1.0 }));
   pm.add(tagLabel('البلازميد', { pos: [1.6, -0.75, 0.6], w: 0.95, bg: 'rgba(170,40,70,0.88)' }));
@@ -685,8 +695,9 @@ function callout(g, text, at, pos, o) {
   const w = o.w || 1.15, dx = at[0] - pos[0], dy = at[1] - pos[1];
   /* ينتهي الخط عند حافة البطاقة لا عند منتصفها حتى لا يقطع النص */
   const end = Math.abs(dx) > w * 0.45 ? [pos[0] + Math.sign(dx) * w * 0.48, pos[1], pos[2]] : [pos[0], pos[1] + Math.sign(dy) * w * 0.12, pos[2]];
-  link(g, at, end, 0.009, o.line || 0xe6edf5, { ei: 0.6, op: 0.85 });
-  sph(g, 0.03, o.line || 0xe6edf5, at, null, { ei: 0.8 });
+  /* وسم خط الإرشاد ثلاثي الأبعاد: يُخفى حين يتولى تخطيط التسميات الخارجية رسم الخطوط (labelMode = leader) */
+  link(g, at, end, 0.009, o.line || 0xe6edf5, { ei: 0.6, op: 0.85 }).userData.calloutLine = true;
+  sph(g, 0.03, o.line || 0xe6edf5, at, null, { ei: 0.8 }).userData.calloutLine = true;
   g.add(tagLabel(text, { pos: pos, w: w, bg: o.bg, color: o.color, max: o.max }));
 }
 
@@ -2413,6 +2424,10 @@ function initStage(root, BK) {
   const emit = (n, p) => { try { BK.emit(n, p); } catch (e) { console.warn('[book-stage] emit', n, e); } };
   const themeOf = () => (document.documentElement.dataset.theme === 'light') ? 'light' : 'dark';
   let curTheme = themeOf(), lastPageData = null, lastModelName = '';
+  /* الرسم عند الطلب: poke() يسجل نشاطاً؛ حين تكون «خلفية الفصل الحية» متوقفة والمشهد ساكناً لا نعيد الرسم */
+  let lastPoke = performance.now(), insp = null, readFocus = 'spread', curPage = 0;
+  function poke() { lastPoke = performance.now(); }
+  const metrics = { ppu: 0, bodyCss: 0, mainCss: 0, titleCss: 0, footprintDev: 0, canvasW: 0, tiltDeg: 20, fovDeg: 30 };
 
   /* ---- الحاوية والمصيّر ---- */
   if (!root.clientHeight) root.style.height = '100vh';
@@ -2770,7 +2785,7 @@ function initStage(root, BK) {
   function pageGeo(w, side, hs) { const g = new THREE.PlaneGeometry(w, D, Math.max(10, Math.round(w * 20)), 8), r = { g: g, w: w, side: side, hs: hs || (side > 0 ? 'R' : 'L') }; shapes.push(r); shapePage(r); return g; }
   const rightCv = document.createElement('canvas'); rightCv.width = PW * RES; rightCv.height = PH * RES;
   const leftCv = document.createElement('canvas'); leftCv.width = PW * RES; leftCv.height = PH * RES;
-  let rightTex = canvasTex(rightCv);
+  let rightTex = canvasTex(rightCv), rightKind = 'lesson';
   const leftTex = canvasTex(leftCv);
   const sheetBackCv = document.createElement('canvas'); sheetBackCv.width = 512; sheetBackCv.height = 660;
   const sheetBackTex = canvasTex(sheetBackCv);
@@ -2832,7 +2847,7 @@ function initStage(root, BK) {
   const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, color: 0x000000, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false });
   blobMat.toneMapped = false;
   const blob = new THREE.Mesh(pageGeo(W, 1, 'L'), blobMat); blob.rotation.set(-PI / 2, 0, PI); blob.position.set(-W / 2, 0, 0); book.add(blob);
-  const MODEL_D = 0.52, MODEL_Z = 0.5;   // موضع المجسم على الصفحة اليسرى (نسبة من عرضها بدءاً من التجليد)
+  const MODEL_D = 0.52, MODEL_Z = 0.22;   // موضع المجسم على الصفحة اليسرى (نسبة من عرضها بدءاً من التجليد)
   function setBlob(r, k) {
     blobTex.repeat.set(W / (2 * r), D / (2 * r)); blobTex.offset.set(0.5 - MODEL_D * blobTex.repeat.x, 0.5 - (0.5 + MODEL_Z / D) * blobTex.repeat.y); blobK = k;
   }
@@ -2967,70 +2982,214 @@ function initStage(root, BK) {
     let tip = pick('examTip', 'exam_tip', 'examNote', 'tip', 'warning', 'quizTip', 'examAlert'); if (typeof tip === 'object') tip = flat(tip);
     return { chapter: cleanTxt((p && p.chapterTitle) || L.chapterTitle || L.chapter || ''), title: cleanTxt(pick('title', 'name', 'heading', 'lessonTitle') || 'درس جديد'), main: cleanTxt(main), points: pts.slice(0, 5), tip: cleanTxt(tip), page: p && p.pageIndex !== undefined ? p.pageIndex : 0, total: (p && p.totalPages) || 0 };
   }
-  function drawLessonPage(cv, data) {
-    const x = cv.getContext('2d'), RIGHT = PW - 74, LEFT = 104, CW = RIGHT - LEFT;
-    x.setTransform(cv.width / PW, 0, 0, cv.height / PH, 0, 0);
-    const scales = [1, 0.92, 0.84, 0.76, 0.68, 0.6];
-    let P = pagePalette();
-    for (let si = 0; si < scales.length; si++) {
-      const k = scales[si]; x.clearRect(0, 0, PW, PH); P = paperBase(x, 'right');
-      x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'top';
-      let y = 52;
-      if (data.chapter) {
-        x.font = '700 ' + Math.round(28 * k) + 'px ' + FONT; const txt = data.chapter, w = Math.min(CW, x.measureText(txt).width + 52);
-        x.fillStyle = P.pillBg; rr(x, RIGHT - w, y, w, Math.round(54 * k), 27); x.fill();
-        x.strokeStyle = P.pillStroke; x.lineWidth = 2; x.stroke();
-        x.fillStyle = P.pillTxt; x.fillText(wrapText(x, txt, w - 40, 1)[0], RIGHT - 26, y + Math.round(11 * k)); y += Math.round(54 * k) + 28;
-      }
-      x.font = '800 ' + Math.round(62 * k) + 'px ' + FONT; x.fillStyle = P.title;
-      const tl = wrapText(x, data.title, CW, 2), lh = Math.round(62 * k * 1.35);
-      tl.forEach((l, i) => x.fillText(l, RIGHT, y + i * lh)); y += tl.length * lh + 10;
-      const ac = x.createLinearGradient(RIGHT - 280, 0, RIGHT, 0); ac.addColorStop(0, 'rgba(16,185,129,0)'); ac.addColorStop(1, P.accentEnd); x.fillStyle = ac; x.fillRect(RIGHT - 280, y, 280, 6); y += 28;
-      let tipLines = [], tipH = 0; const tfs = Math.round(30 * k);
-      if (data.tip) { x.font = '600 ' + tfs + 'px ' + FONT; tipLines = wrapText(x, data.tip, CW - 56, 3); tipH = Math.round(64 * k) + tipLines.length * Math.round(tfs * 1.48) + 20; }
-      const limit = PH - 115 - tipH - (tipH ? 18 : 0);
-      if (data.main) {
-        const fs = Math.round(34 * k), lh2 = Math.round(fs * 1.56); x.font = '500 ' + fs + 'px ' + FONT; const ml = wrapText(x, data.main, CW - 54, 5), bh = Math.round(58 * k) + ml.length * lh2 + 22;
+  /* ---------------------------------------------------------------
+   * مسار وضوح النص العربي (Text Pipeline)
+   * يُقاس الحجم الظاهر لسطر المتن عند وضعية القراءة (بكسل CSS) ثم يُضبط مقياس الخط TS حتى يظهر المتن بـ ١٨px
+   * على الأقل، ولا يُسمح بالتصغير التلقائي تحت ١٦px (kMin)؛ إن لم يتسع المحتوى تُختصر النقاط بدل تصغير الخط
+   * (النص الكامل متاح دائماً في «وضع القراءة»). الخامة: Canvas بدقة تفوق مساحة الصفحة على الشاشة بالبكسل الفعلي،
+   * مع Mipmaps + أقصى Anisotropy + sRGB + حبر داكن على ورق كريمي (تباين عالٍ = حدة أعلى).
+   * ------------------------------------------------------------- */
+  const BODY0 = 31;
+  let TS = 1, kMin = 0.6, typeTimer = 0, typeDirty = false, lastK = 1;
+  function updateTypeScale(ppu) {
+    if (!(ppu > 0)) return;
+    const f18 = 18 * PW / (W * ppu), f16 = 16 * PW / (W * ppu);
+    const ts = clamp(f18 / BODY0, 1, 1.8), km = clamp(f16 / (BODY0 * ts), 0.55, 1);
+    if (Math.abs(ts - TS) / TS > 0.04 || Math.abs(km - kMin) > 0.03) { TS = ts; kMin = km; scheduleRedraw(); }
+    updateMetrics();
+  }
+  function updateMetrics() {
+    const css = f => +(f * W / PW * metrics.ppu).toFixed(1);
+    metrics.bodyCss = css(BODY0 * TS * lastK); metrics.mainCss = css(34 * TS * lastK); metrics.titleCss = css(Math.min(62 * TS, 88) * lastK);
+    metrics.canvasW = PW * RES; metrics.typeScale = +TS.toFixed(3); metrics.k = +lastK.toFixed(3); metrics.focus = readFocus;
+  }
+  function scheduleRedraw() {
+    if (typeTimer) clearTimeout(typeTimer);
+    typeTimer = setTimeout(() => { typeTimer = 0; if (flip.active || dv.active) { typeDirty = true; return; } redrawPages(); }, 180);
+  }
+  function redrawPages() {
+    typeDirty = false;
+    const old = rightTex; rightTex = (rightKind === 'divider' && dv.ch) ? makeDividerTexture(dv.ch) : makePageTexture(lastPageData); setRightMap(rightTex); if (old) old.dispose();
+    if (dv.left && dv.ch) drawDividerLeft(dv.ch); else drawLeftPage(lastModelName);
+    poke();
+  }
+  /* تخطيط صفحة الدرس: draw=false قياس فقط؛ يعيد true إن اتسع المحتوى */
+  function pageLayout(x, data, k, b, draw) {
+    const RIGHT = PW - 74, LEFT = 104, CW = RIGHT - LEFT, s = TS * k;
+    const P = draw ? paperBase(x, 'right') : pagePalette();
+    x.direction = 'rtl'; x.textAlign = 'right'; x.textBaseline = 'top';
+    let y = 52;
+    if (data.chapter) {
+      const fs = Math.round(Math.min(28 * TS, 38) * k), ph = Math.round(fs * 1.95);
+      x.font = '700 ' + fs + 'px ' + FONT; const txt = data.chapter, w = Math.min(CW, x.measureText(txt).width + 52);
+      if (draw) { x.fillStyle = P.pillBg; rr(x, RIGHT - w, y, w, ph, ph / 2); x.fill(); x.strokeStyle = P.pillStroke; x.lineWidth = 2; x.stroke(); x.fillStyle = P.pillTxt; x.fillText(wrapText(x, txt, w - 40, 1)[0], RIGHT - 26, y + Math.round((ph - fs * 1.25) / 2)); }
+      y += ph + Math.round(22 * s);
+    }
+    const tfs = Math.round(Math.min(62 * TS, 88) * k); x.font = '800 ' + tfs + 'px ' + FONT;
+    const tl = wrapText(x, data.title, CW, 2), lh = Math.round(tfs * 1.32);
+    if (draw) { x.fillStyle = P.title; tl.forEach((l, i) => x.fillText(l, RIGHT, y + i * lh)); }
+    y += tl.length * lh + 8;
+    if (draw) { const ac = x.createLinearGradient(RIGHT - 280, 0, RIGHT, 0); ac.addColorStop(0, 'rgba(16,185,129,0)'); ac.addColorStop(1, P.accentEnd); x.fillStyle = ac; x.fillRect(RIGHT - 280, y, 280, 6); }
+    y += Math.round(24 * s);
+    const bfs = Math.round(BODY0 * s), blh = Math.round(bfs * 1.62);
+    let tipLines = [], tipH = 0;
+    if (data.tip) { x.font = '600 ' + bfs + 'px ' + FONT; tipLines = wrapText(x, data.tip, CW - 56, b.tl); tipH = Math.round(30 * s * 1.9) + tipLines.length * Math.round(bfs * 1.55) + 22; }
+    const limit = PH - 112 - tipH - (tipH ? 16 : 0);
+    if (data.main) {
+      const fs = Math.round(34 * s), lh2 = Math.round(fs * 1.62); x.font = '500 ' + fs + 'px ' + FONT;
+      const ml = wrapText(x, data.main, CW - 54, b.ml), hh = Math.round(32 * s * 1.75), bh = hh + ml.length * lh2 + 20;
+      if (draw) {
         x.fillStyle = P.mainBg; rr(x, LEFT, y, CW, bh, 20); x.fill(); x.fillStyle = P.mainBar; rr(x, RIGHT - 9, y + 8, 9, bh - 16, 5); x.fill();
-        x.font = '800 ' + Math.round(32 * k) + 'px ' + FONT; x.fillStyle = P.mainHead; x.fillText('الفكرة الرئيسة', RIGHT - 30, y + 14);
-        x.font = '500 ' + fs + 'px ' + FONT; x.fillStyle = P.mainTxt; ml.forEach((l, i) => x.fillText(l, RIGHT - 30, y + Math.round(58 * k) + i * lh2)); y += bh + 24;
+        x.font = '800 ' + Math.round(32 * s) + 'px ' + FONT; x.fillStyle = P.mainHead; x.fillText('الفكرة الرئيسة', RIGHT - 30, y + 12);
+        x.font = '500 ' + fs + 'px ' + FONT; x.fillStyle = P.mainTxt; ml.forEach((l, i) => x.fillText(l, RIGHT - 30, y + hh + i * lh2));
       }
-      if (data.points.length) {
-        x.font = '800 ' + Math.round(35 * k) + 'px ' + FONT; x.fillStyle = P.ptsHead; x.fillText('الأهداف وأبرز النقاط', RIGHT, y); y += Math.round(35 * k * 1.5);
-        const fs = Math.round(31 * k), lh3 = Math.round(fs * 1.48); x.font = '500 ' + fs + 'px ' + FONT;
-        for (let i = 0; i < data.points.length; i++) {
-          const pl = wrapText(x, data.points[i], CW - 48, 2);
-          x.fillStyle = P.bullet; x.beginPath(); x.arc(RIGHT - 12, y + lh3 / 2 - 2, 8, 0, PI * 2); x.fill();
-          x.fillStyle = P.ptsTxt; pl.forEach((l, j) => x.fillText(l, RIGHT - 36, y + j * lh3)); y += pl.length * lh3 + 14;
-        }
-      }
-      if (y <= limit || si === scales.length - 1) {
-        if (data.tip) {
-          const ty = PH - 104 - tipH;
-          x.fillStyle = P.tipBg; rr(x, LEFT, ty, CW, tipH, 20); x.fill(); x.strokeStyle = P.tipStroke; x.lineWidth = 2.5; rr(x, LEFT, ty, CW, tipH, 20); x.stroke();
-          x.font = '800 ' + Math.round(31 * k) + 'px ' + FONT; x.fillStyle = P.tipHead; x.fillText('خلاصة للاختبار', RIGHT - 26, ty + 14);
-          x.font = '600 ' + tfs + 'px ' + FONT; x.fillStyle = P.tipTxt; tipLines.forEach((l, i) => x.fillText(l, RIGHT - 26, ty + Math.round(64 * k) + i * Math.round(tfs * 1.48)));
-        }
-        break;
+      y += bh + Math.round(20 * s);
+    }
+    const pts = data.points.slice(0, b.np);
+    if (pts.length) {
+      const hfs = Math.round(Math.min(35 * TS, 50) * k); x.font = '800 ' + hfs + 'px ' + FONT;
+      if (draw) { x.fillStyle = P.ptsHead; x.fillText('الأهداف وأبرز النقاط', RIGHT, y); }
+      y += Math.round(hfs * 1.45);
+      x.font = '500 ' + bfs + 'px ' + FONT;
+      for (let i = 0; i < pts.length; i++) {
+        const pl = wrapText(x, pts[i], CW - 48, 2);
+        if (draw) { x.fillStyle = P.bullet; x.beginPath(); x.arc(RIGHT - 12, y + blh / 2 - 2, Math.max(7, 8 * s), 0, PI * 2); x.fill(); x.fillStyle = P.ptsTxt; pl.forEach((l, j) => x.fillText(l, RIGHT - 36, y + j * blh)); }
+        y += pl.length * blh + Math.round(10 * s);
       }
     }
+    if (draw && data.tip) {
+      const ty = PH - 100 - tipH, hfs = Math.round(Math.min(31 * TS, 44) * k);
+      x.fillStyle = P.tipBg; rr(x, LEFT, ty, CW, tipH, 20); x.fill(); x.strokeStyle = P.tipStroke; x.lineWidth = 2.5; rr(x, LEFT, ty, CW, tipH, 20); x.stroke();
+      x.font = '800 ' + hfs + 'px ' + FONT; x.fillStyle = P.tipHead; x.fillText('خلاصة للاختبار', RIGHT - 26, ty + 14);
+      x.font = '600 ' + bfs + 'px ' + FONT; x.fillStyle = P.tipTxt; tipLines.forEach((l, i) => x.fillText(l, RIGHT - 26, ty + Math.round(30 * s * 1.9) + i * Math.round(bfs * 1.55)));
+    }
+    return y <= limit;
+  }
+  function drawLessonPage(cv, data) {
+    const x = cv.getContext('2d');
+    x.setTransform(cv.width / PW, 0, 0, cv.height / PH, 0, 0); x.clearRect(0, 0, PW, PH);
+    const ks = [1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55].filter(k => k >= kMin - 1e-6);
+    if (!ks.length || ks[ks.length - 1] > kMin + 1e-6) ks.push(kMin);
+    const n = data.points.length, budgets = [];
+    for (let np = n; np >= Math.min(2, n); np--) budgets.push({ np: np, ml: 5, tl: 3 });
+    budgets.push({ np: Math.min(2, n), ml: 4, tl: 2 }, { np: Math.min(1, n), ml: 3, tl: 2 }, { np: 0, ml: 3, tl: 2 });
+    let pick = null;
+    for (let bi = 0; bi < budgets.length && !pick; bi++) for (let ki = 0; ki < ks.length; ki++) { if (pageLayout(x, data, ks[ki], budgets[bi], false)) { pick = { k: ks[ki], b: budgets[bi] }; break; } }
+    if (!pick) pick = { k: kMin, b: budgets[budgets.length - 1] };
+    pageLayout(x, data, pick.k, pick.b, true);
+    lastK = pick.k; updateMetrics();
+    const P = pagePalette(), RIGHT = PW - 74, LEFT = 104, fk = Math.min(TS, 1.35);
     x.strokeStyle = P.footLine; x.lineWidth = 2; x.beginPath(); x.moveTo(LEFT, PH - 82); x.lineTo(RIGHT, PH - 82); x.stroke();
-    x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.fillStyle = P.footNum; x.font = '700 28px ' + FONT;
-    x.fillText(data.total ? 'صفحة ' + toArabicDigits(data.page + 1) + ' من ' + toArabicDigits(data.total) : 'صفحة ' + toArabicDigits(data.page + 1), PW / 2 + 24, PH - 30);
-    x.textAlign = 'left'; x.fillStyle = P.footBrand; x.font = '600 23px ' + FONT; x.fillText('أحياء ١ • المنصة التفاعلية', LEFT, PH - 32);
+    x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.fillStyle = P.footNum; x.font = '700 ' + Math.round(28 * fk) + 'px ' + FONT;
+    /* رقم الصفحة يميناً والعلامة يساراً: لا تداخل مهما كبر مقياس الخط */
+    x.fillText(data.total ? 'صفحة ' + toArabicDigits(data.page + 1) + ' من ' + toArabicDigits(data.total) : 'صفحة ' + toArabicDigits(data.page + 1), RIGHT, PH - 30);
+    x.textAlign = 'left'; x.fillStyle = P.footBrand; x.font = '600 ' + Math.round(23 * fk) + 'px ' + FONT; x.fillText('أحياء ١ • المنصة التفاعلية', LEFT, PH - 32);
   }
   function drawWelcome(cv) {
     drawLessonPage(cv, { chapter: 'أحياء ١', title: 'مرحباً بك في الكتاب التفاعلي', main: 'اختر درساً من القائمة لتظهر هنا الفكرة الرئيسة وأبرز النقاط، ويظهر المجسم ثلاثي الأبعاد للدرس على منصة العرض.', points: ['اسحب طرف الصفحة للداخل لتقليب الصفحات', 'اسحب وسط المشهد لتدويره وتقريبه بالعجلة', 'انقر على أي جزء من المجسم لفحصه'], tip: '', page: 0, total: 0 });
   }
   function drawLeftPage(modelName) {
     lastModelName = modelName || '';
+    if (dv.left) return;   /* صفحة الفاصل معروضة: يُعاد رسم صفحة المجسم عند الهبوط على الدرس */
     const x = leftCv.getContext('2d'); x.setTransform(RES, 0, 0, RES, 0, 0); x.clearRect(0, 0, PW, PH); const P = paperBase(x, 'left');
+    const k = Math.min(TS, 1.4), CW = PW - 200;
     x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'top';
-    x.fillStyle = P.leftTitle; x.font = '800 50px ' + FONT; x.fillText('المجسم ثلاثي الأبعاد', PW / 2, 74);
-    x.fillStyle = P.leftSub; x.font = '700 38px ' + FONT; x.fillText(modelName || 'منصة العرض التفاعلية', PW / 2, 146);
-    x.fillStyle = P.leftHint; x.font = '600 28px ' + FONT; x.fillText('اسحب للتدوير • انقر على أي جزء لفحصه', PW / 2, PH - 108);
+    x.fillStyle = P.leftTitle; x.font = '800 ' + Math.round(44 * k) + 'px ' + FONT; x.fillText('المجسم ثلاثي الأبعاد', PW / 2, 64);
+    x.fillStyle = P.leftSub; x.font = '700 ' + Math.round(34 * k) + 'px ' + FONT; x.fillText(wrapText(x, modelName || 'منصة العرض التفاعلية', CW, 1)[0] || '', PW / 2, 64 + Math.round(44 * k * 1.35));
+    x.fillStyle = P.leftHint; x.font = '600 ' + Math.round(26 * k) + 'px ' + FONT; x.fillText(wrapText(x, 'انقر مرتين على المجسم لفحصه وتفكيكه', CW, 1)[0], PW / 2, PH - 70 - Math.round(26 * k * 1.4));
     leftTex.needsUpdate = true;
     drawSheetBack();
+  }
+  /* ---------------------------------------------------------------
+   * فواصل الفصول: لكل فصل من التسعة هوية بصرية ولوحة زخرفية إجرائية من علمه (js/book3d/divider-ornaments.js)
+   * تظهر عند الانتقال إلى فصل جديد والكتاب مفتوح: تقليب إلى الفاصل ← وقفة قصيرة (تُتخطى بنقرة/مفتاح) ← تقليب إلى الدرس
+   * ------------------------------------------------------------- */
+  const ORN = window.BioDividerOrnaments;
+  const dv = { active: false, phase: '', t: 0, hold: 1.7, skip: false, data: null, dir: 1, ch: null, left: false, out: false };
+  const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+  const MOTIF_CAP = ['', 'اللولب المزدوج وأزواج القواعد — لغة الحياة المشتركة', 'شجرة القرابة: من فوق المملكة إلى النوع', 'المحفظة العشرينية والفاجات وسلاسل العصيات',
+    'شبكة الراديولاريا وحلقة الدياتوم', 'خياشيم القلنسوة وشبكة الغزل الفطري', 'التناظر الجانبي والطبقات الجنينية الثلاث', 'حلزون النوتي اللوغاريتمي والحلقات المقسّمة',
+    'العين المركبة وصفائح الهيكل الخارجي', 'التناظر الخماسي — مرجعيات الطالب ومهاراته'];
+  function chapterInfo(payload) {
+    let st = null; try { st = BK.getState && BK.getState(); } catch (_) { }
+    const pages = (st && st.pages) || [], idx = payload.pageIndex || 0, pg = pages[idx] || {};
+    const t = cleanTxt(payload.chapterTitle || ''), i = t.indexOf(':');
+    const badge = i > 0 ? t.slice(0, i).trim() : 'مرجع الطالب', title = i > 0 ? t.slice(i + 1).trim() : t;
+    const ordN = AR_ORD.findIndex(w => badge.indexOf(w) >= 0);
+    const motif = ORN ? ORN.motifFor(pg.chapterId) : 1;
+    const lessons = pages.filter(p => p.chapterId === pg.chapterId).map(p => cleanTxt((p.view && p.view.title) || (p.lesson && p.lesson.title) || '')).filter(Boolean);
+    return { badge: badge, title: title || t, num: ordN >= 0 ? ordN + 1 : 0, motif: motif, lessons: lessons, id: pg.chapterId || '' };
+  }
+  function giltRule(x, cx, y, half) {
+    const g = x.createLinearGradient(cx - half, 0, cx + half, 0);
+    g.addColorStop(0, 'rgba(176,138,58,0)'); g.addColorStop(0.25, '#B08A3A'); g.addColorStop(0.5, '#D9B866'); g.addColorStop(0.75, '#B08A3A'); g.addColorStop(1, 'rgba(176,138,58,0)');
+    x.strokeStyle = g; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - half, y); x.lineTo(cx - 22, y); x.moveTo(cx + 22, y); x.lineTo(cx + half, y); x.stroke();
+    x.fillStyle = '#B08A3A'; x.beginPath(); x.moveTo(cx, y - 11); x.lineTo(cx + 11, y); x.lineTo(cx, y + 11); x.lineTo(cx - 11, y); x.closePath(); x.fill();
+  }
+  /* الصفحة اليمنى (صفحة القراءة): الشارة والعنوان وفهرس دروس الفصل */
+  function drawDividerRight(cv, ch) {
+    const x = cv.getContext('2d'); x.setTransform(cv.width / PW, 0, 0, cv.height / PH, 0, 0); x.clearRect(0, 0, PW, PH);
+    const P = paperBase(x, 'right'), ink = ORN ? ORN.inkFor(ch.motif) : { ink: P.bar0, soft: P.bar1, tint: 'rgba(0,0,0,0.05)' };
+    const cx = PW / 2 + 16, RIGHT = PW - 90, LEFT = 120, CW = RIGHT - LEFT, k = Math.min(TS, 1.45);
+    x.direction = 'rtl'; x.textBaseline = 'middle';
+    let y = 150;
+    giltRule(x, cx, y, 230); y += 92;
+    x.textAlign = 'center'; x.font = '800 ' + Math.round(40 * k) + 'px ' + FONT; const bw = x.measureText(ch.badge).width + 90, bh = Math.round(40 * k * 1.9);
+    x.fillStyle = ink.tint; rr(x, cx - bw / 2, y - bh / 2, bw, bh, bh / 2); x.fill(); x.strokeStyle = ink.soft; x.lineWidth = 2.5; x.stroke();
+    x.fillStyle = ink.ink; x.fillText(ch.badge, cx, y + 2); y += bh / 2 + 70;
+    let fs = Math.round(Math.min(86 * k, 112)); x.font = '800 ' + fs + 'px ' + FONT; let lines = wrapText(x, ch.title, CW, 3);
+    while (lines.length > 2 && fs > 58) { fs -= 6; x.font = '800 ' + fs + 'px ' + FONT; lines = wrapText(x, ch.title, CW, 3); }
+    x.fillStyle = P.title; lines.forEach((l, i) => x.fillText(l, cx, y + i * fs * 1.3)); y += (lines.length - 1) * fs * 1.3 + fs * 0.9;
+    giltRule(x, cx, y, 150); y += 70;
+    x.font = '600 ' + Math.round(28 * k) + 'px ' + FONT; x.fillStyle = ink.soft; x.fillText(wrapText(x, MOTIF_CAP[ch.motif] || '', CW, 1)[0] || '', cx, y); y += Math.round(28 * k) + 64;
+    /* فهرس الدروس: أرقام عربية بدوائر ملونة بلون الفصل */
+    if (ch.lessons.length) {
+      x.textAlign = 'right'; x.font = '800 ' + Math.round(32 * k) + 'px ' + FONT; x.fillStyle = ink.ink; x.fillText('دروس الفصل', RIGHT, y); y += Math.round(32 * k) + 34;
+      const fs2 = Math.round(BODY0 * Math.min(TS, 1.6)), lh = Math.round(fs2 * 1.7), maxN = Math.max(2, Math.min(ch.lessons.length, Math.floor((PH - 150 - y) / lh)));
+      ch.lessons.slice(0, maxN).forEach((t, i) => {
+        const r = fs2 * 0.62; x.fillStyle = ink.ink; x.beginPath(); x.arc(RIGHT - r, y, r, 0, PI * 2); x.fill();
+        x.fillStyle = '#FFF8E8'; x.textAlign = 'center'; x.font = '800 ' + Math.round(fs2 * 0.8) + 'px ' + FONT; x.fillText(toArabicDigits(i + 1), RIGHT - r, y + 1);
+        x.textAlign = 'right'; x.font = '600 ' + fs2 + 'px ' + FONT; x.fillStyle = P.ptsTxt; x.fillText(wrapText(x, t, CW - r * 2 - 30, 1)[0], RIGHT - r * 2 - 22, y + 1);
+        y += lh;
+      });
+    }
+    x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.fillStyle = P.footBrand; x.font = '600 23px ' + FONT; x.fillText('أحياء ١ • المنصة التفاعلية', cx, PH - 40);
+  }
+  /* الصفحة اليسرى: اللوحة الزخرفية الكبيرة ورقم الفصل */
+  function drawDividerLeft(ch) {
+    const x = leftCv.getContext('2d'); x.setTransform(RES, 0, 0, RES, 0, 0); x.clearRect(0, 0, PW, PH);
+    const P = paperBase(x, 'left'), ink = ORN ? ORN.inkFor(ch.motif) : { ink: P.bar0, soft: P.bar1 }, cx = PW / 2 - 16, size = 800;
+    if (ORN) x.drawImage(ORN.plate(ch.motif, Math.round(size * RES)), cx - size / 2, 170, size, size);
+    x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    giltRule(x, cx, 1030, 200);
+    x.fillStyle = ink.ink; x.font = '800 ' + (ch.num ? 120 : 64) + 'px ' + FONT; x.fillText(ch.num ? toArabicDigits(ch.num) : 'مرجع', cx, 1140);
+    leftTex.needsUpdate = true; dv.left = true;
+    drawSheetBack();
+  }
+  function makeDividerTexture(ch) { const cv = document.createElement('canvas'); cv.width = PW * RES; cv.height = PH * RES; drawDividerRight(cv, ch); return canvasTex(cv); }
+  function startDivider(data, d, ch) {
+    dv.active = true; dv.phase = 'in'; dv.t = 0; dv.skip = false; dv.data = data; dv.dir = d; dv.ch = ch; dv.out = false;
+    turnTo(null, d, makeDividerTexture(ch), () => drawDividerLeft(ch));
+    poke();
+  }
+  function updateDivider(dt) {
+    if (dv.out && (!flip.active || flip.t > 0.55)) dv.out = false;
+    if (!dv.active) return false;
+    if (dv.phase === 'in') { if (!flip.active) { dv.phase = 'hold'; dv.t = 0; } return true; }
+    dv.t += dt;
+    if (dv.t >= (reduceMotion ? 1.2 : dv.hold) || dv.skip) {
+      dv.active = false; dv.phase = ''; dv.out = true;
+      turnTo(dv.data, dv.dir, null, () => { dv.left = false; drawLeftPage(lastModelName); });
+    }
+    return true;
+  }
+  /* إلغاء الفاصل فوراً (تنقّل جديد، إغلاق الكتاب، تغيير المقاس أثناءه) */
+  function abortDivider() {
+    const was = dv.active || dv.left;
+    flip.onMid = null;
+    dv.active = false; dv.phase = ''; dv.skip = false; dv.out = false;
+    if (dv.left) { dv.left = false; drawLeftPage(lastModelName); }
+    return was;
   }
   function makePageTexture(data) { const cv = document.createElement('canvas'); cv.width = PW * RES; cv.height = PH * RES; if (data) drawLessonPage(cv, data); else drawWelcome(cv); return canvasTex(cv); }
   function setRightMap(tex) { rightMat.map = tex; rightMat.emissiveMap = tex; rightMat.needsUpdate = true; }
@@ -3040,117 +3199,186 @@ function initStage(root, BK) {
   /* مرساة المجسم: يقف مباشرة على الورقة اليسرى (بلا منصة) مع ظل تلامس وظل اتجاهي حقيقي */
   const holoBase = new THREE.Group(); holoBase.position.set(-W * MODEL_D, hL, MODEL_Z); book.add(holoBase);
   const holo = new THREE.Group(); holoBase.add(holo);
-  const pivot = new THREE.Group(); holo.add(pivot);
-  const FIT = 2.4;
+  /* ميل العرض: المجسم يميل للخلف ليواجه كاميرا القراءة العلوية (يُرى من زاوية ٢٤° للتشريحي و١٠° للمخططات)
+     فيبقى ثلاثي الأبعاد بارتفاع ظاهر وظل تلامس، لا ملصقاً مسطحاً */
+  const tiltG = new THREE.Group(); holo.add(tiltG);
+  const pivot = new THREE.Group(); tiltG.add(pivot);
+  const REG = window.BioModelRegistry || { resolve: () => ({ labelMode: 'leader', explode: null }) };
+  const LL = window.BioLabelLayout, EXP = window.BioExplode;
 
   /* ---------------------------------------------------------------
    * حالة المجسم وإدارته
    * ------------------------------------------------------------- */
-  const state = { explode: false, xray: false, rotate: false, activePart: 'all', modelKey: '', modelList: [], model: null, ex: 0, age: 0, clock: 0 };
+  let labelsOn = true;
+  try { labelsOn = window.localStorage.getItem('bioksa:labels') !== '0'; } catch (_) { }
+  const state = { explode: false, rotate: false, activePart: 'all', modelKey: '', modelList: [], model: null, age: 0, clock: 0, inspect: false };
   const known = k => !!MODELS[k];
 
   /* ---------------------------------------------------------------
-   * أسهم الشرح (Leader-Line Callouts): بطاقات عربية خارج حدود المجسم يصلها خط إرشادي بنقطة تثبيت على الجزء
+   * التسميات الذكية: خيار واحد للمستخدم (إظهار/إخفاء) والسجل يقرر المعالجة:
+   *  leader   ← بطاقات خارجية في عمودين بخطوط بانحناءة واحدة بلا تقاطع (js/book3d/label-layout.js)
+   *  embedded ← النص على القطع نفسها (Sprites تواجه القارئ) بلا خطوط خارجية
    * ------------------------------------------------------------- */
   if (!document.getElementById('bk-callout-css')) {
     const st = document.createElement('style'); st.id = 'bk-callout-css';
-    st.textContent = '.bk-co-layer{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;transition:opacity .25s ease}' +
+    st.textContent = '.bk-co-layer{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .25s ease}' +
       '.bk-co-layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
-      '.bk-co{position:absolute;left:0;top:0;direction:rtl;white-space:nowrap;font:700 12.5px/1.25 ' + FONT + ';padding:5px 10px;border-radius:7px;color:#f3ebd8;background:rgba(12,30,23,0.86);border:1px solid rgba(201,162,75,0.55);box-shadow:0 3px 12px rgba(0,0,0,0.28);transition:opacity .2s ease;will-change:transform}' +
-      '.bk-co i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-start:6px;vertical-align:1px}' +
-      '.bk-co-layer.dense .bk-co{font-size:11px;padding:3px 8px}' +
-      '[data-theme="light"] .bk-co{color:#1d3328;background:rgba(255,251,241,0.94);border-color:rgba(160,124,46,0.6);box-shadow:0 3px 12px rgba(40,30,10,0.16)}' +
-      '.bk-co-line{fill:none;stroke:#c9a24b;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}' +
-      '.bk-co-dot{fill:#c9a24b;stroke:#fff8e6;stroke-width:1.4}' +
+      '.bk-co{position:absolute;left:0;top:0;direction:rtl;max-width:var(--bk-co-max,150px);white-space:normal;text-align:right;font:700 13.5px/1.3 ' + FONT + ';padding:5px 10px;border-radius:8px;color:#f6efdd;background:rgba(10,27,21,0.9);border:1px solid rgba(201,162,75,0.5);box-shadow:0 3px 12px rgba(0,0,0,0.28);transition:opacity .2s ease,border-color .2s ease,background .2s ease;will-change:transform}' +
+      '.bk-co[data-side="1"]{text-align:left}' +
+      '.bk-co i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:6px;vertical-align:1px}' +
+      '.bk-co.is-active{border-color:#f3d98b;background:rgba(46,36,10,0.94);color:#fff6da}' +
+      '.bk-co.is-hidden{opacity:.38}' +
+      '.bk-co-layer.dense .bk-co{font-size:12px;padding:3px 8px}' +
+      '[data-theme="light"] .bk-co{color:#1d3328;background:rgba(255,251,241,0.95);border-color:rgba(160,124,46,0.6);box-shadow:0 3px 12px rgba(40,30,10,0.16)}' +
+      '.bk-co-line{fill:none;stroke:#d4b062;stroke-width:1.25;stroke-linejoin:round;stroke-linecap:round;transition:opacity .2s ease}' +
+      '.bk-co-line.is-hidden{stroke-dasharray:3 3;opacity:.45}' +
+      '.bk-co-dot{fill:#d4b062;stroke:#0b1d16;stroke-width:1.2;transition:opacity .2s ease}' +
       '[data-theme="light"] .bk-co-line{stroke:#9c7a2e}[data-theme="light"] .bk-co-dot{fill:#9c7a2e;stroke:#fffaf0}' +
-      '@media (max-width:700px){.bk-co{font-size:10px;padding:2px 7px;border-radius:6px}.bk-co i{width:5px;height:5px}.bk-co-layer.dense .bk-co{font-size:9px;padding:2px 5px}}';
+      '@media (max-width:700px){.bk-co{font-size:12.5px;padding:3px 8px;border-radius:7px}.bk-co i{width:5px;height:5px}.bk-co-layer.dense .bk-co{font-size:11.5px;padding:2px 6px}}' +
+      '@media (prefers-reduced-motion:reduce){.bk-co-layer,.bk-co,.bk-co-line,.bk-co-dot{transition:none}}';
     document.head.appendChild(st);
   }
   const coLayer = document.createElement('div'); coLayer.className = 'bk-co-layer'; coLayer.setAttribute('aria-hidden', 'true');
   const SVGNS = 'http://www.w3.org/2000/svg', coSvg = document.createElementNS(SVGNS, 'svg'); coLayer.appendChild(coSvg); root.appendChild(coLayer);
-  const callouts = [], _cv = V3(0, 0, 0), _cb = new THREE.Box3(), _cc = V3(0, 0, 0);
-  let coBox = null, coShown = false;
+  const callouts = [], _cv = V3(0, 0, 0), _cc = V3(0, 0, 0), _cbx = new THREE.Box3(), _ray2 = new THREE.Raycaster(); _ray2.camera = camera;
+  let coShown = false, coSplit = null, coOccIdx = 0, coOccT = 0, coDense = false;
   function clearCallouts() {
-    callouts.forEach(c => { c.el.remove(); c.line.remove(); c.dot.remove(); }); callouts.length = 0; coBox = null;
+    callouts.forEach(c => { c.el.remove(); c.line.remove(); c.dot.remove(); }); callouts.length = 0; coSplit = null;
+  }
+  function partOf(o) { while (o && !(o.userData && o.userData.key && o.userData.mats)) o = o.parent; return o; }
+  function setEmbeddedVisible(m) {
+    m.root.traverse(o => { if (o.isSprite && o.userData.callout && !o.userData.disposed) o.visible = labelsOn; });
   }
   function buildCallouts(m) {
     clearCallouts();
     const sprites = []; m.root.traverse(o => { if (o.isSprite && o.userData.callout) sprites.push(o); });
     m.fit.updateWorldMatrix(true, true);
+    if (m.reg.labelMode === 'embedded') {
+      /* النص على القطع: حادّ (Anisotropy) وفوق الهندسة دائماً حتى لا تحجبه الفروع */
+      sprites.forEach(sp => { sp.material.map.anisotropy = maxAniso; sp.material.depthTest = false; sp.renderOrder = 5; });
+      setEmbeddedVisible(m); return;
+    }
+    /* leader: نخفي خطوط الإرشاد ثلاثية الأبعاد ونحرر خامات البطاقات (تتولاها طبقة HTML الحادة) */
+    m.root.traverse(o => { if (o.userData && o.userData.calloutLine) o.visible = false; });
     sprites.forEach(sp => {
       sp.visible = false;
       const par = sp.parent, cd = sp.userData.callout;
-      /* نقطة التثبيت: مركز أقرب جسم إلى موضع البطاقة الأصلي داخل الجزء نفسه */
+      /* نقطة التثبيت: أول نقطة على سطح الجزء نفسه في اتجاه موضع البطاقة الأصلي (تعمل مع القشور المتداخلة) */
+      const sw = new THREE.Vector3().setFromMatrixPosition(sp.matrixWorld), meshes = [];
       let best = null, bd = Infinity;
-      par.traverse(o => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
-        o.geometry.boundingBox.getCenter(_cc); _cc.applyMatrix4(o.matrixWorld); const wp = _cv.setFromMatrixPosition(sp.matrixWorld), d = _cc.distanceToSquared(wp); if (d < bd) { bd = d; best = _cc.clone(); } });
-      const anchor = best ? par.worldToLocal(best) : sp.position.clone();
+      par.traverse(o => { if (!o.isMesh || !o.geometry || (o.userData && o.userData.calloutLine)) return; meshes.push(o);
+        if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(_cc); _cc.applyMatrix4(o.matrixWorld); const d = _cc.distanceToSquared(sw); if (d < bd) { bd = d; best = _cc.clone(); } });
+      let anchorW = best || sw.clone();
+      if (best) {
+        _ray2.set(sw, best.clone().sub(sw).normalize()); _ray2.far = sw.distanceTo(best) + 0.01;
+        const hit = _ray2.intersectObjects(meshes, false)[0]; if (hit) anchorW = hit.point.clone();
+      }
+      const anchor = par.worldToLocal(anchorW);
       const el = document.createElement('div'); el.className = 'bk-co';
-      if (cd.bg) { const i = document.createElement('i'); i.style.background = cd.bg.replace(/,\s*[\d.]+\)$/, ',1)').replace('rgba', 'rgba'); el.appendChild(i); }
+      if (cd.bg) { const i = document.createElement('i'); i.style.background = cd.bg.replace(/,\s*[\d.]+\)$/, ',1)'); el.appendChild(i); }
       el.appendChild(document.createTextNode(cd.text)); coLayer.appendChild(el);
       const line = document.createElementNS(SVGNS, 'polyline'); line.setAttribute('class', 'bk-co-line'); coSvg.appendChild(line);
-      const dot = document.createElementNS(SVGNS, 'circle'); dot.setAttribute('class', 'bk-co-dot'); dot.setAttribute('r', '3'); coSvg.appendChild(dot);
-      const key = (function () { let o = par; while (o && !(o.userData && o.userData.key)) o = o.parent; return o ? o.userData.key : ''; })();
-      callouts.push({ el: el, line: line, dot: dot, par: par, anchor: anchor, key: key, w: 0, h: 0, sx: 0, sy: 0, x: 0, y: 0, side: 1 });
+      const dot = document.createElementNS(SVGNS, 'circle'); dot.setAttribute('class', 'bk-co-dot'); dot.setAttribute('r', '3.2'); coSvg.appendChild(dot);
+      const part = partOf(par);
+      callouts.push({ el: el, line: line, dot: dot, par: par, anchor: anchor, key: part ? part.userData.key : '', part: part, w: 0, h: 0, x: 0, y: 0, dx: NaN, dy: NaN, side: 1, occ: false, act: null, sideSet: 0 });
+      if (sp.material.map) { sp.material.map.dispose(); sp.userData.disposed = true; }
     });
-    coBox = meshBox(m.fit); m.fit.updateMatrixWorld(true); coBox.applyMatrix4(new THREE.Matrix4().copy(m.fit.matrixWorld).invert());
   }
-  function proj(v, w, h) { v.project(camera); return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, z: v.z }; }
-  function updateCallouts(visible) {
-    const show = visible && callouts.length > 0;
-    if (show !== coShown) { coShown = show; coLayer.style.opacity = show ? '1' : '0'; }
-    if (!show) return;
-    const m = state.model, w = root.clientWidth, h = root.clientHeight;
-    /* صندوق المجسم على الشاشة */
+  /* صندوق المجسم على الشاشة (يتسع مع التفكيك) */
+  function modelScreenBox(m, w, h, out) {
+    const ex = m.ex, a = ex ? ex.plan.restBox : m.restBox, b = ex ? ex.plan.exBox : m.restBox, e = ex ? ex.value : 0, k = e * e * (3 - 2 * e);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (let i = 0; i < 8; i++) { _cv.set(i & 1 ? coBox.max.x : coBox.min.x, i & 2 ? coBox.max.y : coBox.min.y, i & 4 ? coBox.max.z : coBox.min.z).applyMatrix4(m.fit.matrixWorld); const p = proj(_cv, w, h); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
-    /* منطقة عنوان الصفحة اليسرى (ممنوعة على البطاقات) */
-    let tx0 = Infinity, ty0 = Infinity, tx1 = -Infinity, ty1 = -Infinity;
-    [[-W + 0.15, -D / 2 + 0.1], [-0.15, -D / 2 + 0.1], [-W + 0.15, -D / 2 + 0.85], [-0.15, -D / 2 + 0.85]].forEach(q => { _cv.set(q[0], hL + 0.02, q[1]).applyMatrix4(book.matrixWorld); const p = proj(_cv, w, h); tx0 = Math.min(tx0, p.x); tx1 = Math.max(tx1, p.x); ty0 = Math.min(ty0, p.y); ty1 = Math.max(ty1, p.y); });
-    /* حافة الكعب على الشاشة: البطاقات لا تعبر إلى الصفحة اليمنى (نص الدرس) */
-    _cv.set(0, hL, 0).applyMatrix4(book.matrixWorld); const gx = proj(_cv, w, h).x - 8;
-    const cxm = (x0 + x1) / 2, top = Math.max(64, 8), bot = h - 96, GAP = 6, PAD = 22;
-    const cols = { '-1': [], '1': [] };
-    callouts.forEach(c => {
-      if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }
-      _cv.copy(c.anchor).applyMatrix4(c.par.matrixWorld); const p = proj(_cv, w, h); c.sx = p.x; c.sy = p.y;
-      c.side = p.x < cxm ? -1 : 1;
-    });
-    /* موازنة العمودين: إن ضاق جانب عن البطاقات ننقل الفائض للجانب الآخر */
-    const room = s => s < 0 ? x0 - PAD - 8 : Math.min(w - 8, gx) - (x1 + PAD);
-    callouts.forEach(c => { if (room(c.side) < c.w) c.side = room(-c.side) >= c.w ? -c.side : -1; cols[c.side].push(c); });
-    let dense = false;
-    [-1, 1].forEach(sd => {
-      const col = cols[sd]; if (!col.length) return;
-      col.sort((a, b) => a.sy - b.sy);
-      const total = col.reduce((s, c) => s + c.h + GAP, 0); if (total > bot - top) dense = true;
-      const colX = c => sd < 0 ? Math.max(8, x0 - PAD - c.w) : Math.min(Math.min(w - 8, gx) - c.w, x1 + PAD);
-      /* منع التصادم: كنس للأسفل ثم للأعلى، مع تجاوز منطقة العنوان */
-      let yPrev = top - GAP;
-      col.forEach(c => {
-        c.x = colX(c); let y = Math.max(c.sy - c.h / 2, yPrev + GAP, top);
-        if (c.x < tx1 && c.x + c.w > tx0 && y < ty1 && y + c.h > ty0) y = ty1 + GAP;
-        c.y = y; yPrev = y + c.h;
-      });
-      let yNext = bot + GAP;
-      for (let i = col.length - 1; i >= 0; i--) { const c = col[i]; if (c.y + c.h > yNext - GAP) c.y = Math.max(top, yNext - GAP - c.h); yNext = c.y; }
-    });
-    coLayer.classList.toggle('dense', dense);
-    const act = state.activePart;
-    callouts.forEach(c => {
-      const ex = c.side < 0 ? c.x + c.w : c.x, ey = c.y + c.h / 2, elb = ex + (c.side < 0 ? 12 : -12);
-      c.el.style.transform = 'translate(' + Math.round(c.x) + 'px,' + Math.round(c.y) + 'px)';
-      c.line.setAttribute('points', c.sx.toFixed(1) + ',' + c.sy.toFixed(1) + ' ' + elb.toFixed(1) + ',' + ey.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1));
-      c.dot.setAttribute('cx', c.sx.toFixed(1)); c.dot.setAttribute('cy', c.sy.toFixed(1));
-      const op = (act && act !== 'all' && c.key !== act) ? '0.3' : '1';
-      if (c.op !== op) { c.op = op; c.el.style.opacity = op; c.line.style.opacity = op; c.dot.style.opacity = op; }
-    });
+    for (let i = 0; i < 8; i++) {
+      _cv.set(lerp(i & 1 ? a.max.x : a.min.x, i & 1 ? b.max.x : b.min.x, k), lerp(i & 2 ? a.max.y : a.min.y, i & 2 ? b.max.y : b.min.y, k), lerp(i & 4 ? a.max.z : a.min.z, i & 4 ? b.max.z : b.min.z, k)).applyMatrix4(m.root.matrixWorld);
+      _cv.project(camera); const px = (_cv.x * 0.5 + 0.5) * w, py = (-_cv.y * 0.5 + 0.5) * h;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    out.x0 = x0; out.y0 = y0; out.x1 = x1; out.y1 = y1; return out;
   }
+  const _sb = { x0: 0, y0: 0, x1: 0, y1: 0 }, _area = { x0: 0, y0: 0, x1: 0, y1: 0 }, _anchors = [];
+  function updateCallouts(visible, dt) {
+    const m = state.model, w = root.clientWidth, h = root.clientHeight;
+    let show = visible && labelsOn && callouts.length > 0 && !!m;
+    if (show) {
+      modelScreenBox(m, w, h, _sb);
+      const r = freeRect || { x0: 8, y0: 8, x1: w - 8, y1: h - 8 };
+      /* المجسم خارج المساحة الظاهرة (مثلاً صفحة النص في الجوال): لا تسميات */
+      if (_sb.x1 < r.x0 || _sb.x0 > r.x1 || _sb.y1 < r.y0 || _sb.y0 > r.y1) show = false;
+      else {
+        _area.x0 = r.x0; _area.y0 = r.y0 + 4; _area.x1 = r.x1; _area.y1 = r.y1 - 4;
+        /* في الكتاب: البطاقات لا تعبر الكعب إلى صفحة النص */
+        if (!insp.on) {
+          _cv.set(0, hL, 0).applyMatrix4(book.matrixWorld).project(camera); _area.x1 = Math.min(_area.x1, (_cv.x * 0.5 + 0.5) * w - 6);
+          /* ولا تخرج عن حافة الصفحة اليسرى (فلا تغطي اللوحة الجانبية) */
+          _cv.set(-W, hL, 0).applyMatrix4(book.matrixWorld).project(camera); _area.x0 = Math.max(_area.x0, (_cv.x * 0.5 + 0.5) * w + 4);
+          /* وعمودياً بين حافتي الصفحة العليا والسفلى */
+          _cv.set(-W / 2, hL, -D / 2).applyMatrix4(book.matrixWorld).project(camera); _area.y0 = Math.max(_area.y0, (-_cv.y * 0.5 + 0.5) * h + 6);
+          _cv.set(-W / 2, hL, D / 2).applyMatrix4(book.matrixWorld).project(camera); _area.y1 = Math.min(_area.y1, (-_cv.y * 0.5 + 0.5) * h - 6);
+        }
+        else { _area.y1 = r.y1 - 66; }
+      }
+    }
+    if (show !== coShown) { coShown = show; coLayer.style.opacity = show ? '1' : '0'; if (!show) callouts.forEach(c => { c.dx = NaN; }); }
+    if (!show) return;
+    let maxW = Math.round(clamp((insp.on ? 0.24 : 0.16) * w, 96, 190));
+    /* في الكتاب: عرض البطاقة يتكيف مع الهامش المتاح على جانبي المجسم داخل الصفحة (تلتف لسطرين بدل أن تُقص أو تعبر المجسم) */
+    if (!insp.on) { const room = Math.max(_sb.x0 - 16 - _area.x0, _area.x1 - _sb.x1 - 16); maxW = Math.round(clamp(room, 78, maxW) / 8) * 8; }
+    if (coLayer._max !== maxW) { coLayer._max = maxW; coLayer.style.setProperty('--bk-co-max', maxW + 'px'); callouts.forEach(c => { c.w = 0; }); }
+    _anchors.length = 0;
+    callouts.forEach((c, i) => {
+      if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }
+      _cv.copy(c.anchor).applyMatrix4(c.par.matrixWorld); c.wx = _cv.x; c.wy = _cv.y; c.wz = _cv.z;
+      _cv.project(camera); c.sx = (_cv.x * 0.5 + 0.5) * w; c.sy = (-_cv.y * 0.5 + 0.5) * h;
+      _anchors.push({ id: i, x: c.sx, y: c.sy, w: c.w, h: c.h });
+    });
+    const pad = insp.on ? 26 : 16;
+    const res = LL.layout(_anchors, { box: _sb, area: _area, pad: pad, gap: 6, elbow: Math.min(12, pad - 4), prevSplit: coSplit });
+    coSplit = res.split;
+    if (res.dense !== coDense) { coDense = res.dense; coLayer.classList.toggle('dense', coDense); callouts.forEach(c => { c.w = 0; }); }
+    /* ثبات الإطار: تتبع ناعم للمواضع (بلا اهتزاز أثناء التدوير) */
+    const kk = reduceMotion ? 1 : 1 - Math.exp(-(dt || 0.016) * 16);
+    res.items.forEach(it => {
+      const c = callouts[it.id];
+      /* ضمان البقاء داخل المساحة المسموحة حتى لو ضاقت الغرفة (البطاقة تنزاح نحو المجسم بدل أن تُقص) */
+      it.lx = Math.max(_area.x0, Math.min(it.lx, _area.x1 - c.w));
+      if (c.side !== it.side) { c.side = it.side; c.el.setAttribute('data-side', String(it.side)); }
+      if (!(c.dx === c.dx)) { c.dx = it.lx; c.dy = it.ly; } else { c.dx += (it.lx - c.dx) * kk; c.dy += (it.ly - c.dy) * kk; }
+      const ly = c.dy + c.h / 2, px = it.side < 0 ? c.dx + c.w : c.dx, bx = it.bx + (px - it.px);
+      c.el.style.transform = 'translate(' + c.dx.toFixed(1) + 'px,' + c.dy.toFixed(1) + 'px)';
+      c.line.setAttribute('points', c.sx.toFixed(1) + ',' + c.sy.toFixed(1) + ' ' + bx.toFixed(1) + ',' + ly.toFixed(1) + ' ' + px.toFixed(1) + ',' + ly.toFixed(1));
+      c.dot.setAttribute('cx', c.sx.toFixed(1)); c.dot.setAttribute('cy', c.sy.toFixed(1));
+      const act = state.activePart !== 'all' && c.key === state.activePart;
+      if (c.act !== act) { c.act = act; c.el.classList.toggle('is-active', act); }
+    });
+    /* إخفاء/تلطيف البطاقة حين تُحجب نقطة تثبيتها بجزء آخر (اختبار شعاع بالتناوب كل ~٨٠ مللي ثانية) */
+    coOccT += dt || 0.016;
+    if (coOccT > 0.08 && callouts.length) {
+      coOccT = 0;
+      for (let n = 0; n < 2; n++) {
+        const c = callouts[coOccIdx = (coOccIdx + 1) % callouts.length];
+        _cv.set(c.wx, c.wy, c.wz); const dist = _cv.distanceTo(camera.position);
+        _ray2.set(camera.position, _cv.sub(camera.position).normalize()); _ray2.far = dist - 0.02;
+        const hit = _ray2.intersectObject(m.root, true).find(hh => hh.object.isMesh && hh.object.visible && !(hh.object.userData && (hh.object.userData.calloutLine || hh.object.userData.exGuide)) && hh.object.material && hh.object.material.opacity > 0.5);
+        const occ = !!(hit && partOf(hit.object) !== c.part);
+        if (occ !== c.occ) { c.occ = occ; c.el.classList.toggle('is-hidden', occ); c.line.classList.toggle('is-hidden', occ); c.dot.style.opacity = occ ? '0.4' : '1'; }
+      }
+    }
+  }
+  function setLabels(on) {
+    labelsOn = typeof on === 'boolean' ? on : !labelsOn;
+    try { window.localStorage.setItem('bioksa:labels', labelsOn ? '1' : '0'); } catch (_) { }
+    if (state.model && state.model.reg.labelMode === 'embedded') setEmbeddedVisible(state.model);
+    else if (state.model) applyModelPose(state.model);
+    if (insp) insp.syncHud();
+    emitState(); poke();
+  }
+
   function disposeModel(m) {
     clearCallouts();
     if (!m) return;
-    m.fit.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt.map) mt.map.dispose(); mt.dispose(); }); });
-    pivot.remove(m.fit);
+    if (m.ex) m.ex.dispose();
+    m.fit.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(mt => { if (mt.map && !(o.userData && o.userData.disposed)) mt.map.dispose(); mt.dispose(); }); });
+    if (m.fit.parent) m.fit.parent.remove(m.fit);
   }
   function buildModel(key) {
     const B = new Builder(); MODELS[key].build(B);
@@ -3160,81 +3388,94 @@ function initStage(root, BK) {
       p.userData.mats = Array.from(mats);
     });
     const fit = new THREE.Group(); fit.add(B.root);
-    /* صندوق الإحاطة من الأجسام فقط (بدون بطاقات التسميات) ثم تكبير ذكي: أكبر حجم يبقى داخل حدود الصفحة أثناء الدوران */
+    /* صندوق الإحاطة من الأجسام فقط (بدون بطاقات التسميات وخطوطها) */
     const box3 = meshBox(B.root), size = box3.getSize(V3(0, 0, 0)), ctr = box3.getCenter(V3(0, 0, 0));
     B.root.position.sub(ctr);
-    const foot = Math.max(Math.hypot(size.x, size.z) / 2, 0.01);
-    const sc = Math.min(FIT * 1.42 / Math.max(size.x, size.y, size.z, 0.001), 1.3 / foot, 2.4 / Math.max(size.y, 0.01));
-    const rootBox = new THREE.Box3().setFromObject(B.root), rc = rootBox.getCenter(V3(0, 0, 0));
-    B.parts.forEach((p, i) => {
-      p.userData.home = p.position.clone();
-      if (!p.userData.dir) { const pb = new THREE.Box3().setFromObject(p), pc = pb.getCenter(V3(0, 0, 0)).sub(rc); if (pc.length() < 0.25) { const a = i / B.parts.length * PI * 2; pc.set(Math.cos(a), 0.4, Math.sin(a)); } p.userData.dir = pc.normalize(); }
-    });
-    B.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    return { key: key, name: MODELS[key].name, fit: fit, root: B.root, parts: B.parts, upd: B.upd, scale: sc, size: Math.max(size.x, size.y, size.z), hy: size.y / 2, fr: Math.max(size.x, size.z) / 2 };
+    B.parts.forEach(p => { p.userData.home = p.position.clone(); });
+    B.root.traverse(o => { if (o.isMesh && !(o.userData && o.userData.calloutLine)) o.castShadow = true; });
+    const reg = REG.resolve(key);
+    const m = { key: key, name: MODELS[key].name, fit: fit, root: B.root, parts: B.parts, upd: B.upd, reg: reg, scale: 1, size: size.clone(), restBox: null, ex: null };
+    fit.updateMatrixWorld(true);
+    m.restBox = meshBox(B.root).applyMatrix4(new THREE.Matrix4().copy(B.root.matrixWorld).invert());
+    if (EXP && B.parts.length > 1) { try { m.ex = EXP.create(m, reg.explode, { guideColor: 0xd4b062 }); } catch (e) { console.warn('[book-stage] explode plan', key, e); m.ex = null; } }
+    applyModelTheme(m);
+    return m;
+  }
+  /* وضعية المجسم على الصفحة: الميل نحو الكاميرا، والتحجيم ليملأ الصفحة دون تغطية عنوانها، والرفع فوق الورق */
+  function applyModelPose(m) {
+    const viewEl = (m.reg.labelMode === 'embedded' ? 10 : 24) * PI / 180, beta = clamp(D0.el - viewEl, 0, PI / 2);
+    tiltG.rotation.x = -beta;
+    const sx = Math.max(m.size.x, 1e-3), sy = Math.max(m.size.y, 1e-3), sz = Math.max(m.size.z, 1e-3);
+    const projH = sy * Math.cos(viewEl) + sz * Math.sin(viewEl), diag = Math.hypot(sx, sy, sz) / 2;
+    /* التشريحي يترك هامشاً للبطاقات الخارجية على جانبيه؛ المخطط يملأ الصفحة لأن نصه على قطعه */
+    /* مع التسميات الخارجية يصغر المجسم قليلاً ليفسح عموداً للبطاقات داخل الصفحة؛ بدونها يملأ الصفحة (انتقال ناعم في updateModel) */
+    const maxW = m.reg.labelMode === 'embedded' ? 2.8 : (labelsOn && callouts.length ? 1.5 : 2.5);
+    m.scale = Math.min(maxW / sx, 1.95 / projH, 2.2 / diag);
+    m.hcU = sy / 2 * Math.cos(beta) + sz / 2 * Math.sin(beta);
+    if (!(m.sc > 0)) m.sc = m.scale;
+    tiltG.position.set(0, m.hcU * m.sc + 0.012, 0); if (!(insp && insp.on)) pivot.position.set(0, 0, 0);
+    setBlob(Math.max(0.45, Math.min(1.5, Math.max(sx, sz) * m.scale * 0.55)), 1);
+  }
+  function applyModelTheme(m) {
+    const isLight = curTheme === 'light';
+    m.parts.forEach(p => p.userData.mats.forEach(mt => {
+      const base = mt.userData.baseOp;
+      const t = (isLight && base < 0.3) ? base * 0.78 : (isLight && base < 0.7 ? Math.min(0.88, base * 1.25) : base);
+      mt.opacity = t; mt.transparent = t < 0.995; mt.depthWrite = t > 0.9;
+      if (mt.color && mt.userData.baseCol) { mt.color.copy(mt.userData.baseCol); if (isLight) mt.color.multiplyScalar(base < 0.3 ? 0.55 : 0.78); }
+      if (mt.emissive && mt.userData.baseEmis) { mt.emissive.copy(mt.userData.baseEmis); mt.emissiveIntensity = isLight ? 0.03 : mt.userData.baseEI; }
+    }));
   }
   function meshBox(obj) {
     const b = new THREE.Box3(), tb = new THREE.Box3(); obj.updateMatrixWorld(true);
-    obj.traverse(o => { if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); b.union(tb); } });
+    obj.traverse(o => { if (o.isMesh && o.geometry && !(o.userData && o.userData.calloutLine)) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); b.union(tb); } });
     if (b.isEmpty()) b.setFromObject(obj); return b;
   }
   function partsPayload() {
     const m = state.model;
-    return { modelKey: state.modelKey, modelKeys: state.modelList.map(o => ({ key: o.key, name: o.name })), parts: m ? m.parts.map(p => ({ key: p.userData.key, label: p.userData.label, desc: p.userData.desc })) : [], activePart: state.activePart };
+    return { modelKey: state.modelKey, modelKeys: state.modelList.map(o => ({ key: o.key, name: o.name })), parts: m ? m.parts.map(p => ({ key: p.userData.key, label: p.userData.label, desc: p.userData.desc })) : [], activePart: state.activePart, canExplode: !!(m && m.ex && m.ex.hasParts), labelMode: m ? m.reg.labelMode : '' };
   }
-  function emitState() { emit('model:state', { explode: state.explode, xray: state.xray, rotate: state.rotate, activePart: state.activePart, modelKey: state.modelKey }); }
+  function emitState() { emit('model:state', { explode: state.explode, rotate: state.rotate, activePart: state.activePart, modelKey: state.modelKey, labels: labelsOn, inspect: state.inspect, canExplode: !!(state.model && state.model.ex && state.model.ex.hasParts) }); }
   function showModel(key) {
     if (!known(key)) return;
-    disposeModel(state.model); state.model = null;
+    if (insp && insp.on) insp.exit(true);
+    disposeModel(state.model); state.model = null; state.explode = false;
     let m; try { m = buildModel(key); } catch (e) { console.error('[book-stage] فشل بناء المجسم', key, e); state.modelKey = ''; emit('model:parts-ready', partsPayload()); return; }
     /* المجسم ثابت افتراضياً بزاوية مواجهة للقارئ عند كل درس؛ الدوران التلقائي يُفعَّل من لوحة الدرس */
-    state.model = m; state.modelKey = key; state.activePart = 'all'; state.age = 0; state.ex = 0; if (!state.keepRotate) state.rotate = false; state.keepRotate = false;
-    m.fit.scale.setScalar(0.001); pivot.add(m.fit); pivot.rotation.y = 0;
-    /* إجلاس المجسم على الورقة: قاعدته فوق سطح الصفحة بنصف ملّيمتر، وظل التلامس بحجم بصمته */
-    pivot.position.y = m.hy * m.scale + 0.006; setBlob(Math.max(0.5, m.fr * m.scale * 1.05), 1);
+    state.model = m; state.modelKey = key; state.activePart = 'all'; state.age = 0; if (!state.keepRotate) state.rotate = false; state.keepRotate = false;
+    m.fit.scale.setScalar(0.001); pivot.add(m.fit); pivot.rotation.set(0, 0, 0);
     buildCallouts(m);
-    drawLeftPage(m.name); emit('model:parts-ready', partsPayload()); emitState();
+    applyModelPose(m);
+    drawLeftPage(m.name); emit('model:parts-ready', partsPayload()); emitState(); poke();
   }
   function mountModels(spec) {
     const keys = (Array.isArray(spec) ? spec : String(spec || '').split(',')).map(s => String(s).trim()).filter(Boolean);
     const valid = keys.filter(known).filter((k, i, a) => a.indexOf(k) === i);
     state.modelList = valid.map(k => ({ key: k, name: MODELS[k].name }));
-    if (!valid.length) { disposeModel(state.model); state.model = null; state.modelKey = ''; state.activePart = 'all'; drawLeftPage(''); emit('model:parts-ready', { modelKey: '', modelKeys: [], parts: [], activePart: 'all' }); return; }
+    if (!valid.length) { if (insp && insp.on) insp.exit(true); disposeModel(state.model); state.model = null; state.modelKey = ''; state.activePart = 'all'; drawLeftPage(''); emit('model:parts-ready', { modelKey: '', modelKeys: [], parts: [], activePart: 'all' }); emitState(); return; }
     showModel(valid[0]);
   }
-  function setActivePart(k) { const m = state.model; if (!m) { state.activePart = 'all'; return; } state.activePart = (k && k !== 'all' && m.parts.some(p => p.userData.key === k)) ? k : 'all'; emitState(); }
+  /* اختيار جزء: يُبرز بطاقته ويعرض شرحه في اللوحة (بلا توهج ولا شفافية للباقي) */
+  function setActivePart(k) { const m = state.model; if (!m) { state.activePart = 'all'; return; } state.activePart = (k && k !== 'all' && m.parts.some(p => p.userData.key === k)) ? k : 'all'; emitState(); poke(); }
+  function setExplode(on) {
+    const m = state.model; if (!m || !m.ex || !m.ex.hasParts) { state.explode = false; emitState(); return; }
+    state.explode = typeof on === 'boolean' ? on : !state.explode;
+    /* التفكيك يحدث داخل وضع الفحص (مساحة كافية وزاوية مريحة) */
+    if (state.explode && !insp.on) insp.enter();
+    m.ex.set(state.explode); insp.syncHud(); emitState(); poke();
+  }
 
-  const HI_GOLD = new THREE.Color(0xffc233), HI_CYAN = new THREE.Color(0x22e6d0);
   function updateModel(dt) {
-    const m = state.model; if (!m) return;
+    const m = state.model; if (!m) return false;
     state.age += dt;
-    m.fit.scale.setScalar(m.scale * easeOutBack(clamp(state.age / 0.8, 0, 1)));
-    const k = 1 - Math.exp(-dt * 8); state.ex += ((state.explode ? 1 : 0) - state.ex) * k;
-    const pulse = 0.5 + 0.5 * Math.sin(state.clock * 5), act = state.activePart, xr = state.xray, isLight = curTheme === 'light';
-    m.parts.forEach(p => {
-      const u = p.userData; p.position.copy(u.home).addScaledVector(u.dir, u.dist * state.ex * 1.15);
-      const sel = act !== 'all' && u.key === act, dim = act !== 'all' && !sel;
-      u.mats.forEach(mt => {
-        if (mt.color && !mt.userData.baseCol) mt.userData.baseCol = mt.color.clone();
-        const base = mt.userData.baseOp;
-        let t = (isLight && !xr && base < 0.3) ? base * 0.78 : (isLight && !xr && base < 0.7 ? Math.min(0.88, base * 1.25) : base);
-        if (xr) t = base < 0.5 ? base * 0.8 : Math.min(base, 0.3);
-        if (dim) t *= 0.25;
-        if (sel && xr) t = base < 0.5 ? base : 0.78;
-        mt.opacity += (t - mt.opacity) * k; mt.transparent = mt.opacity < 0.995; mt.depthWrite = mt.opacity > 0.9;
-        if (mt.color && mt.userData.baseCol) {
-          mt.color.copy(mt.userData.baseCol);
-          if (isLight && !xr) mt.color.multiplyScalar(base < 0.3 ? 0.55 : 0.78);
-        }
-        if (mt.emissive && mt.userData.baseEmis) {
-          const baseEI = isLight ? 0.03 : mt.userData.baseEI;
-          if (sel) { mt.emissive.copy(mt.userData.baseEmis).lerp(HI_GOLD, 0.55 + 0.3 * pulse); mt.emissiveIntensity = baseEI + 0.42 + 0.3 * pulse; }
-          else if (xr) { mt.emissive.copy(mt.userData.baseEmis).lerp(HI_CYAN, 0.5); mt.emissiveIntensity = baseEI + 0.25; }
-          else { mt.emissive.copy(mt.userData.baseEmis); mt.emissiveIntensity = baseEI; }
-        }
-      });
-    });
+    const grow = state.age < 0.85;
+    const ds = m.scale - m.sc, rs = Math.abs(ds) > 1e-4;
+    m.sc = reduceMotion || !rs ? m.scale : m.sc + ds * (1 - Math.exp(-dt * 7));
+    m.fit.scale.setScalar(m.sc * easeOutBack(clamp(state.age / 0.8, 0, 1)));
+    if (rs || grow) tiltG.position.y = m.hcU * m.sc + 0.012;
+    const exA = m.ex ? m.ex.update(dt, reduceMotion) : false;
     if (m.upd) m.upd(state.clock);
+    return grow || exA || rs || !!m.upd;
   }
 
   /* ---------------------------------------------------------------
@@ -3284,11 +3525,13 @@ function initStage(root, BK) {
   function landNext() { if (flip.dir < 0 && flip.finalTex && rightTex !== flip.finalTex) { const old = rightTex; rightTex = flip.finalTex; setRightMap(rightTex); if (old) old.dispose(); } }
   function finishFlip() {
     if (!flip.active) return;
+    if (flip.onMid) { const f = flip.onMid; flip.onMid = null; f(); }
     flip.active = false; sheet.visible = false;
     if (flip.dir < 0) landNext(); else if (flip.oldTex && flip.oldTex !== rightTex) flip.oldTex.dispose();
     frontMat.opacity = 1; backMat.opacity = 1; sheetVigMat.opacity = vigK; flip.finalTex = null; flip.oldTex = null;
     if (pendingStack) { hL = pendingStack[0]; hR = pendingStack[1]; pendingStack = null; applyStack(true); }
-    if (themeDirty) { themeDirty = false; const old = rightTex; rightTex = makePageTexture(lastPageData); setRightMap(rightTex); if (old) old.dispose(); }
+    if (themeDirty || typeDirty) { themeDirty = false; if (!dv.active) redrawPages(); else typeDirty = true; }
+    poke();
   }
   function clearPeek() { peek.active = false; peek.hold = false; peek.target = 0; peek.p = 0; peek.v = 0; peek.amp = 0; if (peek.timer) { clearTimeout(peek.timer); peek.timer = 0; } if (!flip.active) sheet.visible = false; }
   function startPeek(dirv) {
@@ -3309,13 +3552,15 @@ function initStage(root, BK) {
     poseFlip(peek.p, peek.dir > 0 ? -1 : 1, peek.amp);
     if (!peek.hold && peek.target === 0 && peek.p < 0.004) { peek.active = false; sheet.visible = false; }
   }
-  function turnTo(data, dir) {
+  function turnTo(data, dir, texOverride, onMid) {
     finishFlip();
-    const tex = makePageTexture(data);
+    const tex = texOverride || makePageTexture(data);
+    rightKind = texOverride ? 'divider' : 'lesson';
     const fromPeek = peek.active && !!dir && isFinite(dir) && ((dir > 0) === (peek.dir > 0));
     const e0 = fromPeek ? clamp(peek.p, 0, 0.95) : 0, a0 = fromPeek ? peek.amp : 0;
     clearPeek(); if (!fromPeek) lead.w = 1;
-    if (!dir || !isFinite(dir) || dir === 0) { const old = rightTex; rightTex = tex; setRightMap(tex); if (old) old.dispose(); return; }
+    if (!dir || !isFinite(dir) || dir === 0) { const old = rightTex; rightTex = tex; setRightMap(tex); if (old) old.dispose(); if (onMid) onMid(); return; }
+    flip.onMid = onMid || null;
     flip.dir = dir > 0 ? -1 : 1; flip.t = e0 > 0 ? invEase(e0) : 0; flip.active = true; sheet.visible = true; flip.finalTex = tex;
     if (flip.dir > 0) { flip.oldTex = rightTex; setSheetFront(flip.oldTex); rightTex = tex; setRightMap(tex); }
     else { flip.oldTex = null; setSheetFront(tex); }
@@ -3331,6 +3576,7 @@ function initStage(root, BK) {
     flip.amp += (clamp(0.32 * Math.sin(PI * e) + 0.78 * vel, 0, 1) - flip.amp) * (1 - Math.exp(-dt * 12));
     poseFlip(e, flip.dir, flip.amp);
     if (t > 0.86) landNext();
+    if (flip.onMid && t > 0.5) { const f = flip.onMid; flip.onMid = null; f(); }
     const fade = t > 0.88 ? 1 - (t - 0.88) / 0.12 : 1; frontMat.opacity = fade; backMat.opacity = fade; sheetVigMat.opacity = fade * vigK;
     if (t >= 1) finishFlip();
   }
@@ -3342,7 +3588,7 @@ function initStage(root, BK) {
   const EZ = { expoOut: t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t), p2io: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2, p3o: t => 1 - Math.pow(1 - t, 3), sineOut: t => Math.sin(t * PI / 2) };
   const segT = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
   const OPEN_T = 3.0, CLOSE_T = 1.75;
-  const bk = { mode: 'closed', t: 0, speed: 1, cover: PI, spread: 0, shift: 1, enter: 0, bounce: 0, model: 0, from: null, pending: null, hover: 0, hoverT: 0 };
+  const bk = { mode: 'closed', t: 0, speed: 1, cover: PI, spread: 0, shift: 1, enter: 0, bounce: 0, model: 0, from: null, pending: null, hover: 0, hoverT: 0, stay: false, cs: 0.35 };
   /* أول ظهور: يدخل الكتاب مغلقاً ويبقى بانتظار نقرة القارئ على الغلاف */
   const hint = document.createElement('div');
   hint.className = 'bk-open-hint'; hint.setAttribute('aria-hidden', 'true'); hint.textContent = 'انقر على الكتاب لفتحه';
@@ -3353,14 +3599,40 @@ function initStage(root, BK) {
   function startWaiting() { bk.mode = 'waiting'; bk.t = 0; bk.speed = 1; }
   function startOpening() {
     const from = bk.mode === 'waiting' ? Math.min(bk.t, 0.9) : 0;
+    const reopen = bk.closedOnce;
     bk.mode = 'opening'; bk.t = reduceMotion ? OPEN_T : from; bk.speed = 1; bk.hoverT = 0; setHint(false);
     leaves.forEach(l => { l.e = 0; l.amp = 0; l.m.visible = false; });
+    /* إعادة الفتح بعد إغلاق: إعادة رسم الصفحتين بخامات جديدة (لا شيء يبقى باهتاً أو قديماً) */
+    if (reopen) { bk.closedOnce = false; redrawPages(); }
+    poke();
   }
-  function startClosing() {
+  function startClosing(stay, fromDrag) {
     if (bk.mode === 'closed' || bk.mode === 'closing') return;
-    finishFlip(); clearPeek(); cancelEdge();
+    finishFlip(); clearPeek(); if (!fromDrag) cancelEdge();
     bk.from = { cover: bk.cover, spread: bk.spread, shift: bk.shift, enter: bk.enter, model: bk.model };
-    bk.mode = 'closing'; bk.t = 0; bk.speed = 1; leaves.forEach(l => { l.m.visible = false; });
+    /* stay: يبقى الكتاب مغلقاً بغلافه المذهّب بانتظار نقرة القارئ (إغلاق من الصفحة الأولى) */
+    bk.stay = !!stay; bk.cs = fromDrag ? 0 : 0.35;
+    bk.mode = 'closing'; bk.t = reduceMotion && stay ? 9 : 0; bk.speed = 1; leaves.forEach(l => { l.m.visible = false; });
+    poke();
+  }
+  /* إغلاق الكتاب من الصفحة الأولى (زر «إغلاق الكتاب» أو سحب طرف الصفحة اليمنى للخلف) */
+  function closeBook() {
+    if (bk.mode !== 'open' && bk.mode !== 'drag' && bk.mode !== 'settle') return false;
+    if (insp && insp.on) insp.exit(true);
+    abortDivider(); rif.t = -1;
+    startClosing(true, bk.mode === 'drag');
+    return true;
+  }
+  /* سحب الغلاف يدوياً: الغلاف يتبع الإصبع ثم يُغلق أو يعود بنابض ناعم عند الإفلات */
+  function dragCover(amt) {
+    if (bk.mode !== 'drag') return;
+    const a = clamp(amt, 0, 0.98);
+    bk.cover = PI * a; bk.spread = 1 - EZ.p2io(clamp(a * 2.2, 0, 1)); bk.model = 1 - clamp(a * 3, 0, 1); bk.shift = 0;
+  }
+  function settleCover() {
+    if (bk.mode !== 'drag') return;
+    bk.from = { cover: bk.cover, spread: bk.spread, shift: bk.shift, enter: bk.enter, model: bk.model };
+    bk.mode = 'settle'; bk.t = 0;
   }
   const rif = { t: -1, dir: 1 }, RIF_STEP = 0.065, RIF_DUR = 0.62;
   function startRiffle(d) { rif.t = 0; rif.dir = d; leaves.forEach(l => { l.e = 0; l.amp = 0; }); sfxPaper(0.6); }
@@ -3398,12 +3670,18 @@ function initStage(root, BK) {
       bk.model = EZ.p3o(segT(t, 2.4, 3.0));
       if (t >= OPEN_T) { bk.mode = 'open'; bk.speed = 1; }
     } else if (bk.mode === 'closing') {
-      bk.t += dt * bk.speed; const t = bk.t, f = bk.from;
-      bk.model = f.model * (1 - segT(t, 0, 0.35));
-      bk.spread = f.spread * (1 - EZ.p2io(segT(t, 0.15, 0.5)));
-      const c = EZ.p2io(segT(t, 0.35, 1.25)); bk.cover = f.cover + (PI - f.cover) * c; bk.shift = f.shift + (1 - f.shift) * c;
-      bk.enter = f.enter * (1 - EZ.p2io(segT(t, 1.25, CLOSE_T))); bk.bounce = 0;
-      if (t >= CLOSE_T) { bk.mode = 'closed'; const pd = bk.pending; bk.pending = null; if (pd) pd(); startOpening(); }
+      bk.t += dt * bk.speed; const t = bk.t, f = bk.from, cs = bk.cs;
+      bk.model = f.model * (1 - segT(t, 0, Math.max(cs, 0.2)));
+      bk.spread = f.spread * (1 - EZ.p2io(cs ? segT(t, 0.15, 0.5) : segT(t, 0, 0.35)));
+      /* المفصل: الغلاف يدور حول الكعب بتسارع ثم تباطؤ (p2io) ويهبط على رزمة الورق؛ عند السحب يكمل من موضعه (p3o) */
+      const c = (cs ? EZ.p2io : EZ.p3o)(segT(t, cs, cs + 0.9)); bk.cover = f.cover + (PI - f.cover) * c; bk.shift = f.shift + (1 - f.shift) * c;
+      bk.enter = bk.stay ? f.enter : f.enter * (1 - EZ.p2io(segT(t, 1.25, CLOSE_T))); bk.bounce = bk.stay ? Math.sin(PI * segT(t, cs + 0.82, cs + 1.1)) * 0.012 : 0;
+      if (bk.stay && t >= cs + 1.1) { bk.stay = false; bk.closedOnce = true; bk.mode = 'waiting'; bk.t = 1.0; bk.speed = 1; bk.cover = PI; bk.spread = 0; bk.model = 0; bk.shift = 1; bk.bounce = 0; sfxPaper(0.5); }
+      else if (!bk.stay && t >= CLOSE_T) { bk.mode = 'closed'; const pd = bk.pending; bk.pending = null; if (pd) pd(); startOpening(); }
+    } else if (bk.mode === 'settle') {
+      bk.t += dt; const k = EZ.p3o(segT(bk.t, 0, reduceMotion ? 0.01 : 0.35)), f = bk.from;
+      bk.cover = f.cover * (1 - k); bk.spread = f.spread + (1 - f.spread) * k; bk.model = f.model + (1 - f.model) * k; bk.shift = f.shift * (1 - k);
+      if (k >= 1) bk.mode = 'open';
     }
     if (bk.mode === 'open') { bk.cover = 0; bk.spread = 1; bk.shift = 0; bk.enter = 1; bk.model = 1; bk.bounce = 0; }
     if (Math.abs(rightHalf.rotation.z - bk.cover) > 1e-6) { rightHalf.rotation.z = bk.cover; spineDirty = true; }
@@ -3414,26 +3692,79 @@ function initStage(root, BK) {
   /* ---------------------------------------------------------------
    * الكاميرا والتفاعل والسحب لتقليب الصفحات
    * ------------------------------------------------------------- */
-  const D0 = { az: 0, el: 0.9, dist: 11.8 };
-  /* حدود تدوير مريحة: تكفي لإظهار ثلاثية الأبعاد دون أن تصل لزوايا يصعب فيها قراءة النص */
-  const AZ_MAX = 0.95, EL_MIN = 0.5, EL_MAX = 1.3, DIST_MIN = 6.2, DIST_MAX = 22;
-  const view = { az: D0.az, el: D0.el, dist: D0.dist, tAz: D0.az, tEl: D0.el, tDist: D0.dist, fit: 1, fitT: 1, vAz: 0, vEl: 0, lastMove: 0 };
-  const target = V3(0, 0.65, 0.15);
+  /* «وضعية القراءة»: الكاميرا تنظر إلى الصفحتين بميل ٢٠° فقط عن عمود الصفحة (ارتفاع ٧٠°) وعدسة ٣٠°.
+     أبحاث قراءة النص المائل (Grossman وآخرون CHI 2007، Larson وآخرون CHI 2000) لا تجد أثراً يُذكر قبل ٥٥–٦٠°،
+     فنبقى بعيدين جداً عن العتبة؛ والعدسة الضيقة تقلل تشوه الأطراف. المسافة تُحسب آلياً لملء المساحة الحرة. */
+  const READ_TILT = 20 * PI / 180;
+  const D0 = { az: 0, el: PI / 2 - READ_TILT, dist: 11.8 };
+  /* حدود تدوير مريحة: تسمح بإمالة الكتاب لرؤية عمقه دون الوصول لزوايا يصعب فيها قراءة النص */
+  const AZ_MAX = 0.7, EL_MIN = 0.78, EL_MAX = 1.5, DIST_MIN = 5.2, DIST_MAX = 22;
+  const view = { az: D0.az, el: D0.el, dist: D0.dist, tAz: D0.az, tEl: D0.el, tDist: D0.dist, fit: 1, fitT: 1, vAz: 0, vEl: 0, lastMove: 0, offX: 0, offY: 0, tOffX: 0, tOffY: 0, setX: NaN, setY: NaN };
+  /* نقطة النظر: مركز سطح الصفحتين (تُنسخ مرة واحدة لنظام الخلفية الحية عند ربطه) */
+  const PAGE_Y = 0.32;
+  const target = V3(0, PAGE_Y, 0), look = target.clone(), lookT = target.clone();
+  const RC = window.BioReadingCamera;
   const par = { x: 0, y: 0, tx: 0, ty: 0 };
   const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let firstSize = true;
 
+  /* ---- ملاءمة وضعية القراءة للمساحة الحرة (تُعاد عند تغيّر المقاس/الاتجاه/اللوحات) ---- */
+  let freeRect = null, rectKey = '', focusPref = 'text', narrowView = false;
+  const _dirCam = V3(0, 0, 0), _corners = [];
+  for (let i = 0; i < 8; i++) _corners.push(V3(0, 0, 0));
+  function dirFromAzEl(az, el, out) { return out.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); }
+  function focusBounds(f) {
+    const X = HG + BW + 0.03;
+    return f === 'text' ? [-0.12, X] : f === 'model' ? [-X, 0.12] : [-X, X];
+  }
+  /* الجوال (مساحة طولية ضيقة): الصفحة النصية تملأ العرض، وزر عائم ينقل الكاميرا بنعومة إلى صفحة المجسم والعكس */
+  const focusBtn = document.createElement('button');
+  focusBtn.type = 'button'; focusBtn.className = 'bk-focus';
+  focusBtn.style.cssText = 'position:absolute;left:50%;bottom:var(--bk-focus-b,96px);transform:translateX(-50%);z-index:6;display:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(201,162,75,0.55);background:rgba(10,27,21,0.88);color:#f6efdd;font:700 14px ' + FONT + ';box-shadow:0 4px 16px rgba(0,0,0,0.3);cursor:pointer;-webkit-tap-highlight-color:transparent';
+  root.appendChild(focusBtn);
+  let focusShown = false;
+  function syncFocusBtn() {
+    const want = narrowView && bk.mode === 'open' && !(insp && insp.on) && !dv.active;
+    if (want !== focusShown) { focusShown = want; focusBtn.style.display = want ? 'block' : 'none'; }
+    if (want) {
+      const t = focusPref === 'text' ? '◀ عرض المجسم' : 'عرض النص ▶';
+      if (focusBtn.textContent !== t) focusBtn.textContent = t;
+      const b = freeRect ? Math.max(16, Math.round(freeRect.H - freeRect.y1 + 8)) : 96;
+      if (focusBtn._b !== b) { focusBtn._b = b; focusBtn.style.setProperty('--bk-focus-b', b + 'px'); }
+    }
+  }
+  focusBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  focusBtn.addEventListener('click', e => { e.stopPropagation(); focusPref = focusPref === 'text' ? 'model' : 'text'; refit(true); syncFocusBtn(); });
+  function refit(force) {
+    if (!RC) return;
+    const r = RC.measureFreeRect(root, 10), key = [r.x0, r.y0, r.x1, r.y1, r.W, r.H].map(Math.round).join(',');
+    if (!force && key === rectKey) return;
+    rectKey = key; freeRect = r;
+    narrowView = (r.x1 - r.x0) / Math.max(r.y1 - r.y0, 1) < 0.95;
+    readFocus = narrowView ? focusPref : 'spread';
+    const fb = focusBounds(readFocus), z0 = -BD / 2, z1 = BD / 2;
+    [[fb[0], 0.0, z0], [fb[1], 0.0, z0], [fb[0], 0.0, z1], [fb[1], 0.0, z1], [fb[0], PAGE_Y + 0.12, z0], [fb[1], PAGE_Y + 0.12, z0], [fb[0], PAGE_Y + 0.12, z1], [fb[1], PAGE_Y + 0.12, z1]].forEach((c, i) => _corners[i].set(c[0], c[1], c[2]));
+    lookT.set((fb[0] + fb[1]) / 2, PAGE_Y, 0);
+    dirFromAzEl(D0.az, D0.el, _dirCam);
+    const o = { fov: camera.fov, W: r.W, H: r.H, rect: r, corners: _corners, look: lookT, dirToCam: _dirCam, start: view.dist * view.fit || 12 };
+    const res = RC.fit(o);
+    view.fitT = res.dist / D0.dist; view.tOffX = res.offX; view.tOffY = res.offY;
+    if (firstSize) { view.fit = view.fitT; view.offX = view.tOffX; view.offY = view.tOffY; look.copy(lookT); firstSize = false; }
+    /* قياس الحجم الظاهر لسطر النص على الصفحة اليمنى ← ضبط مقياس الخط */
+    const ppu = RC.pxPerUnit(o, V3(W / 2, PAGE_Y, 0), res.dist);
+    metrics.ppu = ppu.z;
+    metrics.footprintDev = Math.round(W * ppu.x * renderer.getPixelRatio());
+    updateTypeScale(ppu.z);
+    if (state && state.model) applyModelPose(state.model);
+    poke();
+  }
   function resize() {
     const w = Math.max(root.clientWidth, 2), h = Math.max(root.clientHeight, 2), asp = w / h;
     renderer.setPixelRatio(dprCap(w));
     renderer.setSize(w, h, false); camera.aspect = asp;
-    view.fitT = Math.max(1, 4.4 / (Math.tan(camera.fov * PI / 360) * asp * D0.dist));
-    if (firstSize) { view.fit = view.fitT; firstSize = false; }
-    /* على الجوال الطولي تغطي لوحة الدرس النصف السفلي: نرفع إطار الكتاب للأعلى ليبقى ظاهراً */
-    if (asp < 0.9) camera.setViewOffset(w, h, 0, Math.round(h * 0.12), w, h); else camera.clearViewOffset();
-    camera.updateProjectionMatrix();
+    view.setX = NaN; camera.updateProjectionMatrix();
+    refit(true);
   }
-  resize();
   const ro = window.ResizeObserver ? new ResizeObserver(resize) : null; if (ro) ro.observe(root); window.addEventListener('resize', resize);
 
   const onRootMove = e => {
@@ -3450,7 +3781,7 @@ function initStage(root, BK) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 
   /* Drag-to-Flip بمنطقة سحب واسعة على أطراف الصفحات */
-  const edge = { id: null, dir: 0, x0: 0, y0: 0, lx: 0, lt: 0, vx: 0, amt: 0, live: false };
+  const edge = { id: null, dir: 0, x0: 0, y0: 0, lx: 0, lt: 0, vx: 0, amt: 0, live: false, close: false };
   const _po = V3(0, 0, 0), _pdv = V3(0, 0, 0), _pinv = new THREE.Matrix4();
   function pagePoint(e) {
     const r = dom.getBoundingClientRect();
@@ -3481,11 +3812,13 @@ function initStage(root, BK) {
     const btn = document.getElementById(dirv > 0 ? 'ui-next' : 'ui-prev');
     if (btn && !btn.disabled) btn.click();
   }
-  function cancelEdge() { if (edge.live) { peek.hold = false; peek.target = 0; } edge.id = null; edge.live = false; }
+  function cancelEdge() { if (edge.live) { if (edge.close) settleCover(); else { peek.hold = false; peek.target = 0; } } edge.id = null; edge.live = false; edge.close = false; }
   function finishEdge(ok) {
-    const was = edge.live, dirv = edge.dir, amt = edge.amt, vx = edge.vx;
-    edge.id = null; edge.live = false;
+    const was = edge.live, dirv = edge.dir, amt = edge.amt, vx = edge.vx, cl = edge.close;
+    edge.id = null; edge.live = false; edge.close = false;
     if (!was) return;
+    /* سحب الغلاف من الصفحة الأولى: إغلاق إن تجاوز الثلث أو كان سريعاً، وإلا يعود الغلاف */
+    if (cl) { if (ok && (amt > 0.33 || (vx > 0.3 && amt > 0.06))) closeBook(); else settleCover(); return; }
     /* الإفلات: إكمال القلبة إن تجاوزت المنتصف أو كان السحب سريعاً، وإلا تعود الورقة بنابض ناعم */
     if (ok && (amt > 0.45 || (vx > 0.3 && amt > 0.06))) {
       peek.hold = true; peek.target = Math.min(0.97, Math.max(peek.target, amt + 0.08));
@@ -3496,22 +3829,28 @@ function initStage(root, BK) {
   }
   dom.addEventListener('pointerdown', e => {
     try { dom.setPointerCapture(e.pointerId); } catch (_) { }
+    poke();
+    /* وضع الفحص يستهلك المؤشر بالكامل: لا تقليب صفحات ولا تدوير للكتاب */
+    if (insp.down(e)) { dom.style.cursor = 'grabbing'; return; }
+    if (dv.active && dv.phase === 'hold') dv.skip = true;
     if (bk.mode === 'opening' || bk.mode === 'closing') bk.speed = 3;
     if (bk.mode === 'waiting' && (e.pointerType !== 'mouse' || e.button === 0) && hitBook(e)) { bk.armed = e.pointerId; }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; view.vAz = 0; view.vEl = 0; view.lastMove = performance.now(); introAge = 99;
     if (ptrs.size === 2) { pinch = pd(); cancelEdge(); }
     dom.style.cursor = 'grabbing';
-    if (bk.mode === 'open' && ptrs.size === 1 && !flip.active && !peek.active && (e.pointerType !== 'mouse' || e.button === 0)) {
+    if (bk.mode === 'open' && !dv.active && ptrs.size === 1 && !flip.active && !peek.active && (e.pointerType !== 'mouse' || e.button === 0)) {
       const d = edgeZone(e);
-      if (d) { const pp = pagePoint(e); lead.w = pp ? clamp((pp.z + D / 2) / D, 0, 1) : 1; edge.id = e.pointerId; edge.dir = d; edge.x0 = e.clientX; edge.y0 = e.clientY; edge.lx = e.clientX; edge.lt = performance.now(); edge.vx = 0; edge.amt = 0; edge.live = false; }
+      if (d) { const pp = pagePoint(e); lead.w = pp ? clamp((pp.z + D / 2) / D, 0, 1) : 1; edge.id = e.pointerId; edge.dir = d; edge.x0 = e.clientX; edge.y0 = e.clientY; edge.lx = e.clientX; edge.lt = performance.now(); edge.vx = 0; edge.amt = 0; edge.live = false; edge.close = d < 0 && curPage === 0; }
     }
   });
   dom.addEventListener('pointermove', e => {
+    if (insp.move(e)) { poke(); return; }
     if (ptrs.size === 0) {
       if (e.pointerType !== 'mouse') return;
       if (bk.mode === 'waiting') { const h = hitBook(e); bk.hoverT = h ? 1 : 0; dom.style.cursor = h ? 'pointer' : 'grab'; return; }
-      if (!flip.active) dom.style.cursor = (bk.mode === 'open' && edgeZone(e)) ? 'ew-resize' : 'grab'; return;
+      if (!flip.active) dom.style.cursor = (bk.mode === 'open' && edgeZone(e)) ? 'ew-resize' : (bk.mode === 'open' && state.model && overModel(e) ? 'zoom-in' : 'grab'); return;
     }
+    poke();
     const p = ptrs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (edge.id === e.pointerId && ptrs.size === 1) {
@@ -3519,6 +3858,7 @@ function initStage(root, BK) {
       if (!edge.live) {
         if (Math.abs(tx) < 5 && Math.abs(ty) < 5) { moved += Math.abs(dx) + Math.abs(dy); return; }
         if (Math.abs(ty) > Math.abs(tx) * 1.25 || tx * edge.dir < 0) edge.id = null;
+        else if (edge.close) { if (bk.mode === 'open') { bk.mode = 'drag'; edge.live = true; } else edge.id = null; }
         else if (!startPeek(edge.dir)) edge.id = null; else edge.live = true;
       }
       if (edge.live) {
@@ -3527,7 +3867,8 @@ function initStage(root, BK) {
         const pp = pagePoint(e);
         if (pp) { edge.amt = clamp(Math.acos(clamp(-edge.dir * pp.x / W, -1, 1)) / PI, 0, 0.97); lead.w += (clamp((pp.z + D / 2) / D, 0, 1) - lead.w) * 0.5; }
         else edge.amt = clamp(tx * edge.dir / (dom.clientWidth * 0.45), 0, 0.97);
-        peek.target = edge.amt; moved += 8; return;
+        if (edge.close) dragCover(edge.amt); else peek.target = edge.amt;
+        moved += 8; return;
       }
     }
     if (ptrs.size === 1) {
@@ -3538,26 +3879,38 @@ function initStage(root, BK) {
     }
     else if (ptrs.size === 2) { const d = pd(); if (pinch) view.tDist = clamp(view.tDist * pinch / d, DIST_MIN, DIST_MAX); pinch = d; moved += 10; }
   });
-  function hitBook(e) {
-    const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera); return ray.intersectObject(book, true).some(h => h.object.isMesh && h.object.visible);
+  function setNdc(e) { const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
+  function hitBook(e) { setNdc(e); return ray.intersectObject(book, true).some(h => h.object.isMesh && h.object.visible); }
+  function modelHit(e) {
+    const m = state.model; if (!m || !holo.visible) return null;
+    setNdc(e);
+    return ray.intersectObject(m.fit, true).find(h => h.object.isMesh && h.object.visible && !(h.object.userData && h.object.userData.calloutLine)) || null;
   }
+  let hoverT = 0, hoverHit = false;
+  function overModel(e) { const now = performance.now(); if (now - hoverT > 90) { hoverT = now; hoverHit = !!modelHit(e); } return hoverHit; }
+  /* نقرة واحدة على جزء: تُبرز بطاقته وشرحه. نقرة مزدوجة (فأرة أو لمس) على المجسم: وضع الفحص؛ وعلى الفراغ: إعادة زاوية النظر */
+  const dbl = { t: 0, x: 0, y: 0 };
   function tap(e) {
     if (bk.mode === 'waiting') { if (bk.armed === e.pointerId && hitBook(e)) startOpening(); bk.armed = null; return; }
-    const m = state.model; if (!m) return;
-    const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObject(m.fit, true).filter(h => h.object.isMesh);
-    if (!hits.length) return;
-    let o = hits[0].object; while (o && !(o.userData && o.userData.key && o.userData.mats)) o = o.parent;
+    const now = performance.now(), isDbl = now - dbl.t < 320 && Math.hypot(e.clientX - dbl.x, e.clientY - dbl.y) < 30;
+    dbl.t = isDbl ? 0 : now; dbl.x = e.clientX; dbl.y = e.clientY;
+    const h = bk.mode === 'open' ? modelHit(e) : null;
+    if (isDbl) { if (h) insp.enter(); else resetView(); return; }
+    if (!h) return;
+    const o = partOf(h.object);
     if (o) { const k = o.userData.key; setActivePart(state.activePart === k ? 'all' : k); emit('model:part-click', { key: k, activePart: state.activePart }); }
   }
-  const endPtr = e => { if (ptrs.size === 1 && (moved < 6 || edge.live || performance.now() - view.lastMove > 90)) { view.vAz = 0; view.vEl = 0; } if (edge.id === e.pointerId) finishEdge(e.type === 'pointerup'); if (ptrs.size === 1 && moved < 6 && e.type === 'pointerup') tap(e); ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) dom.style.cursor = 'grab'; };
-  dom.addEventListener('pointerup', endPtr); dom.addEventListener('pointercancel', endPtr); dom.addEventListener('pointerleave', e => { bk.hoverT = 0; if (ptrs.has(e.pointerId) && e.buttons === 0) endPtr(e); });
-  dom.addEventListener('dblclick', () => resetView());
-  dom.addEventListener('wheel', e => { e.preventDefault(); view.tDist = clamp(view.tDist * Math.exp(e.deltaY * 0.0012), DIST_MIN, DIST_MAX); }, { passive: false });
+  const endPtr = e => {
+    if (insp.up(e)) { if (!insp.on || !insp.active) dom.style.cursor = 'grab'; return; }
+    if (ptrs.size === 1 && (moved < 6 || edge.live || performance.now() - view.lastMove > 90)) { view.vAz = 0; view.vEl = 0; }
+    if (edge.id === e.pointerId) finishEdge(e.type === 'pointerup');
+    if (ptrs.size === 1 && moved < 6 && e.type === 'pointerup') tap(e);
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = 0; if (!ptrs.size) dom.style.cursor = 'grab';
+  };
+  dom.addEventListener('pointerup', endPtr); dom.addEventListener('pointercancel', endPtr); dom.addEventListener('pointerleave', e => { bk.hoverT = 0; if ((ptrs.has(e.pointerId) || insp.on) && e.buttons === 0) endPtr(e); });
+  dom.addEventListener('wheel', e => { e.preventDefault(); poke(); if (insp.wheel(e)) return; view.tDist = clamp(view.tDist * Math.exp(e.deltaY * 0.0012), DIST_MIN, DIST_MAX); }, { passive: false });
   dom.addEventListener('contextmenu', e => e.preventDefault());
-  function resetView() { view.tAz = D0.az; view.tEl = D0.el; view.tDist = D0.dist; view.vAz = 0; view.vEl = 0; }
+  function resetView() { view.tAz = D0.az; view.tEl = D0.el; view.tDist = D0.dist; view.vAz = 0; view.vEl = 0; poke(); }
 
   /* ---------------------------------------------------------------
    * السمة
@@ -3576,8 +3929,7 @@ function initStage(root, BK) {
     edgeCapMat.color.setHex(t.edge); edgeSideMat.color.setHex(t.edge); contact.material.opacity = t.contactOp; contactBase = t.contactOp; flipShadowK = t.flipShadow; blobBase = t.blobOp;
     vigK = t.vig; pageVigMat.opacity = vigK; if (!flip.active) sheetVigMat.opacity = vigK;
     if (!skipRedraw && changed) {
-      if (!flip.active) { const old = rightTex; rightTex = makePageTexture(lastPageData); setRightMap(rightTex); if (old) old.dispose(); } else themeDirty = true;
-      drawLeftPage(lastModelName);
+      if (!flip.active) redrawPages(); else themeDirty = true;
     }
   }
   applyTheme(curTheme, true);
@@ -3613,18 +3965,21 @@ function initStage(root, BK) {
     const chapterChanged = lastChapter !== null && chapter !== lastChapter; lastChapter = chapter;
     const dir = firstPage ? 0 : (payload.dir || 0);
     const same = lastLessonKey === lessonId; lastLessonKey = lessonId;
+    curPage = payload.pageIndex || 0; poke();
+    /* تنقّل جديد أثناء الفحص: يعود المجسم فوراً إلى صفحته قبل التقليب */
+    if (!same && insp && insp.on) insp.exit(true);
+    const hadDivider = abortDivider();
     /* تبديل المحتوى فوراً (أثناء الإغلاق أو قبل أول فتح) */
     const apply = () => { turnTo(data, 0); hL = stk[0]; hR = stk[1]; pendingStack = null; applyStack(true); syncModels(payload); };
     if (firstPage) { firstPage = false; apply(); return; }
-    /* فصل جديد: يُغلق الكتاب ثم يُفتح بالمحتوى الجديد */
     /* تقليل الحركة: لا تقليب ولا إغلاق، بل تلاشٍ متقاطع قصير (0.3 ث) */
     /* تنقّل القارئ والكتاب مغلق ينتظر: نفتحه مباشرة بالمحتوى الجديد (دخول البوابة لا يفتحه) */
     const openIfWaiting = () => { if (bk.mode === 'waiting' && introDone && !stageCovered()) startOpening(); };
-    if (reduceMotion) { crossfade(apply); openIfWaiting(); return; }
+    if (reduceMotion && !chapterChanged) { crossfade(apply); openIfWaiting(); return; }
     if (bk.mode === 'closing') { bk.pending = apply; return; }
     if (bk.mode !== 'open') { apply(); openIfWaiting(); return; }
-    /* فصل جديد والكتاب مفتوح: تقليب سريع لعدة ورقات (Riffle) ثم تهبط صفحة الفصل الجديد، دون إغلاق الكتاب */
-    if (chapterChanged && !same) { const d = dir || 1; turnTo(data, d); flip.t = -0.42; startRiffle(d); }
+    /* فصل جديد والكتاب مفتوح: تقليب إلى فاصل الفصل (لوحته الزخرفية وفهرسه) ثم إلى الدرس */
+    if (chapterChanged && !same && !hadDivider) { startDivider(data, dir || 1, chapterInfo(payload)); }
     /* درس داخل الفصل نفسه: تقليب صفحة منحنية واحدة دون إغلاق الكتاب */
     else turnTo(data, same ? 0 : dir);
     if (flip.active) pendingStack = stk; else { hL = stk[0]; hR = stk[1]; applyStack(true); }
@@ -3633,11 +3988,17 @@ function initStage(root, BK) {
   });
   sub('model:command', payload => {
     payload = payload || {}; const a = payload.action, v = payload.value;
+    poke();
     switch (a) {
-      case 'explode': state.explode = typeof v === 'boolean' ? v : !state.explode; emitState(); break;
-      case 'xray': state.xray = typeof v === 'boolean' ? v : !state.xray; emitState(); break;
+      case 'explode': setExplode(typeof v === 'boolean' ? v : undefined); break;
+      case 'inspect': if (v === false) insp.exit(); else if (bk.mode === 'open' && state.model) insp.enter(); break;
+      case 'labels': setLabels(typeof v === 'boolean' ? v : undefined); break;
       case 'rotate': state.rotate = typeof v === 'boolean' ? v : !state.rotate; emitState(); break;
-      case 'reset': state.explode = false; state.xray = false; state.rotate = false; state.activePart = 'all'; pivot.rotation.y = 0; resetView(); emitState(); break;
+      case 'reset':
+        state.rotate = false; state.activePart = 'all'; pivot.rotation.set(0, 0, 0); resetView();
+        if (state.model && state.model.ex) { state.explode = false; state.model.ex.set(false); }
+        if (insp.on) insp.exit();
+        emitState(); break;
       case 'mute': setMuted(typeof v === 'boolean' ? v : !sfx.muted); break;
       case 'select-part': setActivePart(v); break;
       case 'switch-model': {
@@ -3645,8 +4006,15 @@ function initStage(root, BK) {
         if (known(k)) { if (!state.modelList.some(o => o.key === k)) state.modelList.push({ key: k, name: MODELS[k].name }); state.keepRotate = true; showModel(k); }
         break;
       }
+      case 'focus': if (v === 'text' || v === 'model') { focusPref = v; refit(true); } break;
       default: break;
     }
+  });
+  /* إغلاق الكتاب وفتحه (زر «إغلاق الكتاب» يظهر مكان «السابق» في الصفحة الأولى فقط) */
+  sub('book:command', payload => {
+    const a = payload && payload.action; poke();
+    if (a === 'close') { if (curPage === 0) closeBook(); }
+    else if (a === 'open') { if (bk.mode === 'waiting') startOpening(); }
   });
   sub('stage:snapshot', payload => {
     if (bgSys) bgSys.render(); else renderer.render(scene, camera);
@@ -3659,16 +4027,21 @@ function initStage(root, BK) {
   sub('theme:change', payload => applyTheme((payload && payload.theme) || themeOf(), false));
   sub('audio:mute', payload => setMuted(payload && typeof payload.muted === 'boolean' ? payload.muted : !sfx.muted));
 
+  /* الخط العربي: لا نعتمد على رسم أولي بخط بديل — نعيد رسم كل خامات النص حين يكتمل تحميل الخط */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
-    if (flip.active) return;
-    const old = rightTex; rightTex = makePageTexture(lastPageData); setRightMap(rightTex); if (old) old.dispose();
+    if (destroyed) return;
+    if (flip.active) { themeDirty = true; return; }
+    redrawPages();
+    if (state.model) { const k = state.modelKey; state.modelList = state.modelList.slice(); showModel(k); }
   });
 
   /* ---------------------------------------------------------------
    * حلقة الرسم
    * ------------------------------------------------------------- */
   let bgSys = null;
-  const clock = new THREE.Clock(); let rotV = 0, raf = 0, destroyed = false, coveredFor = 0, portalEl = null, introDone = false, introAge = 99;
+  const clock = new THREE.Clock(); let rotV = 0, raf = 0, destroyed = false, coveredFor = 0, portalEl = null, introDone = false, introAge = 99, calmK = 1;
+  let sceneBusy = true, refitAcc = 0, idleFrames = 0, lastBookMode = '';
+  const drawMain = () => { if (bgSys) bgSys.render(); else renderer.render(scene, camera); };
   /* الأداء: لا رسم أثناء تغطية البوابة الرئيسية للمسرح بالكامل */
   function stageCovered() {
     if (!portalEl || !portalEl.isConnected) portalEl = document.getElementById('bio-portal-root');
@@ -3687,6 +4060,12 @@ function initStage(root, BK) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
     if (stageCovered()) { coveredFor += dt; if (coveredFor > 0.6) return; } else coveredFor = 0;
+    /* المساحة الحرة قد تتغير دون تغيير المقاس (تصغير اللوحة/إخفاؤها/وضع العرض): فحص خفيف ~٣ مرات في الثانية */
+    refitAcc += dt; if (refitAcc > 0.33) { refitAcc = 0; refit(false); }
+    /* الرسم عند الطلب: فقط حين تكون «خلفية الفصل الحية» متوقفة (أو غير متاحة) والمشهد ساكن منذ ١٫٥ ث.
+       مع الخلفية الحية مفعّلة والتبويب ظاهر تستمر الحلقة دائماً كي لا تتجمد الخلفية. */
+    const liveBg = bgSys ? !!(bgSys.liveWanted && bgSys.liveWanted()) : bgSys === null;
+    if (!liveBg && !sceneBusy && performance.now() - lastPoke > 1500 && introDone) { idleFrames++; return; }
     /* دخول سينمائي عند أول ظهور للكتاب: الكاميرا تهبط وتقترب بنعومة إلى زاوية القراءة */
     if (!introDone && !coveredFor) { introDone = true; startWaiting(); if (!reduceMotion) { view.dist = view.tDist * 1.1; view.el = Math.min(EL_MAX, view.tEl + 0.08); introAge = 0; } }
     if (introAge < 9) introAge += dt;
@@ -3698,47 +4077,93 @@ function initStage(root, BK) {
     }
     const k = 1 - Math.exp(-dt * (introAge < 2 ? 2.4 : 8.5));
     view.az += (view.tAz - view.az) * k; view.el += (view.tEl - view.el) * k; view.dist += (view.tDist - view.dist) * k;
-    view.fit += (view.fitT - view.fit) * (1 - Math.exp(-dt * 5));
+    const kf = 1 - Math.exp(-dt * 5);
+    view.fit += (view.fitT - view.fit) * kf; view.offX += (view.tOffX - view.offX) * kf; view.offY += (view.tOffY - view.offY) * kf;
+    look.lerp(lookT, kf);
+    /* إزاحة مركز الإسقاط لتوسيط الكتاب في المساحة الحرة (بين الأشرطة واللوحة) */
+    if (Math.abs(view.offX - view.setX) > 0.05 || Math.abs(view.offY - view.setY) > 0.05 || !(view.setX === view.setX)) {
+      view.setX = view.offX; view.setY = view.offY;
+      const w = Math.max(root.clientWidth, 2), h = Math.max(root.clientHeight, 2);
+      camera.setViewOffset(w, h, view.offX, view.offY, w, h); camera.updateProjectionMatrix();
+    }
     const pk = 1 - Math.exp(-dt * 2.6), drag = ptrs.size > 0;
     par.x += ((drag ? 0 : par.tx) - par.x) * pk; par.y += ((drag ? 0 : par.ty) - par.y) * pk;
-    const d = view.dist * view.fit, sway = reduceMotion ? 0 : Math.sin(t * 0.35) * 0.018;
-    const caz = view.az + sway + par.x * 0.04, cel = clamp(view.el - par.y * 0.025, EL_MIN - 0.06, EL_MAX + 0.06);
-    camera.position.set(target.x + d * Math.sin(caz) * Math.cos(cel), target.y + d * Math.sin(cel), target.z + d * Math.cos(caz) * Math.cos(cel));
-    camera.lookAt(target);
+    /* في وضعية القراءة (كتاب مفتوح ساكن) يكاد التمايل يختفي حتى لا «تسبح» الحروف تحت العين */
+    calmK += ((bk.mode === 'open' ? 0.18 : 1) - calmK) * (1 - Math.exp(-dt * 2)); const calm = calmK;
+    const d = view.dist * view.fit, sway = reduceMotion ? 0 : Math.sin(t * 0.35) * 0.018 * calm;
+    const caz = view.az + sway + par.x * 0.04 * calm, cel = clamp(view.el - par.y * 0.025 * calm, EL_MIN - 0.06, EL_MAX + 0.06);
+    camera.position.set(look.x + d * Math.sin(caz) * Math.cos(cel), look.y + d * Math.sin(cel), look.z + d * Math.cos(caz) * Math.cos(cel));
+    camera.lookAt(look);
 
     updateBook(dt);
-    const bob = reduceMotion ? 0 : Math.sin(t * 0.9), en = 1 - bk.enter;
+    const bob = reduceMotion ? 0 : Math.sin(t * 0.9) * calm, en = 1 - bk.enter;
     book.position.set(bk.shift * W / 2, bob * 0.045 + 0.08 + en * 0.25 - bk.bounce + bk.hover * 0.07, en * -0.6);
     book.rotation.y = en * 0.314 - bk.hover * 0.035; book.scale.setScalar(0.94 + 0.06 * bk.enter);
     /* تمايل خفيف جداً + ميلان بسيط يتفاعل مع اندفاع الورقة أثناء التقليب */
     const flipPush = flip.active ? flip.dir * Math.sin(PI * clamp(flip.t, 0, 1)) * 0.006 : 0;
-    book.rotation.z += ((reduceMotion ? 0 : Math.sin(t * 0.55) * 0.0035) + flipPush - book.rotation.z) * (1 - Math.exp(-dt * 6));
-    book.rotation.x = reduceMotion ? 0 : Math.sin(t * 0.42 + 1.3) * 0.0025;
+    book.rotation.z += ((reduceMotion ? 0 : Math.sin(t * 0.55) * 0.0035 * calm) + flipPush - book.rotation.z) * (1 - Math.exp(-dt * 6));
+    book.rotation.x = reduceMotion ? 0 : Math.sin(t * 0.42 + 1.3) * 0.0025 * calm;
     shadow.scale.set(1.06 * (1 - bob * 0.015), 0.76 * (1 - bob * 0.015), 1);
     contact.scale.set((1 + bob * 0.03) * lerp(0.53, 1, 1 - bk.shift), 1 + bob * 0.03, 1); contact.position.z = book.position.z; contact.material.opacity = contactBase * (1 - bob * 0.18) * (0.35 + 0.65 * bk.enter);
     updateFlip(dt); updatePeek(dt); updateFlipShadow();
+    const dvBusy = updateDivider(dt);
+    syncFocusBtn();
+    if (bk.mode !== lastBookMode) { lastBookMode = bk.mode; emit('book:state', { mode: bk.mode === 'drag' || bk.mode === 'settle' ? 'open' : bk.mode, page: curPage }); }
 
     if (spineDirty) updateSpine();
     holoBase.position.y = hL + prof(W * MODEL_D) + 0.004;
-    const flipMask = rif.t >= 0 ? 1 : flip.active ? Math.sin(PI * clamp(flip.t, 0, 1)) : (peek.active ? clamp(peek.p * 2.2, 0, 1) : 0);
-    const hs = lerp(holo.scale.x, (1 - flipMask * 0.92) * (0.9 + 0.1 * bk.model), 1 - Math.exp(-dt * 14)), mk = bk.model;
+    const dvHide = dv.active || dv.out || dv.left;
+    const flipMask = (rif.t >= 0 || dvHide) ? 1 : flip.active ? Math.sin(PI * clamp(flip.t, 0, 1)) : (peek.active ? clamp(peek.p * 2.2, 0, 1) : 0);
+    const hs = lerp(holo.scale.x, dvHide ? 0 : (1 - flipMask * 0.92) * (0.9 + 0.1 * bk.model), 1 - Math.exp(-dt * 14)), mk = bk.model;
     holo.scale.setScalar(hs); holo.position.y = (1 - mk) * 0.04;
     holo.visible = mk > 0.02 && hs > 0.05;
-    blobMat.opacity = state.model ? blobBase * blobK * mk * clamp((hs - 0.1) / 0.9, 0, 1) : 0;
+    blobMat.opacity = state.model ? blobBase * blobK * mk * clamp((hs - 0.1) / 0.9, 0, 1) * (1 - insp.k) : 0;
 
-    /* الدوران التلقائي يتوقف مؤقتاً أثناء السحب ثم يستأنف بتسارع ناعم، ويتوقف فوراً عند إطفائه */
-    if (!state.rotate) rotV = 0; else rotV += ((ptrs.size ? 0 : 0.52) - rotV) * (1 - Math.exp(-dt * (ptrs.size ? 14 : 2.2)));
+    /* وضع الفحص: يخرج تلقائياً إن أُغلق الكتاب أو غُطّي المسرح */
+    if (insp.on && (coveredFor || (bk.mode !== 'open' && bk.mode !== 'drag'))) insp.exit(true);
+    const inspBusy = insp.update(dt);
+    /* الدوران التلقائي يتوقف مؤقتاً أثناء السحب ثم يستأنف بتسارع ناعم، ويتوقف فوراً عند إطفائه (ومعطّل أثناء الفحص) */
+    if (!state.rotate || insp.on) rotV = 0; else rotV += ((ptrs.size ? 0 : 0.52) - rotV) * (1 - Math.exp(-dt * (ptrs.size ? 14 : 2.2)));
     if (state.model && rotV > 1e-4) pivot.rotation.y += dt * rotV;
-    updateModel(dt);
+    const modelBusy = updateModel(dt);
     /* خلفية الفصل الحية: bgScene أولاً ثم clearDepth ثم المشهد الرئيسي (js/background/BackgroundSystem.js) */
     if (bgSys === null && window.BioBackground) bgSys = window.BioBackground.attach({ renderer, scene, camera, book, BK, target, defaultEl: D0.el }) || false;
-    if (bgSys) bgSys.render(); else renderer.render(scene, camera);
-    updateCallouts(holo.visible && bk.model > 0.9 && flipMask < 0.05 && hs > 0.9 && !coveredFor);
+    insp.render(drawMain);
+    const labVis = insp.on ? (insp.active && insp.k > 0.9) : (holo.visible && bk.model > 0.9 && flipMask < 0.05 && hs > 0.9 && !coveredFor && bk.mode === 'open');
+    updateCallouts(labVis, dt);
+    /* هل ما زال شيء يتحرك؟ (لقرار الرسم عند الطلب في الإطار القادم) */
+    sceneBusy = !!(dvBusy || inspBusy || modelBusy || rotV > 1e-4 || flip.active || peek.active || rif.t >= 0 || ptrs.size || introAge < 3 ||
+      (bk.mode !== 'open' && bk.mode !== 'waiting') || Math.abs(view.az - view.tAz) + Math.abs(view.el - view.tEl) + Math.abs(view.dist - view.tDist) > 1e-4 ||
+      Math.abs(view.fit - view.fitT) > 1e-4 || Math.abs(view.offX - view.tOffX) + Math.abs(view.offY - view.tOffY) > 0.05 || Math.abs(view.vAz) + Math.abs(view.vEl) > 1e-3 || Math.abs(bk.hover - bk.hoverT) > 1e-3);
   }
-  frame();
 
+  /* ---------------------------------------------------------------
+   * وضع الفحص (js/book3d/inspection-mode.js)
+   * ------------------------------------------------------------- */
+  insp = window.BioInspection ? window.BioInspection.create({
+    camera: camera, renderer: renderer, scene: scene, root: root, pivot: pivot, look: look, font: FONT, reduceMotion: reduceMotion,
+    lights: { hemi: hemi, key: key, fill: fill, rim: rim },
+    getModel: () => state.model, getExplode: () => state.model && state.model.ex,
+    modelRadius: () => { const m = state.model; if (!m) return 1; return (m.ex ? m.ex.radius() : m.size.length() / 2) * m.fit.scale.x; },
+    modelCenter: out => { const m = state.model; if (!m) return out.set(0, 0, 0); if (m.ex) m.ex.center(out); else m.restBox.getCenter(out); return out.add(m.root.position).multiplyScalar(m.fit.scale.x); },
+    freeRect: () => freeRect, labelsOn: () => labelsOn, poke: poke,
+    /* مساحة تُحجز على كل جانب لعمود البطاقات الخارجية حتى لا يزاحمها المجسم في الشاشات الضيقة */
+    labelReserve: () => { const m = state.model; if (!labelsOn || !m || m.reg.labelMode !== 'leader' || !callouts.length) return 0; let aw = 0; callouts.forEach(c => { aw += c.w || 96; }); return aw / callouts.length + 34; },
+    actions: { explode: () => setExplode(), labels: () => setLabels() },
+    onChange: on => {
+      state.inspect = on;
+      if (!on && state.explode) { state.explode = false; if (state.model && state.model.ex) state.model.ex.set(false); }
+      callouts.forEach(c => { c.w = 0; c.dx = NaN; }); coSplit = null;
+      emitState(); poke();
+    },
+    onExited: () => { poke(); },
+    onPartTap: obj => { const o = partOf(obj); if (o) { const k = o.userData.key; setActivePart(state.activePart === k ? 'all' : k); emit('model:part-click', { key: k, activePart: state.activePart }); } }
+  }) : { on: false, active: false, k: 0, animating: () => false, enter() { }, exit() { }, update: () => false, render: f => f(), syncHud() { }, down: () => false, move: () => false, up: () => false, wheel: () => false, dispose() { } };
+
+  resize();
+  frame();
   window.BioStage3D.destroy = function () {
-    destroyed = true; cancelAnimationFrame(raf); clearTimeout(fadeT); if (hint.parentNode) hint.parentNode.removeChild(hint); clearCallouts(); if (coLayer.parentNode) coLayer.parentNode.removeChild(coLayer); document.removeEventListener('visibilitychange', onVisibility); offs.forEach(f => { try { f(); } catch (_) { } });
+    destroyed = true; cancelAnimationFrame(raf); clearTimeout(fadeT); if (typeTimer) clearTimeout(typeTimer); insp.dispose(); if (hint.parentNode) hint.parentNode.removeChild(hint); clearCallouts(); if (coLayer.parentNode) coLayer.parentNode.removeChild(coLayer); if (focusBtn.parentNode) focusBtn.parentNode.removeChild(focusBtn); document.removeEventListener('visibilitychange', onVisibility); offs.forEach(f => { try { f(); } catch (_) { } });
     if (ro) ro.disconnect(); window.removeEventListener('resize', resize);
     root.removeEventListener('pointermove', onRootMove); root.removeEventListener('pointerleave', onRootLeave);
     if (themeObs) themeObs.disconnect(); sfxDetach(); if (peek.timer) clearTimeout(peek.timer);
@@ -3754,6 +4179,11 @@ function initStage(root, BK) {
     renderer.dispose(); if (dom.parentNode) dom.parentNode.removeChild(dom);
   };
   window.BioStage3D.state = state;
+  window.BioStage3D.inspect = { enter: () => insp.enter(), exit: () => insp.exit(), isOn: () => insp.on };
+  window.BioStage3D.book = { close: closeBook, open: () => { if (bk.mode === 'waiting') startOpening(); }, mode: () => bk.mode };
+  /* قياسات للتحقق (حجم المتن الظاهر بالبكسل، الميل، دقة الخامة، عدادات GPU) */
+  window.BioStage3D.metrics = () => Object.assign({}, metrics, { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, idleFrames: idleFrames, labels: callouts.length, labelMode: state.model ? state.model.reg.labelMode : '' });
+  window.BioStage3D.debug = { callouts: () => callouts.map(c => ({ key: c.key, sx: c.sx, sy: c.sy, x: c.dx, y: c.dy, w: c.w, h: c.h, side: c.side, occ: c.occ })), split: () => coSplit, freeRect: () => freeRect, dv: () => ({ active: dv.active, phase: dv.phase, left: dv.left }), flip: () => flip.active };
   window.BioStage3D.sound = { setMuted: setMuted, toggleMute: () => setMuted(!sfx.muted), isMuted: () => sfx.muted };
 }
 
