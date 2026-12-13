@@ -48,6 +48,9 @@
     exploded: false,
     xray: false,
     model: { modelKey: null, modelKeys: [], parts: [], activePart: null },
+    labelMode: (function () { var v = lsGet("ahyaa1.labelMode"); return v === "inline" || v === "hidden" ? v : "arrows"; })(),
+    inspect: false,
+    bookMode: "",
     quiz: {},
     present: false,
     draw: false,
@@ -60,7 +63,7 @@
       "model-title", "model-switch", "model-parts", "part-info", "quiz-root", "sim-empty",
       "pager", "prev", "next", "lesson-select", "progress", "progress-fill", "page-num",
       "scrim", "drawer", "drawer-body", "reader", "reader-body", "search", "search-input", "search-results",
-      "draw-canvas", "draw-bar", "draw-size", "draw-eraser", "present-pill", "pp-num",
+      "draw-canvas", "draw-bar", "draw-size", "draw-eraser", "present-pill", "pp-num", "close-book", "selftest-hint",
       "toast", "loader", "loader-text", "loader-retry", "theme-ic"
     ].forEach(function (id) { el[id] = g("ui-" + id); });
   }
@@ -139,6 +142,7 @@
     el.next.disabled = S.idx >= total - 1;
     g("ui-pp-prev").disabled = el.prev.disabled;
     g("ui-pp-next").disabled = el.next.disabled;
+    updateCloseBook();
 
     renderQuiz();
     if (!el.reader.hidden) renderReader();
@@ -157,6 +161,14 @@
     });
     if (cur !== -1) html += "</optgroup>";
     el["lesson-select"].innerHTML = html;
+  }
+
+  /* «إغلاق الكتاب»: يظهر مكان «السابق» فقط عندما يكون الكتاب مفتوحاً على الصفحة الأولى */
+  function updateCloseBook() {
+    if (!el["close-book"]) return;
+    var on = S.idx === 0 && S.bookMode === "open";
+    el["close-book"].hidden = !on;
+    el.prev.hidden = on;
   }
 
   /* ------------------------------ التبويبات ------------------------------ */
@@ -219,10 +231,12 @@
       ? ((p && p.view.modelTitle) || "المجسم ثلاثي الأبعاد")
       : "لا يوجد مجسم لهذا الدرس";
 
+    var multi = S.model.parts.length > 1;
     $$("[data-model-action]").forEach(function (b) {
       var a = b.dataset.modelAction;
       b.disabled = !has;
-      if (a === "explode") b.setAttribute("aria-pressed", String(S.exploded));
+      if (a === "explode") { b.disabled = !has || !multi; b.setAttribute("aria-pressed", String(S.exploded)); }
+      if (a === "inspect") b.setAttribute("aria-pressed", String(S.inspect));
       if (a === "xray") b.setAttribute("aria-pressed", String(S.xray));
       if (a === "rotate") {
         /* مفتاح «دوران تلقائي»: مضغوط = يعمل، والافتراضي متوقف */
@@ -231,6 +245,15 @@
         b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>دوران تلقائي</span>';
       }
     });
+
+    /* نمط التسميات (أسهم خارجية / على المجسم / مخفية = اختبر نفسك) */
+    $$("[data-label-mode]").forEach(function (b) {
+      var on = b.dataset.labelMode === S.labelMode;
+      b.setAttribute("aria-checked", String(on));
+      b.tabIndex = on ? 0 : -1;
+      b.disabled = !has;
+    });
+    if (el["selftest-hint"]) el["selftest-hint"].hidden = !(has && S.labelMode === "hidden");
 
     /* تبديل المجسمات */
     var keys = S.model.modelKeys || [];
@@ -284,10 +307,18 @@
       if (a === "explode") { S.exploded = !S.exploded; modelCommand("explode", S.exploded); }
       else if (a === "xray") { S.xray = !S.xray; modelCommand("xray", S.xray); }
       else if (a === "rotate") { S.rotating = !S.rotating; modelCommand("rotate", S.rotating); }
+      else if (a === "inspect") { modelCommand("inspect", true); }
       else if (a === "reset") {
         S.rotating = false; S.exploded = false; S.xray = false; S.model.activePart = null;
         modelCommand("reset", null);
       }
+      renderModel();
+      return;
+    }
+    var lm = e.target.closest("[data-label-mode]");
+    if (lm && !lm.disabled) {
+      S.labelMode = lm.dataset.labelMode;
+      modelCommand("labels", S.labelMode);
       renderModel();
       return;
     }
@@ -646,16 +677,6 @@
     } catch (e) { toast("تعذّر تفعيل ملء الشاشة"); }
   }
 
-  function snapshot() {
-    var p = curPage();
-    var d = new Date();
-    function z(n) { return n < 10 ? "0" + n : "" + n; }
-    var stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "-" + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds());
-    var id = p ? String(p.lesson.id).replace(/[^\w\u0600-\u06FF-]+/g, "_") : "stage";
-    B.emit("stage:snapshot", { filename: "biology-ksa-" + id + "-" + stamp + ".png" });
-    toast("جارٍ التقاط لقطة من المسرح…", 1800);
-  }
-
   /* ------------------------------ الإغلاق بـ Esc ------------------------------ */
 
   function closeTopmost() {
@@ -680,7 +701,6 @@
     g("ui-btn-reader").addEventListener("click", openReader);
     g("ui-btn-draw").addEventListener("click", function () { setDraw(!S.draw); });
     g("ui-btn-present").addEventListener("click", function () { setPresent(!S.present); });
-    g("ui-btn-snap").addEventListener("click", snapshot);
     g("ui-btn-full").addEventListener("click", toggleFull);
     g("ui-btn-theme").addEventListener("click", function () { applyTheme(S.theme === "dark" ? "light" : "dark"); });
     g("ui-btn-search").addEventListener("click", openSearch);
@@ -688,6 +708,7 @@
 
     el.prev.addEventListener("click", prev);
     el.next.addEventListener("click", next);
+    el["close-book"].addEventListener("click", function () { B.emit("book:command", { action: "close" }); });
     g("ui-pp-prev").addEventListener("click", prev);
     g("ui-pp-next").addEventListener("click", next);
     g("ui-pp-draw").addEventListener("click", function () { setDraw(!S.draw); });
@@ -798,6 +819,7 @@
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (!el.search.hidden) return;
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && portalVisible()) return;
       if (e.key === "ArrowLeft") { e.preventDefault(); next(); }        /* في الواجهة العربية اليسار = التالي */
       else if (e.key === "ArrowRight") { e.preventDefault(); prev(); }
       else if (e.key === "/" && !portalVisible()) { e.preventDefault(); openSearch(); }
@@ -809,6 +831,16 @@
       var i = id ? D.findPageIndex(id) : -1;
       if (i >= 0 && i !== S.idx) goTo(i);
     });
+
+    /* مزامنة حالة المجسم مع شريط أدوات الفحص (تفكيك/دوران/نمط التسميات/وضع الفحص) */
+    B.on("model:state", function (d) {
+      if (!d) return;
+      S.exploded = !!d.explode; S.rotating = !!d.rotate; S.xray = !!d.xray; S.inspect = !!d.inspect;
+      if (d.labelMode) S.labelMode = d.labelMode;
+      if (d.activePart !== undefined) S.model.activePart = d.activePart === "all" ? null : d.activePart;
+      renderModel();
+    });
+    B.on("book:state", function (d) { S.bookMode = (d && d.mode) || ""; updateCloseBook(); });
 
     /* أحداث المجسم القادمة من مطور الـ 3D */
     B.on("model:parts-ready", function (d) {
