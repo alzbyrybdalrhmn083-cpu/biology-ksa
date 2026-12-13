@@ -6,3 +6,4 @@ wrangler.jsonc
 .gitattributes
 .wrangler
 node_modules
+tests
