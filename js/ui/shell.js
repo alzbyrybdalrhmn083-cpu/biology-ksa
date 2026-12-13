@@ -46,7 +46,10 @@
     tab: "sim",
     rotating: false,
     exploded: false,
-    xray: false,
+    labels: lsGet("bioksa:labels") !== "0",
+    inspect: false,
+    canExplode: false,
+    bookMode: "",
     model: { modelKey: null, modelKeys: [], parts: [], activePart: null },
     quiz: {},
     present: false,
@@ -60,7 +63,7 @@
       "model-title", "model-switch", "model-parts", "part-info", "quiz-root", "sim-empty",
       "pager", "prev", "next", "lesson-select", "progress", "progress-fill", "page-num",
       "scrim", "drawer", "drawer-body", "reader", "reader-body", "search", "search-input", "search-results",
-      "draw-canvas", "draw-bar", "draw-size", "draw-eraser", "present-pill", "pp-num",
+      "draw-canvas", "draw-bar", "draw-size", "draw-eraser", "present-pill", "pp-num", "close-book", "labels-switch",
       "toast", "loader", "loader-text", "loader-retry", "theme-ic"
     ].forEach(function (id) { el[id] = g("ui-" + id); });
   }
@@ -139,6 +142,7 @@
     el.next.disabled = S.idx >= total - 1;
     g("ui-pp-prev").disabled = el.prev.disabled;
     g("ui-pp-next").disabled = el.next.disabled;
+    updateCloseBook();
 
     renderQuiz();
     if (!el.reader.hidden) renderReader();
@@ -157,6 +161,14 @@
     });
     if (cur !== -1) html += "</optgroup>";
     el["lesson-select"].innerHTML = html;
+  }
+
+  /* «إغلاق الكتاب»: يحل مكان «السابق» فقط عندما يكون الكتاب مفتوحاً على الصفحة الأولى */
+  function updateCloseBook() {
+    if (!el["close-book"]) return;
+    var on = S.idx === 0 && S.bookMode === "open";
+    el["close-book"].hidden = !on;
+    el.prev.hidden = on;
   }
 
   /* ------------------------------ التبويبات ------------------------------ */
@@ -206,7 +218,7 @@
   }
 
   function resetModelUI() {
-    S.rotating = false; S.exploded = false; S.xray = false;
+    S.rotating = false; S.exploded = false; S.inspect = false;
     S.model = { modelKey: null, modelKeys: [], parts: [], activePart: null };
     renderModel();
   }
@@ -222,8 +234,8 @@
     $$("[data-model-action]").forEach(function (b) {
       var a = b.dataset.modelAction;
       b.disabled = !has;
-      if (a === "explode") b.setAttribute("aria-pressed", String(S.exploded));
-      if (a === "xray") b.setAttribute("aria-pressed", String(S.xray));
+      if (a === "explode") { b.disabled = !has || !S.canExplode; b.setAttribute("aria-pressed", String(S.exploded)); }
+      if (a === "inspect") b.setAttribute("aria-pressed", String(S.inspect));
       if (a === "rotate") {
         /* مفتاح «دوران تلقائي»: مضغوط = يعمل، والافتراضي متوقف */
         b.setAttribute("aria-pressed", String(S.rotating));
@@ -231,6 +243,13 @@
         b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>دوران تلقائي</span>';
       }
     });
+
+    /* مفتاح «إظهار التسميات» (يتزامن مع الاختصار L) */
+    if (el["labels-switch"]) {
+      el["labels-switch"].setAttribute("aria-checked", String(S.labels));
+      el["labels-switch"].classList.toggle("is-on", S.labels);
+      el["labels-switch"].disabled = !has;
+    }
 
     /* تبديل المجسمات */
     var keys = S.model.modelKeys || [];
@@ -276,16 +295,21 @@
   function modelCommand(action, value) {
     B.emit("model:command", { action: action, value: value });
   }
+  function toggleLabels() {
+    S.labels = !S.labels; lsSet("bioksa:labels", S.labels ? "1" : "0");
+    modelCommand("labels", S.labels); renderModel();
+    toast(S.labels ? "إظهار التسميات" : "إخفاء التسميات", 1200);
+  }
 
   function onModelClick(e) {
     var btn = e.target.closest("[data-model-action]");
     if (btn && !btn.disabled) {
       var a = btn.dataset.modelAction;
       if (a === "explode") { S.exploded = !S.exploded; modelCommand("explode", S.exploded); }
-      else if (a === "xray") { S.xray = !S.xray; modelCommand("xray", S.xray); }
+      else if (a === "inspect") { modelCommand("inspect", !S.inspect); }
       else if (a === "rotate") { S.rotating = !S.rotating; modelCommand("rotate", S.rotating); }
       else if (a === "reset") {
-        S.rotating = false; S.exploded = false; S.xray = false; S.model.activePart = null;
+        S.rotating = false; S.exploded = false; S.model.activePart = null;
         modelCommand("reset", null);
       }
       renderModel();
@@ -688,6 +712,8 @@
 
     el.prev.addEventListener("click", prev);
     el.next.addEventListener("click", next);
+    el["close-book"].addEventListener("click", function () { B.emit("book:command", { action: "close" }); });
+    el["labels-switch"].addEventListener("click", function () { toggleLabels(); });
     g("ui-pp-prev").addEventListener("click", prev);
     g("ui-pp-next").addEventListener("click", next);
     g("ui-pp-draw").addEventListener("click", function () { setDraw(!S.draw); });
@@ -798,6 +824,7 @@
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (!el.search.hidden) return;
+      if ((e.key === "l" || e.key === "L" || e.key === "م") && !portalVisible()) { e.preventDefault(); toggleLabels(); return; }
       if (e.key === "ArrowLeft") { e.preventDefault(); next(); }        /* في الواجهة العربية اليسار = التالي */
       else if (e.key === "ArrowRight") { e.preventDefault(); prev(); }
       else if (e.key === "/" && !portalVisible()) { e.preventDefault(); openSearch(); }
@@ -810,9 +837,20 @@
       if (i >= 0 && i !== S.idx) goTo(i);
     });
 
+    /* مزامنة حالة المجسم (تفكيك/دوران/تسميات/فحص) والكتاب (مفتوح/مغلق) */
+    B.on("model:state", function (d) {
+      if (!d) return;
+      S.exploded = !!d.explode; S.rotating = !!d.rotate; S.inspect = !!d.inspect; S.canExplode = !!d.canExplode;
+      if (typeof d.labels === "boolean") { S.labels = d.labels; lsSet("bioksa:labels", S.labels ? "1" : "0"); }
+      if (d.activePart !== undefined) S.model.activePart = d.activePart === "all" ? null : d.activePart;
+      renderModel();
+    });
+    B.on("book:state", function (d) { S.bookMode = (d && d.mode) || ""; updateCloseBook(); });
+
     /* أحداث المجسم القادمة من مطور الـ 3D */
     B.on("model:parts-ready", function (d) {
       d = d || {};
+      S.canExplode = !!d.canExplode;
       S.model = {
         modelKey: d.modelKey != null ? d.modelKey : null,
         modelKeys: Array.isArray(d.modelKeys) ? d.modelKeys : [],
@@ -861,6 +899,8 @@
     bind();
     measureTop();
     setTab("sim");
+    /* الجوال: تبدأ اللوحة مصغّرة حتى تأخذ صفحة القراءة المساحة كاملة (تُكبَّر بلمسة) */
+    if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) setMin(true);
     renderModel();
     boot();
   }

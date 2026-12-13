@@ -121,10 +121,16 @@
       <section class="ui-pane" id="ui-pane-model" role="tabpanel" aria-labelledby="ui-tab-model" hidden>
         <div class="ui-model-title" id="ui-model-title">المجسم ثلاثي الأبعاد</div>
         <div class="ui-model-controls">
-          <button type="button" class="ui-btn" data-model-action="explode" aria-pressed="false">تفكيك</button>
-          <button type="button" class="ui-btn" data-model-action="xray" aria-pressed="false">أشعة</button>
+          <button type="button" class="ui-btn ui-inspect-btn" data-model-action="inspect" aria-pressed="false" title="فحص المجسم عن قرب (أو انقر مرتين على المجسم)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg><span>فحص المجسم</span></button>
+          <button type="button" class="ui-btn" data-model-action="explode" aria-pressed="false" title="تفكيك المجسم إلى طبقاته داخل وضع الفحص"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span>تفكيك</span></button>
           <button type="button" class="ui-btn" data-model-action="rotate" aria-pressed="false" title="تشغيل الدوران التلقائي للمجسم"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg><span>دوران تلقائي</span></button>
           <button type="button" class="ui-btn" data-model-action="reset">إعادة الضبط</button>
+        </div>
+        <div class="ui-labels-row">
+          <span class="ui-labels-label" id="ui-labels-label">إظهار التسميات <kbd>L</kbd></span>
+          <button type="button" class="ui-switch is-on" id="ui-labels-switch" role="switch" aria-checked="true" aria-labelledby="ui-labels-label">
+            <span class="ui-switch-knob" aria-hidden="true"></span>
+          </button>
         </div>
         <div class="ui-model-switch" id="ui-model-switch" hidden></div>
         <div class="ui-model-parts" id="ui-model-parts"></div>
@@ -152,6 +158,9 @@
 
   <!-- الشريط السفلي لتقليب الصفحات -->
   <nav class="ui-pager ui-glass" id="ui-pager" aria-label="التنقل بين الدروس">
+    <button type="button" class="ui-btn ui-pager-btn ui-close-book" id="ui-close-book" hidden aria-label="إغلاق الكتاب" title="إغلاق الكتاب (أو اسحب طرف الصفحة اليمنى نحو الكعب)">
+      <svg class="ui-ic"><use href="#i-book"/></svg><span class="ui-pager-text">إغلاق الكتاب</span>
+    </button>
     <button type="button" class="ui-btn ui-pager-btn" id="ui-prev" aria-label="الدرس السابق">
       <svg class="ui-ic"><use href="#i-prev"/></svg><span class="ui-pager-text">السابق</span>
     </button>
@@ -243,6 +252,12 @@
 <script src="js/core/data-loader.js"></script>
 <script src="js/book3d/studio-env.js"></script>
 <script src="js/book3d/book-materials.js"></script>
+<script src="js/book3d/label-layout.js"></script>
+<script src="js/book3d/model-registry.js"></script>
+<script src="js/book3d/reading-camera.js"></script>
+<script src="js/book3d/explode-controller.js"></script>
+<script src="js/book3d/inspection-mode.js"></script>
+<script src="js/book3d/divider-ornaments.js"></script>
 <script src="js/book3d/book-stage.js"></script>
 <script type="module" src="js/background/BackgroundSystem.js"></script>
 <script src="js/sims/sim-manager.js"></script>
