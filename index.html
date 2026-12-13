@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/live-bg.css">
 
   <script>
     /* تطبيق المظهر المحفوظ قبل الرسم لتجنب الوميض */
@@ -135,6 +136,14 @@
         <div id="ui-quiz-root"></div>
       </section>
     </div>
+
+    <!-- خلفية الفصل الحية (js/background) -->
+    <div class="ui-panel-foot">
+      <span class="ui-livebg-label" id="ui-livebg-label">خلفية الفصل الحية</span>
+      <button type="button" class="ui-switch is-on" id="ui-livebg-switch" role="switch" aria-checked="true" aria-labelledby="ui-livebg-label">
+        <span class="ui-switch-knob" aria-hidden="true"></span>
+      </button>
+    </div>
   </aside>
 
   <button type="button" class="ui-panel-fab ui-glass" id="ui-panel-fab" hidden aria-label="إظهار لوحة الدرس">
@@ -235,6 +244,7 @@
 <script src="js/book3d/studio-env.js"></script>
 <script src="js/book3d/book-materials.js"></script>
 <script src="js/book3d/book-stage.js"></script>
+<script type="module" src="js/background/BackgroundSystem.js"></script>
 <script src="js/sims/sim-manager.js"></script>
 <script src="js/sims/sim-legacy.js"></script>
 <script src="js/ui/shell.js"></script>

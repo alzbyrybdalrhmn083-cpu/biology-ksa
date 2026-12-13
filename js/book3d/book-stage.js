@@ -2471,47 +2471,14 @@ function initStage(root, BK) {
   const fill = new THREE.DirectionalLight(0x34d399, 0.4); fill.position.set(-7, 4, 3); scene.add(fill);
   const rim = new THREE.DirectionalLight(0xe9c979, 0.65); rim.position.set(0, 5, -8); scene.add(rim);
 
-  /* ---- الأرضية الشبكية ---- */
-  const gridMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, extensions: { derivatives: true },
-    uniforms: { uColor: { value: new THREE.Color(0x2cf5b8) }, uTime: { value: 0 }, uAlpha: { value: 1 } },
-    vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: [
-      'uniform vec3 uColor; uniform float uTime; uniform float uAlpha; varying vec3 vW;',
-      'float gridLine(vec2 p, float s){ vec2 c = p / s; vec2 g = abs(fract(c - 0.5) - 0.5) / fwidth(c); return 1.0 - min(min(g.x, g.y), 1.0); }',
-      'void main(){',
-      '  float d = length(vW.xz);',
-      '  float l = max(gridLine(vW.xz, 1.0) * 0.4, gridLine(vW.xz, 5.0));',
-      '  float fade = 1.0 - smoothstep(7.0, 42.0, d);',
-      '  float wv = 1.0 - abs(fract(d * 0.05 - uTime * 0.08) * 2.0 - 1.0); wv = pow(smoothstep(0.0, 1.0, wv), 6.0);',
-      '  float glow = exp(-d * 0.14);',
-      '  vec3 col = uColor * (0.65 + 1.2 * wv + glow * 0.6);',
-      '  gl_FragColor = vec4(col, (l * fade * (0.45 + 0.75 * wv) + glow * 0.04) * uAlpha);',
-      '}'
-    ].join('\n')
-  });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), gridMat); floor.rotation.x = -PI / 2; floor.position.y = -0.58; floor.renderOrder = -2; scene.add(floor);
+  /* الأرضية الشبكية والهالة والنجوم والغبار انتقلت إلى خلفيات الفصول الحية (js/background) */
   function radialTex(inner, outer) {
     const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d');
     const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
     return new THREE.CanvasTexture(cv);
   }
-  const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(7, 48), new THREE.MeshBasicMaterial({ map: radialTex('rgba(40,255,190,0.48)', 'rgba(40,255,190,0)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glowDisc.rotation.x = -PI / 2; glowDisc.position.y = -0.55; scene.add(glowDisc);
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(5.6, 48), new THREE.MeshBasicMaterial({ map: radialTex('rgba(10,22,18,0.58)', 'rgba(10,22,18,0)'), transparent: true, depthWrite: false }));
   shadow.rotation.x = -PI / 2; shadow.position.y = -0.53; shadow.scale.set(1.06, 0.76, 1); scene.add(shadow);
-
-  /* ---- النجوم والغبار ---- */
-  const starGeo = new THREE.BufferGeometry(), sp = [], R0 = rng(99);
-  for (let i = 0; i < 700; i++) { const v = V3(R0() - 0.5, R0() * 0.7 + 0.02, R0() - 0.5).normalize().multiplyScalar(80 + R0() * 60); sp.push(v.x, v.y, v.z); }
-  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xcffff0, size: 0.55, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
-  scene.add(stars);
-  const dustGeo = new THREE.BufferGeometry(), dp = [];
-  for (let i = 0; i < 140; i++) dp.push((R0() - 0.5) * 24, R0() * 7, (R0() - 0.5) * 18);
-  dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x7ffbd8, size: 0.055, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
-  scene.add(dust);
 
   /* ---------------------------------------------------------------
    * الكتاب ثلاثي الأبعاد
@@ -3603,9 +3570,7 @@ function initStage(root, BK) {
     if (bgTex) bgTex.dispose(); bgTex = makeBg(t); scene.background = bgTex; scene.fog.color.setHex(t.fog); scene.fog.density = t.fogD;
     hemi.color.setHex(t.hemiSky); hemi.groundColor.setHex(t.hemiGnd); key.color.setHex(t.keyC); fill.color.setHex(t.fillC); rim.color.setHex(t.rimC);
     hemi.intensity = t.hemi; key.intensity = t.key; fill.intensity = t.fill; rim.intensity = t.rim; renderer.toneMappingExposure = t.exposure;
-    gridMat.uniforms.uColor.value.setHex(t.grid); gridMat.blending = t.additive ? THREE.AdditiveBlending : THREE.NormalBlending; gridMat.uniforms.uAlpha.value = t.gridAlpha; gridMat.needsUpdate = true;
-    glowDisc.visible = t.additive; shadow.material.opacity = t.shadowOp; stars.visible = t.stars > 0;
-    dust.material.blending = t.additive ? THREE.AdditiveBlending : THREE.NormalBlending; dust.material.color.setHex(t.dust); dust.material.opacity = t.dustOp; dust.material.needsUpdate = true;
+    shadow.material.opacity = t.shadowOp;
     leather.color.setHex(t.leather); [coverMat, spineMat].forEach(m => m.color.setScalar(t.cover)); [coverMat, spineMat].forEach(m => { m.envMapIntensity = t.env; }); leather.envMapIntensity = t.env * 0.55;
     [rightMat, leftMat, frontMat, backMat].concat(leafMats).forEach(m => { m.emissiveIntensity = t.paperEmissive; m.color.setScalar(t.paperLit); });
     edgeCapMat.color.setHex(t.edge); edgeSideMat.color.setHex(t.edge); contact.material.opacity = t.contactOp; contactBase = t.contactOp; flipShadowK = t.flipShadow; blobBase = t.blobOp;
@@ -3684,7 +3649,7 @@ function initStage(root, BK) {
     }
   });
   sub('stage:snapshot', payload => {
-    renderer.render(scene, camera);
+    if (bgSys) bgSys.render(); else renderer.render(scene, camera);
     let name = (payload && payload.filename) || 'bio-ksa-snapshot'; if (!/\.png$/i.test(name)) name += '.png';
     dom.toBlob(blob => {
       if (!blob) return;
@@ -3702,6 +3667,7 @@ function initStage(root, BK) {
   /* ---------------------------------------------------------------
    * حلقة الرسم
    * ------------------------------------------------------------- */
+  let bgSys = null;
   const clock = new THREE.Clock(); let rotV = 0, raf = 0, destroyed = false, coveredFor = 0, portalEl = null, introDone = false, introAge = 99;
   /* الأداء: لا رسم أثناء تغطية البوابة الرئيسية للمسرح بالكامل */
   function stageCovered() {
@@ -3750,7 +3716,6 @@ function initStage(root, BK) {
     book.rotation.x = reduceMotion ? 0 : Math.sin(t * 0.42 + 1.3) * 0.0025;
     shadow.scale.set(1.06 * (1 - bob * 0.015), 0.76 * (1 - bob * 0.015), 1);
     contact.scale.set((1 + bob * 0.03) * lerp(0.53, 1, 1 - bk.shift), 1 + bob * 0.03, 1); contact.position.z = book.position.z; contact.material.opacity = contactBase * (1 - bob * 0.18) * (0.35 + 0.65 * bk.enter);
-    gridMat.uniforms.uTime.value = t;
     updateFlip(dt); updatePeek(dt); updateFlipShadow();
 
     if (spineDirty) updateSpine();
@@ -3765,8 +3730,9 @@ function initStage(root, BK) {
     if (!state.rotate) rotV = 0; else rotV += ((ptrs.size ? 0 : 0.52) - rotV) * (1 - Math.exp(-dt * (ptrs.size ? 14 : 2.2)));
     if (state.model && rotV > 1e-4) pivot.rotation.y += dt * rotV;
     updateModel(dt);
-    stars.rotation.y += dt * 0.004; dust.rotation.y += dt * 0.01;
-    renderer.render(scene, camera);
+    /* خلفية الفصل الحية: bgScene أولاً ثم clearDepth ثم المشهد الرئيسي (js/background/BackgroundSystem.js) */
+    if (bgSys === null && window.BioBackground) bgSys = window.BioBackground.attach({ renderer, scene, camera, book, BK, target, defaultEl: D0.el }) || false;
+    if (bgSys) bgSys.render(); else renderer.render(scene, camera);
     updateCallouts(holo.visible && bk.model > 0.9 && flipMask < 0.05 && hs > 0.9 && !coveredFor);
   }
   frame();

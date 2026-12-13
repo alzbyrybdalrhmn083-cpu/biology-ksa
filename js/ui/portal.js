@@ -135,6 +135,20 @@
     updateNavThemeIcon();
   }
 
+  /* شاشة الكتاب ثلاثي الأبعاد: الداكن إجباري دون المساس بثيم المستخدم المحفوظ */
+  function setBookDarkLock(on) {
+    const html = document.documentElement;
+    html.classList.toggle('bio-book-dark', on);
+    const t = on ? 'dark' : state.theme;
+    if (html.dataset.theme !== t) {
+      html.dataset.theme = t;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t === 'dark' ? '#04130f' : '#F6F5F0');
+      if (state.helix) state.helix.recolor();
+      window.BioKSA?.emit('theme:change', { theme: t });
+    }
+  }
+
   function animateThemeChange(nextTheme, e) {
     const html = document.documentElement;
     if (reducedMotion || !document.startViewTransition) {
@@ -334,6 +348,10 @@
           radial-gradient(50vmax 40vmax at -5% 25%, rgba(34, 211, 238, 0.13), transparent 65%),
           radial-gradient(45vmax 35vmax at 55% 110%, rgba(233, 201, 121, 0.12), transparent 65%);
       }
+      html.bio-book-dark #ui-btn-theme,
+      html.bio-book-dark #prtlNavTheme,
+      html.bio-book-dark #prtlNavTheme + .prtl-nav-sep,
+      html.bio-book-dark .prtl-nav-sep:has(+ #prtlNavTheme) { display: none !important; }
       :root[data-theme="light"] .prtl-aurora {
         background:
           radial-gradient(60vmax 45vmax at 90% -5%, rgba(15, 110, 101, 0.09), transparent 65%),
@@ -1550,6 +1568,7 @@
       const nav = document.getElementById(NAV_ID);
       if (root) root.classList.add('is-hidden');
       if (nav) nav.classList.remove('is-hidden');
+      setBookDarkLock(true);
 
       setTimeout(() => {
         if (!state.portalVisible) {
@@ -1565,6 +1584,7 @@
     state.entering = false;
     state.portalVisible = true;
     if (courseStep) state.courseStep = courseStep;
+    setBookDarkLock(false);
 
     const root = document.getElementById(ROOT_ID);
     const nav = document.getElementById(NAV_ID);
