@@ -1475,8 +1475,8 @@
             const preview = ch.lessons.slice(0, 3).map(x => x.lesson.title).join(' · ');
             return `
               <button type="button" class="prtl-ch-card" data-pidx="${ch.firstIndex}">
-                <div class="prtl-ch-media" data-num="${num}">
-                  <img class="prtl-ch-img" src="${imgBase}.png" data-alt-src="${imgBase}.jpg" alt="${ch.title}" loading="lazy">
+                <div class="prtl-ch-media${book.chapterImages ? '' : ' is-fallback'}" data-num="${num}">
+                  ${book.chapterImages ? `<img class="prtl-ch-img" src="${imgBase}.png" data-alt-src="${imgBase}.jpg" alt="${ch.title}" loading="lazy">` : ''}
                   <span class="prtl-ch-num">${num}</span>
                 </div>
                 <div class="prtl-ch-body">
