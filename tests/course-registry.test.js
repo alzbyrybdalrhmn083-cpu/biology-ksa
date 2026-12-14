@@ -11,7 +11,7 @@ function check(name, cond, extra) { if (!cond) { fails++; console.error('✗', n
 
 /* بيئة متصفح دنيا: الرابط قابل للتغيير بين الحالات */
 function loadRegistry(href) {
-  ['js/courses/registry.js', 'js/courses/bio1.js', 'js/courses/upcoming.js', 'js/core/data-loader.js']
+  ['js/courses/registry.js', 'js/courses/bio1.js', 'js/courses/bio2-1.js', 'js/courses/upcoming.js', 'js/core/data-loader.js']
     .forEach(f => { delete require.cache[path.join(ROOT, f)]; });
   const u = new URL(href);
   const emitted = [];
@@ -21,6 +21,7 @@ function loadRegistry(href) {
   global.BioKSA = { state: {}, setState(p) { Object.assign(this.state, p); }, emit(n, p) { emitted.push([n, p]); } };
   const C = require(path.join(ROOT, 'js/courses/registry.js'));
   require(path.join(ROOT, 'js/courses/bio1.js'));
+  require(path.join(ROOT, 'js/courses/bio2-1.js'));
   require(path.join(ROOT, 'js/courses/upcoming.js'));
   return { C, emitted };
 }
@@ -49,11 +50,19 @@ check('chapter → divider plate (as before: chN→N, ref→9)', ['ch1', 'ch5', 
 check('chapter → live world (as before: chN→N, ref→1)', C.chapterMeta('ch3').world === 3 && C.chapterMeta('ref').world === 1);
 check('config is frozen (engine cannot mutate a course)', Object.isFrozen(bio1) && Object.isFrozen(bio1.cover));
 
-/* 4) بطاقات «قريباً» */
+/* 4) الترتيب وبطاقات «قريباً» */
 const list = C.list().map(c => c.id + ':' + c.available);
-check('registry order and availability', list.join(',') === 'bio1:true,bio2-1:false,bio2-2:false,eco:false', list.join(','));
-check('upcoming courses carry no data and no cover yet', ['bio2-1', 'bio2-2', 'eco'].every(id => !C.get(id).data && !C.get(id).cover));
-check('cannot activate an unavailable course', C.setActive('bio2-1') === false && C.activeId() === 'bio1');
+check('registry order and availability', list.join(',') === 'bio1:true,bio2-1:true,bio2-2:false,eco:false', list.join(','));
+check('upcoming courses carry no data and no cover yet', ['bio2-2', 'eco'].every(id => !C.get(id).data && !C.get(id).cover));
+check('cannot activate an unavailable course', C.setActive('bio2-2') === false && C.activeId() === 'bio1');
+
+/* 4ب) «الأحياء ٢-١»: نصوص الكتاب الرسمي، غلاف محلي، حالة «قيد الإعداد» حتى تصل البيانات */
+const b21 = C.get('bio2-1');
+check('bio2-1 title and subtitle as on the official book', b21.title === 'الأحياء ٢-١' && b21.subtitle === 'السنة الثانية · التعليم الثانوي · نظام المسارات');
+check('bio2-1 uses Arabic-Indic digits like «أحياء ١»', /[٠-٩]/.test(b21.title) && !/[0-9]/.test(b21.title));
+check('bio2-1 cover is a local file', /^assets\/covers\//.test(b21.cover.imageUrl) && fs.existsSync(path.join(ROOT, b21.cover.imageUrl)));
+check('bio2-1 is preparing (no data yet)', b21.preparing === true && !b21.data);
+check('bio2-1 storage is namespaced', C.storageKey('last', 'bio2-1') === 'bioksa:bio2-1:last');
 check('cannot activate an unknown course', C.setActive('nope') === false && C.activeId() === 'bio1');
 let threw = false; try { C.register({ id: 'x-1', available: true }); } catch (e) { threw = true; }
 check('an available course without data is rejected', threw);
@@ -66,9 +75,12 @@ check('unknown ?course yields an Arabic not-found message', issue && issue.statu
 C.clearRequestIssue();
 check('clearing the issue removes ?course but keeps the lesson hash', global.location.search === '' && global.location.hash === '#1-1' && C.requestIssue() === null);
 
-({ C } = loadRegistry('https://example.org/?course=bio2-1'));
+({ C } = loadRegistry('https://example.org/?course=bio2-2'));
 issue = C.requestIssue();
-check('unavailable ?course yields an Arabic "in preparation" message', issue && issue.status === 'unavailable' && issue.title.includes('أحياء ٢-١') && C.activeId() === 'bio1');
+check('unavailable ?course yields an Arabic "in preparation" message', issue && issue.status === 'unavailable' && issue.title.includes('أحياء ٢-٢') && C.activeId() === 'bio1');
+
+({ C } = loadRegistry('https://example.org/?course=bio2-1'));
+check('?course=bio2-1 opens the new course without an issue', C.activeId() === 'bio2-1' && C.requestIssue() === null);
 
 /* 6) تبديل المقرر يحدّث الرابط والناقل ويطلق course:change */
 let emitted;
@@ -97,7 +109,10 @@ global.BioDataLoader.load(true).then(D => {
   const ch = D.getChapters().map(c => c.id + ':' + c.title);
   check('chapters match the baseline', ch.join('|') === base.chapters.map(c => c.id + ':' + c.title).join('|'));
   check('lesson hash routes resolve (findPageIndex)', base.pages.every((p, i) => D.findPageIndex(p.id) === i));
-  finish();
+  C.setActive('bio2-1');
+  return D.load(true).then(() => { fails++; console.error('✗ preparing course should not load'); }, e => {
+    check('preparing course rejects with an Arabic "قيد الإعداد" state, not a load error', e.preparing === true && /قيد الإعداد/.test(e.message) && D.getPages().length === 0);
+  }).then(finish);
 }).catch(e => { fails++; console.error('✗ loader failed', e); finish(); });
 
 function finish() {
