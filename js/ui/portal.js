@@ -23,60 +23,30 @@
     { id: 'teacher', label: 'عن المعلم' }
   ];
 
-  const BOOKS = [
-    {
-      id: 'bio1',
-      code: 'BIO 101',
-      title: 'أحياء ١',
-      subtitle: 'السنة الأولى المشتركة · نظام المسارات',
-      desc: 'رحلة علمية تفاعلية في طبيعة الحياة، التصنيف، البكتيريا والفيروسات، الطلائعيات، الفطريات، واللافقاريات مع مجسمات تشريحية وتجارب حية.',
-      coverUrl: 'assets/covers/bio1.png',
-      icon: '🧫',
-      spineColor: '#0F6E65',
-      accentColor: '#B87425',
-      backColor: '#f3f1ea',
-      available: true
-    },
-    {
-      id: 'bio2-1',
-      code: 'BIO 201',
-      title: 'أحياء ٢-١',
-      subtitle: 'السنة الثانية الثانوية · المسار العام',
-      desc: 'دراسة الفقاريات، الأسماك والبرمائيات، الزواحف والطيور، والثدييات بأساليب عرض ثلاثية الأبعاد ومختبرات افتراضية.',
-      coverUrl: 'assets/covers/bio2-1.png',
-      icon: '🧬',
-      spineColor: '#1E4E79',
-      accentColor: '#B87425',
-      backColor: '#eef2f5',
-      available: false
-    },
-    {
-      id: 'bio2-2',
-      code: 'BIO 202',
-      title: 'أحياء ٢-٢',
-      subtitle: 'السنة الثانية الثانوية · المسار العام',
-      desc: 'أجهزة جسم الإنسان، التنظيم والتكاثر، والوراثة الجزيئية مع محاكيات تفاعلية دقيقة لكل جهاز حيوي.',
-      coverUrl: 'assets/covers/bio2-2.png',
-      icon: '🫀',
-      spineColor: '#135E66',
-      accentColor: '#B87425',
-      backColor: '#eef4f3',
-      available: false
-    },
-    {
-      id: 'eco',
-      code: 'ECO 101',
-      title: 'علم البيئة',
-      subtitle: 'نظام المسارات · الأنظمة البيئية والتنوع',
-      desc: 'المجتمعات الحيوية، المناطق البيئية، التنوع الحيوي، وسلوك المخلوقات الحية في البيئة السعودية والعالمية.',
-      coverUrl: 'assets/covers/eco.png',
-      icon: '🌿',
-      spineColor: '#4D6B3C',
-      accentColor: '#B87425',
-      backColor: '#f1f3ec',
-      available: false
-    }
-  ];
+  /* المقررات من سجلّ المقررات (js/courses): بطاقة الرئيسية، قائمة «مقرراتي»، والكتاب العائم */
+  const Courses = window.BioCourses;
+  const bookCache = new Map();
+  function toBook(c) {
+    if (bookCache.has(c.id)) return bookCache.get(c.id);
+    const t = c.theme || {};
+    const b = {
+      id: c.id,
+      code: c.code || '',
+      title: c.title,
+      subtitle: c.subtitle || '',
+      desc: c.desc || '',
+      coverUrl: (c.cover && c.cover.imageUrl) || '',
+      icon: c.icon || '📘',
+      spineColor: t.spineColor,
+      accentColor: t.accentColor,
+      backColor: t.backColor,
+      chapterImages: (c.assets && c.assets.chapterImages) || '',
+      available: !!c.available
+    };
+    bookCache.set(c.id, b);
+    return b;
+  }
+  const BOOKS = Courses.list().map(toBook);
 
   const ICONS = {
     search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
@@ -107,7 +77,7 @@
     activeTab: 'home',
     courseStep: 'chapters',
     portalVisible: true,
-    selectedId: 'bio1',
+    selectedId: Courses.activeId(),
     chapters: [],
     pages: [],
     lastLesson: null,
@@ -1089,6 +1059,15 @@
         padding: 28px 0 16px;
         animation: prtlEnter 0.3s var(--ed-ease) backwards;
       }
+      .prtl-notice {
+        display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        margin-block: 8px 20px; padding-block: 14px; padding-inline: 20px;
+        border-radius: 18px; background: var(--ed-surface); color: var(--ed-ink);
+        border: 1px solid var(--ed-line-strong, var(--ed-line)); border-inline-start: 4px solid var(--ed-gold);
+        box-shadow: var(--ed-shadow-sm, none);
+      }
+      .prtl-notice strong { display: block; font-size: 16px; margin-block-end: 4px; }
+      .prtl-notice p { margin: 0; color: var(--ed-ink-soft); font-size: 14px; line-height: 1.8; }
       .prtl-placeholder {
         max-width: 620px;
         margin: 56px auto;
@@ -1316,9 +1295,9 @@
         <button type="button" class="prtl-course ${b.available ? 'is-open' : 'is-soon'}" data-course-id="${b.id}" ${b.available ? '' : 'disabled'}>
           <span class="prtl-badge ${b.available ? 'on' : ''}">${b.available ? 'متاح' : 'قريباً'}</span>
           <div class="prtl-course-cover-box">
-            <img class="prtl-course-img" src="${b.coverUrl}" alt="${b.title}" loading="lazy"
-                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-            <div class="prtl-course-fallback" style="display:none;">
+            ${b.coverUrl ? `<img class="prtl-course-img" src="${b.coverUrl}" alt="${b.title}" loading="lazy"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
+            <div class="prtl-course-fallback" style="display:${b.coverUrl ? 'none' : 'flex'};">
               <span class="emo">${b.icon}</span>
               <small>${b.code}</small>
             </div>
@@ -1350,6 +1329,7 @@
         const book = BOOKS.find(x => x.id === id);
         if (!book || !book.available) return;
         state.selectedId = id;
+        Courses.setActive(id);
         state.courseStep = 'chapters';
         if (state.hero3d) state.hero3d.setBook(book, false);
         updateCaption();
@@ -1390,6 +1370,7 @@
     if (state.selectedId === bookId) return;
     state.selectedId = bookId;
     const book = getBook();
+    if (book.available) Courses.setActive(book.id);
     if (state.hero3d) state.hero3d.setBook(book, spin !== false);
     updateCaption();
     renderCoursesPanel();
@@ -1480,7 +1461,7 @@
             const isRef = /مرجع|ملحق|دليل|مصطلح/i.test(ch.title) && idx === state.chapters.length - 1;
             const num = isRef ? 'ملحق' : (idx < 9 ? '٠' + toAr(idx + 1) : toAr(idx + 1));
             const fileKey = isRef ? 'ref' : 'ch' + (idx + 1);
-            const imgBase = `assets/chapters/${book.id}/${fileKey}`;
+            const imgBase = `${book.chapterImages}${fileKey}`;
             const preview = ch.lessons.slice(0, 3).map(x => x.lesson.title).join(' · ');
             return `
               <button type="button" class="prtl-ch-card" data-pidx="${ch.firstIndex}">
@@ -1750,6 +1731,31 @@
     renderHomeCourses();
   }
 
+  /* رابط يطلب مقرراً غير موجود أو غير متاح: رسالة عربية واضحة بدل التعطّل (والمقرر الافتراضي يعمل) */
+  function showCourseIssue() {
+    const issue = Courses.requestIssue();
+    const home = document.getElementById('prtl-home-view');
+    if (!issue || !home) return;
+    const box = document.createElement('div');
+    box.className = 'prtl-notice';
+    box.id = 'prtl-course-notice';
+    box.setAttribute('role', 'alert');
+    const txt = document.createElement('div');
+    const strong = document.createElement('strong');
+    strong.textContent = issue.title;
+    const p = document.createElement('p');
+    p.textContent = issue.message;
+    txt.append(strong, p);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'prtl-btn prtl-btn-ghost sm';
+    btn.textContent = 'حسناً';
+    btn.onclick = () => box.remove();
+    box.append(txt, btn);
+    home.prepend(box);
+    Courses.clearRequestIssue();
+  }
+
   function boot() {
     mountLayout();
 
@@ -1763,8 +1769,25 @@
       openPortalSearch();
     });
 
+    showCourseIssue();
+
     const BK = window.BioKSA;
     if (BK) {
+      /* تبديل المقرر النشط: تفريغ فصول المقرر السابق حتى تصل بيانات الجديد */
+      BK.on('course:change', p => {
+        state.pages = [];
+        state.chapters = [];
+        state.lastLesson = null;
+        if (p && p.course && state.selectedId !== p.course.id) {
+          state.selectedId = p.course.id;
+          if (state.hero3d) state.hero3d.setBook(getBook(), false);
+          updateCaption();
+        }
+        if (state.portalVisible) {
+          if (state.activeTab === 'home') renderHomeCourses();
+          else if (state.activeTab === 'courses') renderCoursesPanel();
+        }
+      });
       BK.on('data:ready', () => {
         if (syncChapters() && state.portalVisible) {
           if (state.activeTab === 'home') renderHomeCourses();
