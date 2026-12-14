@@ -41,7 +41,8 @@
       accentColor: t.accentColor,
       backColor: t.backColor,
       chapterImages: (c.assets && c.assets.chapterImages) || '',
-      available: !!c.available
+      available: !!c.available,
+      preparing: !!c.preparing
     };
     bookCache.set(c.id, b);
     return b;
@@ -693,6 +694,9 @@
         background: radial-gradient(260px circle at var(--mx, 80%) var(--my, 0%), rgba(15, 110, 101, 0.09), transparent 70%);
       }
       .prtl-course.is-open { cursor: pointer; }
+      .prtl-course:focus-visible, .prtl-book-item:focus-visible, .prtl-ch-card:focus-visible {
+        outline: 3px solid var(--ed-em); outline-offset: 3px;
+      }
       .prtl-course.is-open:hover {
         border-color: var(--ed-em);
         transform: translateY(-6px);
@@ -1060,6 +1064,7 @@
         animation: prtlEnter 0.3s var(--ed-ease) backwards;
       }
       .prtl-notice {
+        grid-column: 1 / -1;
         display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
         margin-block: 8px 20px; padding-block: 14px; padding-inline: 20px;
         border-radius: 18px; background: var(--ed-surface); color: var(--ed-ink);
@@ -1287,13 +1292,18 @@
     const resumeBtn = document.getElementById('prtlHeroResume');
     if (resumeBtn) resumeBtn.classList.toggle('is-hidden', !state.lastLesson);
 
+    const activeId = Courses.activeId();
     grid.innerHTML = BOOKS.map(b => {
+      /* أعداد الفصول والدروس معروفة للمقرر النشط فقط (بياناته هي المحمّلة) */
+      const counted = b.available && !b.preparing && b.id === activeId && totalLessons;
       const meta = b.available
-        ? (totalLessons ? `الفصول: ${toAr(totalChapters)} · الدروس: ${toAr(totalLessons)}` : b.subtitle)
+        ? (counted ? `الفصول: ${toAr(totalChapters)} · الدروس: ${toAr(totalLessons)}` : b.subtitle)
         : 'يجري إعداده';
+      const badge = !b.available ? 'قريباً' : (b.preparing ? 'قيد الإعداد' : 'متاح');
+      const label = `${b.title} — ${b.subtitle} — ${badge}${counted ? ` — ${toAr(totalChapters)} فصول و${toAr(totalLessons)} درساً` : ''}`;
       return `
-        <button type="button" class="prtl-course ${b.available ? 'is-open' : 'is-soon'}" data-course-id="${b.id}" ${b.available ? '' : 'disabled'}>
-          <span class="prtl-badge ${b.available ? 'on' : ''}">${b.available ? 'متاح' : 'قريباً'}</span>
+        <button type="button" class="prtl-course ${b.available ? 'is-open' : 'is-soon'}" data-course-id="${b.id}" ${b.available ? '' : 'disabled'} aria-label="${label}">
+          <span class="prtl-badge ${b.available && !b.preparing ? 'on' : ''}">${badge}</span>
           <div class="prtl-course-cover-box">
             ${b.coverUrl ? `<img class="prtl-course-img" src="${b.coverUrl}" alt="${b.title}" loading="lazy"
                  onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">` : ''}
@@ -1306,7 +1316,7 @@
             <h3>${b.title}</h3>
             <p class="prtl-course-meta">${meta}</p>
             ${b.available ? `
-              <div class="prtl-bar"><i style="width:${state.lastLesson ? '18%' : '0%'}"></i></div>
+              <div class="prtl-bar"><i style="width:${state.lastLesson && b.id === activeId ? '18%' : '0%'}"></i></div>
               <span class="prtl-course-go"><span>ابدأ التعلّم</span>${ICONS.arrowLeft}</span>
             ` : ''}
           </div>
@@ -1407,8 +1417,8 @@
               <button type="button" class="prtl-book-item ${b.id === state.selectedId ? 'is-selected' : ''}" data-book-id="${b.id}">
                 <div class="prtl-book-item-top">
                   <strong>${b.title}</strong>
-                  <span class="prtl-pill-sm ${b.available ? 'prtl-pill-open' : 'prtl-pill-soon'}">
-                    ${b.available && totalLessons ? `${toAr(totalLessons)} درساً` : (b.available ? 'متاح الآن' : 'قريباً')}
+                  <span class="prtl-pill-sm ${b.available && !b.preparing ? 'prtl-pill-open' : 'prtl-pill-soon'}">
+                    ${b.preparing ? 'قيد الإعداد' : (b.available && totalLessons && b.id === Courses.activeId() ? `${toAr(totalLessons)} درساً` : (b.available ? 'متاح الآن' : 'قريباً'))}
                   </span>
                 </div>
                 <span class="prtl-sub">${b.subtitle}</span>
@@ -1450,7 +1460,7 @@
               ${ICONS.arrowRight}<span>الكتب</span>
             </button>
             <button type="button" class="prtl-btn prtl-btn-primary sm" id="prtlStartBook">
-              <span>البدء من أول درس</span>
+              <span>${book.preparing ? 'افتح الكتاب' : 'البدء من أول درس'}</span>
               ${ICONS.arrowLeft}
             </button>
           </div>
@@ -1478,14 +1488,16 @@
                   </div>
                 </div>
               </button>`;
-          }).join('') : `<div style="color:var(--ed-ink-soft);padding:16px 0;">جاري تجهيز فهرس الفصول...</div>`}
+          }).join('') : (book.preparing
+            ? `<div class="prtl-notice" role="status"><div><strong>محتوى «${book.title}» قيد الإعداد</strong><p>نعمل على تجهيز الفصول والدروس والمجسمات ثلاثية الأبعاد لهذا المقرر. يمكنك فتح الكتاب الآن، وستظهر الدروس فور اكتمالها.</p></div></div>`
+            : `<div style="color:var(--ed-ink-soft);padding:16px 0;">جاري تجهيز فهرس الفصول...</div>`)}
         </div>
       </div>`;
 
     const shelfBtn = panel.querySelector('#prtlSwitchShelf');
     if (shelfBtn) shelfBtn.onclick = () => switchCourseStep('books');
     const startBtn = panel.querySelector('#prtlStartBook');
-    if (startBtn) startBtn.onclick = () => enterOpenBook(0);
+    if (startBtn) startBtn.onclick = () => enterOpenBook(book.preparing ? null : 0);
     panel.querySelectorAll('.prtl-ch-img').forEach(img => {
       img.addEventListener('error', () => {
         const alt = img.dataset.altSrc;
