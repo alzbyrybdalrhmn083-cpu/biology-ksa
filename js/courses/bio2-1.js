@@ -1,9 +1,9 @@
 /* ==========================================================================
    biology-ksa — js/courses/bio2-1.js
    إعداد مقرر «الأحياء ٢-١» (السنة الثانية · التعليم الثانوي · نظام المسارات).
-   المرحلة الحالية: البطاقة والغلاف فقط؛ بيانات الدروس تصل لاحقاً في data/bio2-1/.
-   حتى ذلك الحين preparing: true ← يُفتح الكتاب بحالة «قيد الإعداد» بدل خطأ تحميل.
-   عند وصول البيانات: احذف preparing وأضف data.manifestUrl وخريطة chapters.
+   البيانات: data/bio2-1/ (٩ فصول، ٢٠ درساً) منقولة حرفياً من كتاب الطالب طبعة 1448هـ،
+   ومعها رقم الصفحة المطبوعة لكل حقل (sources). خانات المجسمات فارغة (model3d: "")
+   حتى تُضاف مجسمات المقرر في مرحلة لاحقة.
    ========================================================================== */
 (function (global) {
   "use strict";
@@ -12,7 +12,6 @@
     id: "bio2-1",
     slug: "bio2-1",
     available: true,
-    preparing: true,
     order: 2,
 
     code: "BIO 201",
@@ -45,7 +44,23 @@
       docTitle: "الأحياء ٢-١"
     },
 
-    chapters: {},
-    assets: { chapterImages: "assets/chapters/bio2-1/" }
+    /* الفصول: motif = لوحة الفاصل، world = الخلفية الحية (يُعاد استخدام لوحات المحرك الموجودة)،
+       caption = العنوان الإنجليزي للفصل كما طُبع في الكتاب */
+    chapters: {
+      ch1: { motif: 9, world: 9, caption: "Echinoderms and inverteberate chordates" },
+      ch2: { motif: 6, world: 6, caption: "Fishes and Amphibians" },
+      ch3: { motif: 6, world: 6, caption: "Reptiles and Birds" },
+      ch4: { motif: 2, world: 6, caption: "Mammals" },
+      ch5: { motif: 2, world: 2, caption: "Introduction to plants" },
+      ch6: { motif: 4, world: 2, caption: "Plant Structure and Function" },
+      ch7: { motif: 7, world: 2, caption: "Reproduction in Flowering Plants" },
+      ch8: { motif: 1, world: 1, caption: "Cell Structure & Functions" },
+      ch9: { motif: 4, world: 1, caption: "Cellular Energy" }
+    },
+    chapterDefaults: { motif: 1, world: 1, caption: "" },
+
+    /* لا صور فصول بعد: تعرض البوابة البديل المرسوم مباشرة دون طلبات 404 */
+    assets: { chapterImages: "" },
+    data: { manifestUrl: "data/bio2-1/manifest.json" }
   });
 })(window);
