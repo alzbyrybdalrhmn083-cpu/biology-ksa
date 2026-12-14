@@ -8,6 +8,11 @@
 
   var D = window.BioDataLoader;
   var B = window.BioKSA || createFallbackBus();
+  var C = window.BioCourses;
+
+  /* المقرر النشط من سجلّ المقررات (js/courses) */
+  function course() { return (C && C.active()) || null; }
+  function lastKey() { return C ? C.storageKey("last") : "bioksa:last"; }
 
   /* ناقل أحداث احتياطي إن تعذّر تحميل bridge.js (حتى لا تتعطل الواجهة) */
   function createFallbackBus() {
@@ -116,7 +121,7 @@
       dir: dir
     });
 
-    lsSet("bioksa:last", String(p.lesson.id));
+    lsSet(lastKey(), String(p.lesson.id));
     try { history.replaceState(null, "", "#" + encodeURIComponent(p.lesson.id)); } catch (e) {}
   }
   function next() { goTo(S.idx + 1); }
@@ -128,7 +133,8 @@
     el["chapter-title"].textContent = p.chapterTitle;
     el["lesson-title"].textContent = p.view.title;
     el["lesson-title"].title = p.view.title;
-    document.title = p.view.title + " | أحياء ١";
+    var c = course();
+    document.title = p.view.title + (c ? " | " + ((c.book && c.book.docTitle) || c.title) : "");
 
     var total = S.pages.length;
     var label = n2ar(S.idx + 1) + " / " + n2ar(total);
@@ -870,6 +876,27 @@
     el["loader-retry"].hidden = !isError;
   }
 
+  /* هوية المقرر في الشريط العلوي (قبل وصول أول درس) */
+  function applyCourseChrome() {
+    var c = course();
+    if (!c) return;
+    var brand = $(".ui-brand");
+    if (brand) brand.textContent = c.shortTitle || c.title.charAt(0);
+    if (S.idx < 0) el["chapter-title"].textContent = c.title;
+  }
+
+  /* تبديل المقرر: تفريغ حالة المقرر السابق ثم تحميل بيانات الجديد */
+  function onCourseChange() {
+    S.pages = []; S.idx = -1; S.quiz = {};
+    B.setState({ pages: [], pageIndex: 0, lesson: null, chapterTitle: "" });
+    resetModelUI();
+    el["lesson-select"].innerHTML = "";
+    if (!el.reader.hidden) closeModal(el.reader);
+    if (!el.drawer.hidden) closeDrawer();
+    applyCourseChrome();
+    boot();
+  }
+
   function boot() {
     if (!D) { setLoader("تعذّر تحميل وحدة البيانات (data-loader.js).", true); return; }
     setLoader("جارٍ تحميل محتوى الدروس…", false);
@@ -884,10 +911,11 @@
 
       var start = 0, hash = decodeURIComponent(location.hash.slice(1));
       var found = hash ? D.findPageIndex(hash) : -1;
-      if (found < 0) { var last = lsGet("bioksa:last"); if (last) found = D.findPageIndex(last); }
+      if (found < 0) { var last = lsGet(lastKey()); if (last) found = D.findPageIndex(last); }
       if (found >= 0) start = found;
       goTo(start, { force: true });
     }).catch(function (err) {
+      if (err && err.stale) return;   /* تحميل أقدم أُلغي بتبديل المقرر */
       console.error("[biology-ksa]", err);
       setLoader("تعذّر تحميل المحتوى: " + (err && err.message ? err.message : "خطأ غير معروف"), true);
     });
@@ -902,6 +930,8 @@
     /* الجوال: تبدأ اللوحة مصغّرة حتى تأخذ صفحة القراءة المساحة كاملة (تُكبَّر بلمسة) */
     if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) setMin(true);
     renderModel();
+    applyCourseChrome();
+    B.on("course:change", onCourseChange);
     boot();
   }
 

@@ -7,9 +7,13 @@
 (function (global) {
   "use strict";
 
-  var MANIFEST_URL = "data/bio1/manifest.json";
+  /* ملف manifest يأتي من المقرر النشط في سجلّ المقررات (js/courses/registry.js) */
+  function activeCourse() {
+    return global.BioCourses && typeof global.BioCourses.active === "function" ? global.BioCourses.active() : null;
+  }
 
   var state = {
+    courseId: null,
     loaded: false,
     manifest: null,
     chapters: [],   // [{ id, title, file, lessons: [rawLesson] }]
@@ -288,11 +292,26 @@
     });
   }
 
-  function load(force) {
-    if (inflight && !force) return inflight;
-    state.loaded = false;
+  var loadSeq = 0;
 
-    inflight = fetchJSON(MANIFEST_URL).then(function (manifest) {
+  function load(force) {
+    var course = activeCourse();
+    if (inflight && !force && course && course.id === state.courseId) return inflight;
+    state.loaded = false;
+    var seq = ++loadSeq;
+
+    if (!course || !course.data || !course.data.manifestUrl) {
+      return Promise.reject(new Error("لا يوجد مقرر متاح للعرض"));
+    }
+    state.courseId = course.id;
+
+    /* تحميل أحدث يُلغي نتيجة أي تحميل أقدم (تبديل المقرر أثناء التحميل) */
+    function current(v) {
+      if (seq !== loadSeq) { var e = new Error("stale"); e.stale = true; throw e; }
+      return v;
+    }
+
+    inflight = fetchJSON(course.data.manifestUrl).then(current).then(function (manifest) {
       state.manifest = manifest;
       var files = asArr(manifest && manifest.chapterFiles);
       if (!files.length) throw new Error("ملف manifest.json لا يحتوي على المصفوفة chapterFiles");
@@ -303,7 +322,7 @@
           function (error) { return { file: f, error: error }; }
         );
       }));
-    }).then(function (results) {
+    }).then(current).then(function (results) {
       build(results);
       if (!state.pages.length) {
         var why = state.errors.length ? " — تعذّر تحميل: " + state.errors.map(function (e) { return e.file; }).join("، ") : "";
@@ -311,11 +330,11 @@
       }
       state.loaded = true;
       if (global.BioKSA && typeof global.BioKSA.emit === "function") {
-        global.BioKSA.emit("data:ready", { chapters: state.chapters, pages: state.pages, errors: state.errors });
+        global.BioKSA.emit("data:ready", { courseId: state.courseId, chapters: state.chapters, pages: state.pages, errors: state.errors });
       }
       return api;
     }).catch(function (err) {
-      inflight = null;
+      if (seq === loadSeq) inflight = null;
       throw err;
     });
 
@@ -513,6 +532,7 @@
   var api = {
     load: load,
     isLoaded: function () { return state.loaded; },
+    getCourseId: function () { return state.courseId; },
     getManifest: function () { return state.manifest; },
     getChapters: function () { return state.chapters; },
     getPages: function () { return state.pages; },
