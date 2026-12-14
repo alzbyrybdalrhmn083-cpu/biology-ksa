@@ -1,5 +1,5 @@
 /* =====================================================================
- * منصة «أحياء ١» — js/book3d/divider-ornaments.js
+ * biology-ksa (محرك مشترك لكل المقررات) — js/book3d/divider-ornaments.js
  * زخارف فواصل الفصول: لوحات إجرائية بروح «أشكال الفن في الطبيعة» (هيكل، 1904)
  * تُرسم بـ Canvas 2D بخط حبر رفيع وتذهيب، بعشوائية مبذورة (نتيجة ثابتة في كل مرة)،
  * وتُحفظ في ذاكرة مؤقتة صغيرة (لوحة واحدة لكل فصل ومقاس) — لا صور ولا خطوط خارجية.
@@ -260,9 +260,8 @@
     return cv;
   }
   function inkFor(n) { return INK[n] || INK[1]; }
-  /* الفصل ← رقم الزخرفة: ch1..ch8 ← 1..8، والمرجعيات ← 9 */
-  function motifFor(chapterId) { const m = /^ch(\d+)$/i.exec(String(chapterId || '')); const k = m ? parseInt(m[1], 10) : 9; return k >= 1 && k <= 9 ? k : 9; }
+  /* ربط الفصل برقم اللوحة يعيش في إعداد كل مقرر (js/courses/<id>.js → chapters[id].motif) */
   function clear() { cache.clear(); }
 
-  window.BioDividerOrnaments = { plate: plate, inkFor: inkFor, motifFor: motifFor, clear: clear, GOLD: GOLD, GOLD_HI: GOLD_HI, count: 9 };
+  window.BioDividerOrnaments = { plate: plate, inkFor: inkFor, clear: clear, GOLD: GOLD, GOLD_HI: GOLD_HI, count: 9 };
 })();

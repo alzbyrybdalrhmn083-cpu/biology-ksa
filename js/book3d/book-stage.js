@@ -1,8 +1,9 @@
 /* =====================================================================
- * منصة «أحياء ١» — biology-ksa
- * js/book3d/book-stage.js
+ * biology-ksa — js/book3d/book-stage.js (محرك الكتاب المشترك لكل المقررات)
  * مشهد Three.js (r128): كتاب ثلاثي الأبعاد + منصة هولوجرام + مكتبة مجسمات علمية
- * الربط: window.BioKSA  (lesson:change / model:command / stage:snapshot / theme:change)
+ * الربط: window.BioKSA  (lesson:change / model:command / stage:snapshot / theme:change / course:change)
+ * كل ما يخص مقرراً بعينه (عنوان الغلاف، ألوان الجلد، علامة الصفحات، فواصل الفصول) يأتي من
+ * المقرر النشط في window.BioCourses (js/courses) — لا قيم خاصة بمقرر داخل هذا الملف.
  * ===================================================================== */
 (function () {
 'use strict';
@@ -2424,6 +2425,18 @@ function initStage(root, BK) {
   const emit = (n, p) => { try { BK.emit(n, p); } catch (e) { console.warn('[book-stage] emit', n, e); } };
   const themeOf = () => (document.documentElement.dataset.theme === 'light') ? 'light' : 'dark';
   let curTheme = themeOf(), lastPageData = null, lastModelName = '';
+  /* ---- المقرر النشط (js/courses): عنوان الغلاف وألوانه وعلامة الصفحات وفواصل الفصول ---- */
+  const Courses = window.BioCourses || null;
+  let course = Courses ? Courses.active() : null;
+  /* قيم محايدة إن لم يحدد المقرر شيئاً (لا تخص أي مقرر) */
+  const COVER_DEFAULTS = { title: '', spineTitle: '', leather: '#2f3d46', leatherTint: { dark: 0x222d34, light: 0x34444f }, headband: ['#b8954a', '#222d34'], headbandSheen: 0xc8d6e0, spineLining: 0x111a1f };
+  function coverSpec() {
+    const c = (course && course.cover) || {}, title = c.title || (course && course.title) || '';
+    return Object.assign({}, COVER_DEFAULTS, c, { title: title, spineTitle: c.spineTitle || title, leatherTint: Object.assign({}, COVER_DEFAULTS.leatherTint, c.leatherTint || {}) });
+  }
+  const bookText = k => (course && course.book && course.book[k]) || (course && course.title) || '';
+  const chapterMeta = id => Courses ? Courses.chapterMeta(id) : { motif: 1, world: 1, caption: '' };
+  let cov = coverSpec();
   /* الرسم عند الطلب: poke() يسجل نشاطاً؛ حين تكون «خلفية الفصل الحية» متوقفة والمشهد ساكناً لا نعيد الرسم */
   let lastPoke = performance.now(), insp = null, readFocus = 'spread', curPage = 0;
   function poke() { lastPoke = performance.now(); }
@@ -2457,14 +2470,14 @@ function initStage(root, BK) {
       hemiSky: 0x9be8cf, hemiGnd: 0x04130f, hemi: 0.55, key: 1.05, keyC: 0xfff1de, fill: 0.4, fillC: 0x34d399, rim: 0.7, rimC: 0xcfe3ff,
       grid: 0x34d399, gridAlpha: 0.9, additive: true, stars: 1, exposure: 1.04,
       dust: 0xe9c979, dustOp: 0.48, shadowOp: 0.95, vig: 1.0, paperEmissive: 0.64, paperLit: 0.17,
-      cover: 0.8, leather: 0x173a2c, env: 0.32, edge: 0xd9cfb8, flipShadow: 0.5, contactOp: 0.62, blobOp: 0.42
+      cover: 0.8, env: 0.32, edge: 0xd9cfb8, flipShadow: 0.5, contactOp: 0.62, blobOp: 0.42
     },
     light: {
       top: '#FBF9F4', mid: '#F4F1E8', bot: '#E6E1D3', fog: 0xF2EFE6, fogD: 0.0015,
       hemiSky: 0xfffcf5, hemiGnd: 0xd5cebc, hemi: 0.68, key: 0.95, keyC: 0xfff1de, fill: 0.32, fillC: 0xd9eee7, rim: 0.4, rimC: 0xcfe3ff,
       grid: 0x0F6E65, gridAlpha: 0.14, additive: false, stars: 0, exposure: 0.94,
       dust: 0x0F6E65, dustOp: 0.22, shadowOp: 0.42, vig: 0.78, paperEmissive: 0.6, paperLit: 0.24,
-      cover: 1.0, leather: 0x1F4D3A, env: 0.55, edge: 0xfffaf0, flipShadow: 0.26, contactOp: 0.34, blobOp: 0.3
+      cover: 1.0, env: 0.55, edge: 0xfffaf0, flipShadow: 0.26, contactOp: 0.34, blobOp: 0.3
     }
   };
   let bgTex = null, contactBase = 0.5, flipShadowK = 0.4, blobBase = 0.5;
@@ -2583,8 +2596,8 @@ function initStage(root, BK) {
   })();
   const envTex = envRT.texture;
 
-  /* ---- الغلاف الأمامي: جلد أخضر داكن مع تذهيب ونقش بارز/غائر مولّد ---- */
-  function makeCoverMaps(spineMode) {
+  /* ---- الغلاف الأمامي: جلد بلون المقرر مع تذهيب ونقش بارز/غائر مولّد ---- */
+  function makeCoverMaps(spineMode, cv) {
     const CW = spineMode ? 256 : 1024, CH = spineMode ? 1024 : Math.round(1024 * BD / BW);
     const mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
     const hC = mk(), gC = mk(), h = hC.getContext('2d'), g = gC.getContext('2d');
@@ -2608,7 +2621,7 @@ function initStage(root, BK) {
         x.beginPath(); x.moveTo(20, 20); x.lineTo(30, 12); x.lineTo(40, 20); x.lineTo(30, 28); x.closePath(); x.fill();
       }, true));
       /* العنوان المذهّب */
-      draw((x, c) => { x.fillStyle = c; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 168px ' + FONT; x.fillText('أحياء ١', cx, CH * 0.27); }, true);
+      draw((x, c) => { x.fillStyle = c; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 168px ' + FONT; x.fillText(cv.title, cx, CH * 0.27); }, true);
       draw((x, c) => { x.strokeStyle = c; x.fillStyle = c; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - 230, CH * 0.37); x.lineTo(cx - 20, CH * 0.37); x.moveTo(cx + 20, CH * 0.37); x.lineTo(cx + 230, CH * 0.37); x.stroke();
         x.beginPath(); x.moveTo(cx, CH * 0.37 - 12); x.lineTo(cx + 12, CH * 0.37); x.lineTo(cx, CH * 0.37 + 12); x.lineTo(cx - 12, CH * 0.37); x.closePath(); x.fill(); }, true);
       /* شعار علمي بخط رفيع: خلية بنواة ولولب DNA يعبرها */
@@ -2627,7 +2640,7 @@ function initStage(root, BK) {
         draw((x) => { const gr = x.createLinearGradient(0, y - 14, 0, y + 14); gr.addColorStop(0, 'rgba(128,128,128,0)'); gr.addColorStop(0.5, HIGH); gr.addColorStop(1, 'rgba(128,128,128,0)'); x.fillStyle = gr; x.fillRect(0, y - 14, CW, 28); });
         draw((x, c) => { x.fillStyle = c; x.fillRect(30, y - 22, CW - 60, 3); x.fillRect(30, y + 19, CW - 60, 3); }, true);
       });
-      draw((x, c) => { x.translate(CW / 2, CH / 2); x.rotate(-PI / 2); x.fillStyle = c; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 92px ' + FONT; x.fillText('أحياء ١', 0, 0); }, true);
+      draw((x, c) => { x.translate(CW / 2, CH / 2); x.rotate(-PI / 2); x.fillStyle = c; x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 92px ' + FONT; x.fillText(cv.spineTitle, 0, 0); }, true);
     }
     /* الارتفاع ← خريطة نورمال (Sobel) */
     const hd = h.getImageData(0, 0, CW, CH).data, gd = g.getImageData(0, 0, CW, CH).data;
@@ -2643,20 +2656,28 @@ function initStage(root, BK) {
       od[i] = 255; od[i + 1] = (0.62 - 0.08 * (gr - 0.5)) * (1 - m) * 255 + 0.27 * m * 255; od[i + 2] = m * 255; od[i + 3] = 255;
     }
     nx.putImageData(nI, 0, 0); ox.putImageData(oI, 0, 0);
-    /* الألوان: جلد أخضر داكن بتموّج طبيعي + تعتيم في المواضع الغائرة + ذهب */
+    /* الألوان: جلد بلون المقرر بتموّج طبيعي + تعتيم في المواضع الغائرة + ذهب */
     const a = aC.getContext('2d');
-    a.fillStyle = '#24533f'; a.fillRect(0, 0, CW, CH);
+    a.fillStyle = cv.leather; a.fillRect(0, 0, CW, CH);
     a.globalCompositeOperation = 'multiply'; a.fillStyle = a.createPattern(mottleTile, 'repeat'); a.fillRect(0, 0, CW, CH);
     a.globalAlpha = 0.45; a.drawImage(hC, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = 'source-over';
     const goldC = mk(), gx = goldC.getContext('2d'), gg = gx.createLinearGradient(0, 0, CW, CH);
     gg.addColorStop(0, '#b8913e'); gg.addColorStop(0.45, '#e2c47a'); gg.addColorStop(0.7, '#c9a24b'); gg.addColorStop(1, '#a8823a');
     gx.fillStyle = gg; gx.fillRect(0, 0, CW, CH); gx.globalCompositeOperation = 'destination-in'; gx.drawImage(gC, 0, 0);
     a.drawImage(goldC, 0, 0);
-    const map = canvasTex(aC), normalMap = linTex(nC), orm = linTex(oC);
-    return new THREE.MeshStandardMaterial({ map: map, normalMap: normalMap, normalScale: new THREE.Vector2(1, 1), roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1, envMap: envTex, envMapIntensity: 1, side: spineMode ? THREE.DoubleSide : THREE.FrontSide });
+    return { map: canvasTex(aC), normalMap: linTex(nC), orm: linTex(oC) };
   }
-  const coverMat = makeCoverMaps(false), spineMat = makeCoverMaps(true);
-  const leather = new THREE.MeshStandardMaterial({ color: 0x24533f, map: leatherCol, bumpMap: leatherBump, bumpScale: 0.022, roughness: 0.68, metalness: 0.0, envMap: envTex, envMapIntensity: 0.55 });
+  function coverMaterial(spineMode, t) {
+    return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1, 1), roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 1, envMap: envTex, envMapIntensity: 1, side: spineMode ? THREE.DoubleSide : THREE.FrontSide });
+  }
+  /* تبديل خرائط الغلاف/الكعب لمقرر آخر مع إتلاف الخرائط القديمة (لا تسرّب في ذاكرة GPU) */
+  function swapCoverMaps(m, spineMode) {
+    const old = new Set([m.map, m.normalMap, m.roughnessMap, m.metalnessMap].filter(Boolean)), t = makeCoverMaps(spineMode, cov);
+    m.map = t.map; m.normalMap = t.normalMap; m.roughnessMap = t.orm; m.metalnessMap = t.orm; m.needsUpdate = true;
+    old.forEach(x => x.dispose());
+  }
+  const coverMat = coverMaterial(false, makeCoverMaps(false, cov)), spineMat = coverMaterial(true, makeCoverMaps(true, cov));
+  const leather = new THREE.MeshStandardMaterial({ color: new THREE.Color(cov.leather), map: leatherCol, bumpMap: leatherBump, bumpScale: 0.022, roughness: 0.68, metalness: 0.0, envMap: envTex, envMapIntensity: 0.55 });
 
   /* لوح الغلاف المقوّى: مستطيل بزوايا مستديرة مع حواف مشطوفة (Bevel) تلتقط الضوء */
   function boardGeo(w, d, t, r) {
@@ -2714,9 +2735,10 @@ function initStage(root, BK) {
   })();
   const spine = new THREE.Mesh(spineGeo, spineMat); spine.frustumCulled = false; book.add(spine);
   const hbCv = document.createElement('canvas'); hbCv.width = 8; hbCv.height = 256;
-  (function () { const x = hbCv.getContext('2d'); for (let i = 0; i < 64; i++) { x.fillStyle = i % 2 ? '#b8954a' : '#173d2d'; x.fillRect(0, i * 4, 8, 4); x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(0, i * 4 + 3, 8, 1); } })();
+  function drawHeadband() { const x = hbCv.getContext('2d'), hb = cov.headband; x.clearRect(0, 0, 8, 256); for (let i = 0; i < 64; i++) { x.fillStyle = i % 2 ? hb[0] : hb[1]; x.fillRect(0, i * 4, 8, 4); x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(0, i * 4 + 3, 8, 1); } }
+  drawHeadband();
   const headTex = canvasTex(hbCv); headTex.wrapS = headTex.wrapT = THREE.RepeatWrapping; headTex.repeat.set(6, 1); headTex.rotation = PI / 2;
-  const headMat = new THREE.MeshPhysicalMaterial({ map: headTex, roughness: 0.7, metalness: 0, sheen: new THREE.Color(0x9fd8b5) });
+  const headMat = new THREE.MeshPhysicalMaterial({ map: headTex, roughness: 0.7, metalness: 0, sheen: new THREE.Color(cov.headbandSheen) });
   const headbands = [new THREE.Mesh(new THREE.BufferGeometry(), headMat), new THREE.Mesh(new THREE.BufferGeometry(), headMat)];
   /* سماكة قشرة الكعب عند طرفيه + بطانة داكنة تسدّ التجويف بين الكعب والملازم (لا فراغات ظاهرة) */
   const SPT = 0.024, capGeo = new THREE.BufferGeometry(), fillGeo = new THREE.BufferGeometry();
@@ -2727,7 +2749,7 @@ function initStage(root, BK) {
     capGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(4 * n * 3), 3)); capGeo.setIndex(cIdx);
     fillGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2 * (n + 1) * 3), 3)); fillGeo.setIndex(fIdx);
   })();
-  const spineCap = new THREE.Mesh(capGeo, leather), spineFill = new THREE.Mesh(fillGeo, new THREE.MeshBasicMaterial({ color: 0x0f2119, side: THREE.DoubleSide }));
+  const spineCap = new THREE.Mesh(capGeo, leather), spineFill = new THREE.Mesh(fillGeo, new THREE.MeshBasicMaterial({ color: cov.spineLining, side: THREE.DoubleSide }));
   [spineCap, spineFill].forEach(m => { m.frustumCulled = false; book.add(m); });
   const _in = []; for (let i = 0; i <= NSP; i++) _in.push(new THREE.Vector2());
   headbands.forEach(m => { m.frustumCulled = false; book.add(m); });
@@ -3083,10 +3105,10 @@ function initStage(root, BK) {
     x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.fillStyle = P.footNum; x.font = '700 ' + Math.round(28 * fk) + 'px ' + FONT;
     /* رقم الصفحة يميناً والعلامة يساراً: لا تداخل مهما كبر مقياس الخط */
     x.fillText(data.total ? 'صفحة ' + toArabicDigits(data.page + 1) + ' من ' + toArabicDigits(data.total) : 'صفحة ' + toArabicDigits(data.page + 1), RIGHT, PH - 30);
-    x.textAlign = 'left'; x.fillStyle = P.footBrand; x.font = '600 ' + Math.round(23 * fk) + 'px ' + FONT; x.fillText('أحياء ١ • المنصة التفاعلية', LEFT, PH - 32);
+    x.textAlign = 'left'; x.fillStyle = P.footBrand; x.font = '600 ' + Math.round(23 * fk) + 'px ' + FONT; x.fillText(bookText('brand'), LEFT, PH - 32);
   }
   function drawWelcome(cv) {
-    drawLessonPage(cv, { chapter: 'أحياء ١', title: 'مرحباً بك في الكتاب التفاعلي', main: 'اختر درساً من القائمة لتظهر هنا الفكرة الرئيسة وأبرز النقاط، ويظهر المجسم ثلاثي الأبعاد للدرس على منصة العرض.', points: ['اسحب طرف الصفحة للداخل لتقليب الصفحات', 'اسحب وسط المشهد لتدويره وتقريبه بالعجلة', 'انقر على أي جزء من المجسم لفحصه'], tip: '', page: 0, total: 0 });
+    drawLessonPage(cv, { chapter: bookText('welcomeChapter'), title: 'مرحباً بك في الكتاب التفاعلي', main: 'اختر درساً من القائمة لتظهر هنا الفكرة الرئيسة وأبرز النقاط، ويظهر المجسم ثلاثي الأبعاد للدرس على منصة العرض.', points: ['اسحب طرف الصفحة للداخل لتقليب الصفحات', 'اسحب وسط المشهد لتدويره وتقريبه بالعجلة', 'انقر على أي جزء من المجسم لفحصه'], tip: '', page: 0, total: 0 });
   }
   function drawLeftPage(modelName) {
     lastModelName = modelName || '';
@@ -3101,24 +3123,22 @@ function initStage(root, BK) {
     drawSheetBack();
   }
   /* ---------------------------------------------------------------
-   * فواصل الفصول: لكل فصل من التسعة هوية بصرية ولوحة زخرفية إجرائية من علمه (js/book3d/divider-ornaments.js)
+   * فواصل الفصول: لكل فصل هوية بصرية ولوحة زخرفية إجرائية من علمه (js/book3d/divider-ornaments.js)
+   * رقم اللوحة وتعليقها لكل فصل يأتيان من إعداد المقرر (course.chapters[id].motif / caption)
    * تظهر عند الانتقال إلى فصل جديد والكتاب مفتوح: تقليب إلى الفاصل ← وقفة قصيرة (تُتخطى بنقرة/مفتاح) ← تقليب إلى الدرس
    * ------------------------------------------------------------- */
   const ORN = window.BioDividerOrnaments;
   const dv = { active: false, phase: '', t: 0, hold: 1.7, skip: false, data: null, dir: 1, ch: null, left: false, out: false };
   const AR_ORD = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
-  const MOTIF_CAP = ['', 'اللولب المزدوج وأزواج القواعد — لغة الحياة المشتركة', 'شجرة القرابة: من فوق المملكة إلى النوع', 'المحفظة العشرينية والفاجات وسلاسل العصيات',
-    'شبكة الراديولاريا وحلقة الدياتوم', 'خياشيم القلنسوة وشبكة الغزل الفطري', 'التناظر الجانبي والطبقات الجنينية الثلاث', 'حلزون النوتي اللوغاريتمي والحلقات المقسّمة',
-    'العين المركبة وصفائح الهيكل الخارجي', 'التناظر الخماسي — مرجعيات الطالب ومهاراته'];
   function chapterInfo(payload) {
     let st = null; try { st = BK.getState && BK.getState(); } catch (_) { }
     const pages = (st && st.pages) || [], idx = payload.pageIndex || 0, pg = pages[idx] || {};
     const t = cleanTxt(payload.chapterTitle || ''), i = t.indexOf(':');
     const badge = i > 0 ? t.slice(0, i).trim() : 'مرجع الطالب', title = i > 0 ? t.slice(i + 1).trim() : t;
     const ordN = AR_ORD.findIndex(w => badge.indexOf(w) >= 0);
-    const motif = ORN ? ORN.motifFor(pg.chapterId) : 1;
+    const meta = chapterMeta(pg.chapterId), motif = meta.motif;
     const lessons = pages.filter(p => p.chapterId === pg.chapterId).map(p => cleanTxt((p.view && p.view.title) || (p.lesson && p.lesson.title) || '')).filter(Boolean);
-    return { badge: badge, title: title || t, num: ordN >= 0 ? ordN + 1 : 0, motif: motif, lessons: lessons, id: pg.chapterId || '' };
+    return { badge: badge, title: title || t, num: ordN >= 0 ? ordN + 1 : 0, motif: motif, caption: meta.caption || '', lessons: lessons, id: pg.chapterId || '' };
   }
   function giltRule(x, cx, y, half) {
     const g = x.createLinearGradient(cx - half, 0, cx + half, 0);
@@ -3141,7 +3161,7 @@ function initStage(root, BK) {
     while (lines.length > 2 && fs > 58) { fs -= 6; x.font = '800 ' + fs + 'px ' + FONT; lines = wrapText(x, ch.title, CW, 3); }
     x.fillStyle = P.title; lines.forEach((l, i) => x.fillText(l, cx, y + i * fs * 1.3)); y += (lines.length - 1) * fs * 1.3 + fs * 0.9;
     giltRule(x, cx, y, 150); y += 70;
-    x.font = '600 ' + Math.round(28 * k) + 'px ' + FONT; x.fillStyle = ink.soft; x.fillText(wrapText(x, MOTIF_CAP[ch.motif] || '', CW, 1)[0] || '', cx, y); y += Math.round(28 * k) + 64;
+    x.font = '600 ' + Math.round(28 * k) + 'px ' + FONT; x.fillStyle = ink.soft; x.fillText(wrapText(x, ch.caption || '', CW, 1)[0] || '', cx, y); y += Math.round(28 * k) + 64;
     /* فهرس الدروس: أرقام عربية بدوائر ملونة بلون الفصل */
     if (ch.lessons.length) {
       x.textAlign = 'right'; x.font = '800 ' + Math.round(32 * k) + 'px ' + FONT; x.fillStyle = ink.ink; x.fillText('دروس الفصل', RIGHT, y); y += Math.round(32 * k) + 34;
@@ -3153,7 +3173,7 @@ function initStage(root, BK) {
         y += lh;
       });
     }
-    x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.fillStyle = P.footBrand; x.font = '600 23px ' + FONT; x.fillText('أحياء ١ • المنصة التفاعلية', cx, PH - 40);
+    x.textBaseline = 'alphabetic'; x.textAlign = 'center'; x.fillStyle = P.footBrand; x.font = '600 23px ' + FONT; x.fillText(bookText('brand'), cx, PH - 40);
   }
   /* الصفحة اليسرى: اللوحة الزخرفية الكبيرة ورقم الفصل */
   function drawDividerLeft(ch) {
@@ -3924,7 +3944,7 @@ function initStage(root, BK) {
     hemi.color.setHex(t.hemiSky); hemi.groundColor.setHex(t.hemiGnd); key.color.setHex(t.keyC); fill.color.setHex(t.fillC); rim.color.setHex(t.rimC);
     hemi.intensity = t.hemi; key.intensity = t.key; fill.intensity = t.fill; rim.intensity = t.rim; renderer.toneMappingExposure = t.exposure;
     shadow.material.opacity = t.shadowOp;
-    leather.color.setHex(t.leather); [coverMat, spineMat].forEach(m => m.color.setScalar(t.cover)); [coverMat, spineMat].forEach(m => { m.envMapIntensity = t.env; }); leather.envMapIntensity = t.env * 0.55;
+    leather.color.setHex(cov.leatherTint[curTheme]); [coverMat, spineMat].forEach(m => m.color.setScalar(t.cover)); [coverMat, spineMat].forEach(m => { m.envMapIntensity = t.env; }); leather.envMapIntensity = t.env * 0.55;
     [rightMat, leftMat, frontMat, backMat].concat(leafMats).forEach(m => { m.emissiveIntensity = t.paperEmissive; m.color.setScalar(t.paperLit); });
     edgeCapMat.color.setHex(t.edge); edgeSideMat.color.setHex(t.edge); contact.material.opacity = t.contactOp; contactBase = t.contactOp; flipShadowK = t.flipShadow; blobBase = t.blobOp;
     vigK = t.vig; pageVigMat.opacity = vigK; if (!flip.active) sheetVigMat.opacity = vigK;
@@ -3985,6 +4005,20 @@ function initStage(root, BK) {
     if (flip.active) pendingStack = stk; else { hL = stk[0]; hR = stk[1]; applyStack(true); }
     syncModels(payload);
     void seq;
+  });
+  /* تبديل المقرر: غلاف وكعب وألوان المقرر الجديد (مع إتلاف خرائط السابق)، وأول درس منه يُعرض دون تقليب أو فاصل */
+  sub('course:change', p => {
+    const next = p && p.course;
+    if (!next || next === course) return;
+    course = next; cov = coverSpec();
+    if (insp && insp.on) insp.exit(true);
+    abortDivider();
+    swapCoverMaps(coverMat, false); swapCoverMaps(spineMat, true);
+    drawHeadband(); headTex.needsUpdate = true; headMat.sheen.setHex(cov.headbandSheen);
+    spineFill.material.color.setHex(cov.spineLining); leather.color.setHex(cov.leatherTint[curTheme]);
+    firstPage = true; lastLessonKey = null; lastChapter = null; lastPageData = null;
+    if (!flip.active) redrawPages(); else themeDirty = true;
+    poke();
   });
   sub('model:command', payload => {
     payload = payload || {}; const a = payload.action, v = payload.value;
