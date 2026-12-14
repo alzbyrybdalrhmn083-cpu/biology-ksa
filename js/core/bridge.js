@@ -8,7 +8,7 @@
   let activeSimCleanup = null;
 
   const state = {
-    courseId: "bio1",
+    courseId: null,      // يضبطه سجلّ المقررات (js/courses/registry.js) بالمقرر النشط
     theme: "dark",
     pages: [],
     pageIndex: 0,
