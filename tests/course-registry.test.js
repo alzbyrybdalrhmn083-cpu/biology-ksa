@@ -61,7 +61,9 @@ const b21 = C.get('bio2-1');
 check('bio2-1 title and subtitle as on the official book', b21.title === 'الأحياء ٢-١' && b21.subtitle === 'السنة الثانية · التعليم الثانوي · نظام المسارات');
 check('bio2-1 uses Arabic-Indic digits like «أحياء ١»', /[٠-٩]/.test(b21.title) && !/[0-9]/.test(b21.title));
 check('bio2-1 cover is a local file', /^assets\/covers\//.test(b21.cover.imageUrl) && fs.existsSync(path.join(ROOT, b21.cover.imageUrl)));
-check('bio2-1 is preparing (no data yet)', b21.preparing === true && !b21.data);
+check('bio2-1 is live with its own manifest', !b21.preparing && b21.data.manifestUrl === 'data/bio2-1/manifest.json' && fs.existsSync(path.join(ROOT, b21.data.manifestUrl)));
+check('bio2-1 has no chapter images yet (no 404 requests)', b21.assets.chapterImages === '');
+check('bio2-1 maps all 9 chapters to existing motifs/worlds', [1,2,3,4,5,6,7,8,9].every(n => { const m = C.chapterMeta('ch' + n); return m.motif >= 1 && m.motif <= 9 && m.world >= 1 && m.world <= 9; }));
 check('bio2-1 storage is namespaced', C.storageKey('last', 'bio2-1') === 'bioksa:bio2-1:last');
 check('cannot activate an unknown course', C.setActive('nope') === false && C.activeId() === 'bio1');
 let threw = false; try { C.register({ id: 'x-1', available: true }); } catch (e) { threw = true; }
@@ -109,9 +111,35 @@ global.BioDataLoader.load(true).then(D => {
   const ch = D.getChapters().map(c => c.id + ':' + c.title);
   check('chapters match the baseline', ch.join('|') === base.chapters.map(c => c.id + ':' + c.title).join('|'));
   check('lesson hash routes resolve (findPageIndex)', base.pages.every((p, i) => D.findPageIndex(p.id) === i));
+  /* 8) «الأحياء ٢-١»: الفصول والدروس تطابق فهرس الكتاب، بالحقول التي يقرؤها المحرك نفسها */
   C.setActive('bio2-1');
-  return D.load(true).then(() => { fails++; console.error('✗ preparing course should not load'); }, e => {
-    check('preparing course rejects with an Arabic "قيد الإعداد" state, not a load error', e.preparing === true && /قيد الإعداد/.test(e.message) && D.getPages().length === 0);
+  return D.load(true).then(() => {
+    const toc = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/bio2-1-toc.json'), 'utf8'));
+    const AR = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع'];
+    const ind = s => s.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    check('bio2-1 loader read the active course', D.getCourseId() === 'bio2-1');
+    const chs = D.getChapters();
+    check('bio2-1 has 9 chapters titled as in the TOC', chs.length === 9 && chs.every((c, i) => c.id === toc.chapters[i].id && c.title === 'الفصل ' + AR[i] + ': ' + toc.chapters[i].title), chs.map(c => c.title).join('|'));
+    const want = [].concat(...toc.chapters.map(c => c.lessons));
+    const pages = D.getPages();
+    check('bio2-1 has the 20 lessons of the TOC', pages.length === 20 && want.length === 20, pages.length);
+    check('lesson ids and titles match the TOC', pages.every((p, i) => p.lesson.id === want[i][0] && p.view.title === ind(want[i][0]) + ' ' + want[i][1]));
+    check('lesson start pages match the TOC', pages.every((p, i) => p.lesson.pages.from === want[i][2] && p.lesson.sources.mainIdea === want[i][2]));
+    check('key concepts come from each chapter review page', pages.every(p => p.lesson.sources.keyConcepts === toc.chapters[p.chapterIndex].review));
+    check('every lesson shows main idea, goals, key concepts and vocabulary', pages.every(p => p.view.mainIdea && p.view.goals.length >= 2 &&
+      p.view.sections.length === 2 && p.view.sections[0].title === 'المفاهيم الرئيسة' && p.view.sections[0].bullets.length >= 3 &&
+      p.view.sections[1].title === 'المفردات الجديدة' && p.view.sections[1].bullets.length >= 1));
+    check('model slots are empty, as for a lesson without models', pages.every(p => p.view.modelKey === '' && p.view.modelTitle === '' && p.view.quiz.length === 0 && p.view.terms.length === 0));
+    const raw = JSON.stringify(pages.map(p => p.lesson));
+    check('no unresolved review placeholders and no stray PDF glyphs', !/⟦|⟨|\uFFFD|[\uE000-\uF8FF]/.test(raw));
+    check('lesson hash routes resolve in bio2-1', want.every((w, i) => D.findPageIndex(w[0]) === i));
+
+    /* 9) مقرر «قيد الإعداد» ما زال يرفض التحميل بحالة عربية لا بخطأ */
+    C.register({ id: 'prep-course', available: true, preparing: true, title: 'مقرر قيد الإعداد' });
+    C.setActive('prep-course');
+    return D.load(true).then(() => { fails++; console.error('✗ preparing course should not load'); }, e => {
+      check('preparing course rejects with an Arabic "قيد الإعداد" state, not a load error', e.preparing === true && /قيد الإعداد/.test(e.message) && D.getPages().length === 0);
+    });
   }).then(finish);
 }).catch(e => { fails++; console.error('✗ loader failed', e); finish(); });
 
