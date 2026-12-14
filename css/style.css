@@ -228,6 +228,18 @@ ul { margin: 0; padding: 0; }
 /* ---------- تبويب المجسم ---------- */
 .ui-model-title { font-weight: 700; margin-bottom: 10px; color: var(--ui-sky); }
 .ui-model-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ui-model-controls .ui-btn { gap: 6px; min-height: 44px; }
+.ui-inspect-btn { border-color: rgba(201, 162, 75, .45); color: #f3d98b; }
+.ui-inspect-btn:hover:not(:disabled) { border-color: rgba(201, 162, 75, .8); }
+[data-theme="light"] .ui-inspect-btn { color: #7a5410; }
+/* «إظهار التسميات»: مفتاح واحد — السجل يقرر المعالجة (خطوط خارجية أو نص على القطع) */
+.ui-labels-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 8px 4px 2px; min-height: 44px; }
+.ui-labels-label { font-weight: 700; font-size: .9rem; }
+.ui-labels-label kbd {
+  font: 700 .7rem/1 var(--ui-font); padding: 2px 6px; margin-inline-start: 6px; border-radius: 6px;
+  border: 1px solid var(--ui-border); background: var(--ui-field); color: var(--ui-text);
+}
+.ui-close-book { border-color: rgba(201, 162, 75, .5); }
 .ui-model-switch, .ui-model-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .ui-model-switch { padding-bottom: 10px; border-bottom: 1px solid var(--ui-border); }
 .ui-chip {
