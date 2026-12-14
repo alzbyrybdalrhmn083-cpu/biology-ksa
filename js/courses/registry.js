@@ -19,6 +19,7 @@
      3) احذف بطاقته من js/courses/upcoming.js وأضف <script src="js/courses/<id>.js"> في index.html بعد bio1.js
      4) الأغلفة: assets/covers/<id>.png وصور الفصول: assets/chapters/<id>/ch1.png …
      5) شغّل: node tests/course-registry.test.js
+     قبل وصول البيانات: available: true + preparing: true يُظهر المقرر ويفتح كتابه بحالة «قيد الإعداد».
    لا تغيّر id أو storage لـ bio1: الطلاب يعتمدون عليهما لحفظ تقدّمهم.
 
    الواجهة العامة: window.BioCourses
@@ -44,8 +45,8 @@
       throw new Error("[BioCourses] معرّف مقرر غير صالح: " + (cfg && cfg.id));
     }
     if (courses[cfg.id]) throw new Error("[BioCourses] المقرر مسجّل مسبقاً: " + cfg.id);
-    if (cfg.available && !(cfg.data && cfg.data.manifestUrl)) {
-      throw new Error("[BioCourses] المقرر المتاح يحتاج data.manifestUrl: " + cfg.id);
+    if (cfg.available && !cfg.preparing && !(cfg.data && cfg.data.manifestUrl)) {
+      throw new Error("[BioCourses] المقرر المتاح يحتاج data.manifestUrl (أو preparing: true حتى تصل بياناته): " + cfg.id);
     }
     var c = freeze(Object.assign({ order: order.length + 1, available: false, chapters: {}, storage: {} }, cfg));
     courses[c.id] = c;

@@ -9,18 +9,6 @@
   var C = global.BioCourses;
 
   C.register({
-    id: "bio2-1",
-    available: false,
-    order: 2,
-    code: "BIO 201",
-    title: "أحياء ٢-١",
-    subtitle: "السنة الثانية الثانوية · المسار العام",
-    desc: "دراسة الفقاريات، الأسماك والبرمائيات، الزواحف والطيور، والثدييات بأساليب عرض ثلاثية الأبعاد ومختبرات افتراضية.",
-    icon: "🧬",
-    theme: { spineColor: "#1E4E79", accentColor: "#B87425", backColor: "#eef2f5" }
-  });
-
-  C.register({
     id: "bio2-2",
     available: false,
     order: 3,

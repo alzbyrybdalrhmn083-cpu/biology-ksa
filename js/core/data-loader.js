@@ -300,6 +300,13 @@
     state.loaded = false;
     var seq = ++loadSeq;
 
+    if (course && course.preparing) {
+      /* مقرر مُعلن وبياناته لم تصل بعد: حالة «قيد الإعداد» وليست خطأ */
+      state.courseId = course.id; state.chapters = []; state.pages = []; state.manifest = null; state.errors = [];
+      var prep = new Error("محتوى «" + course.title + "» قيد الإعداد");
+      prep.preparing = true; prep.course = course;
+      return Promise.reject(prep);
+    }
     if (!course || !course.data || !course.data.manifestUrl) {
       return Promise.reject(new Error("لا يوجد مقرر متاح للعرض"));
     }

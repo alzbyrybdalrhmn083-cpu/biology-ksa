@@ -870,7 +870,8 @@
   /* ------------------------------ الإقلاع ------------------------------ */
 
   function setLoader(msg, isError) {
-    el.loader.classList.remove("is-done");
+    el.loader.classList.remove("is-done", "is-preparing");
+    var t = $(".ui-loader-title", el.loader); if (t) t.remove();
     el.loader.classList.toggle("is-error", !!isError);
     el["loader-text"].textContent = msg;
     el["loader-retry"].hidden = !isError;
@@ -889,12 +890,34 @@
   function onCourseChange() {
     S.pages = []; S.idx = -1; S.quiz = {};
     B.setState({ pages: [], pageIndex: 0, lesson: null, chapterTitle: "" });
+    if (typeof B.mountSim === "function") B.mountSim("", g("bio-sim-mount"));   /* تفريغ تجربة المقرر السابق */
     resetModelUI();
+    renderQuiz();
     el["lesson-select"].innerHTML = "";
     if (!el.reader.hidden) closeModal(el.reader);
     if (!el.drawer.hidden) closeDrawer();
     applyCourseChrome();
     boot();
+  }
+
+  /* مقرر بياناته لم تصل بعد: حالة عربية واضحة بدل خطأ، والكتاب يبقى قابلاً للفتح */
+  function showPreparing(c) {
+    setLoader("نعمل على تجهيز دروس «" + c.title + "» ومجسماتها ثلاثية الأبعاد، وستظهر هنا فور اكتمالها.", false);
+    el.loader.classList.add("is-preparing");
+    var h = document.createElement("p");
+    h.className = "ui-loader-title";
+    h.textContent = "محتوى المقرر قيد الإعداد";
+    el.loader.insertBefore(h, el["loader-text"]);
+    el["chapter-title"].textContent = c.title;
+    el["lesson-title"].textContent = "قيد الإعداد";
+    el["lesson-title"].title = "";
+    document.title = "قيد الإعداد | " + ((c.book && c.book.docTitle) || c.title);
+    el["page-num"].textContent = el["pp-num"].textContent = n2ar(0) + " / " + n2ar(0);
+    el["progress-fill"].style.width = "0%";
+    el.progress.setAttribute("aria-valuenow", "0");
+    el.prev.disabled = el.next.disabled = true;
+    g("ui-pp-prev").disabled = g("ui-pp-next").disabled = true;
+    renderQuiz();
   }
 
   function boot() {
@@ -916,6 +939,7 @@
       goTo(start, { force: true });
     }).catch(function (err) {
       if (err && err.stale) return;   /* تحميل أقدم أُلغي بتبديل المقرر */
+      if (err && err.preparing) { showPreparing(err.course); return; }
       console.error("[biology-ksa]", err);
       setLoader("تعذّر تحميل المحتوى: " + (err && err.message ? err.message : "خطأ غير معروف"), true);
     });
