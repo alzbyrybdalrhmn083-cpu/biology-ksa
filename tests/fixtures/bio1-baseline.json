@@ -1,0 +1,406 @@
+{
+ "_note": "خط أساس «أحياء ١» مُلتقط من main (1073b9f) قبل تعميم المحرك عبر متصفح آلي. لا تعدّله إلا عند تغيير محتوى المقرر عمداً.",
+ "courseId": "bio1",
+ "manifestUrl": "data/bio1/manifest.json",
+ "coverUrl": "assets/covers/bio1.png",
+ "chapterImages": [
+  "assets/chapters/bio1/ch1.png",
+  "assets/chapters/bio1/ch2.png",
+  "assets/chapters/bio1/ch3.png",
+  "assets/chapters/bio1/ch4.png",
+  "assets/chapters/bio1/ch5.png",
+  "assets/chapters/bio1/ch6.png",
+  "assets/chapters/bio1/ch7.png",
+  "assets/chapters/bio1/ch8.png",
+  "assets/chapters/bio1/ref.png"
+ ],
+ "docTitleSuffix": " | أحياء ١",
+ "routes": {
+  "default": "/#<lessonId>",
+  "example": "#2-1",
+  "search": ""
+ },
+ "storageKeys": {
+  "lastLesson": "bioksa:last",
+  "written": {
+   "local": [
+    "bio.theme",
+    "bio_ksa_visits_v1",
+    "bioksa:labels",
+    "bioksa:last",
+    "bioksa:theme"
+   ],
+   "session": [
+    "bio_ksa_counted_session"
+   ]
+  }
+ },
+ "chapters": [
+  {
+   "id": "ch1",
+   "title": "الفصل الأول: دراسة الحياة",
+   "lessons": [
+    "1-1",
+    "1-2",
+    "1-rev"
+   ]
+  },
+  {
+   "id": "ch2",
+   "title": "الفصل الثاني: تنظيم تنوع الحياة",
+   "lessons": [
+    "2-1",
+    "2-2",
+    "2-rev"
+   ]
+  },
+  {
+   "id": "ch3",
+   "title": "الفصل الثالث: الفيروسات والبكتيريا",
+   "lessons": [
+    "3-1",
+    "3-2",
+    "3-rev"
+   ]
+  },
+  {
+   "id": "ch4",
+   "title": "الفصل الرابع: الطلائعيات",
+   "lessons": [
+    "4-1",
+    "4-2",
+    "4-rev"
+   ]
+  },
+  {
+   "id": "ch5",
+   "title": "الفصل الخامس: الفطريات",
+   "lessons": [
+    "5-1",
+    "5-2",
+    "5-rev"
+   ]
+  },
+  {
+   "id": "ch6",
+   "title": "الفصل السادس: مدخل إلى الحيوانات",
+   "lessons": [
+    "6-1",
+    "6-2",
+    "6-3",
+    "6-rev"
+   ]
+  },
+  {
+   "id": "ch7",
+   "title": "الفصل السابع: الديدان والرخويات",
+   "lessons": [
+    "7-1",
+    "7-2",
+    "7-3",
+    "7-4",
+    "7-rev"
+   ]
+  },
+  {
+   "id": "ch8",
+   "title": "الفصل الثامن: المفصليات",
+   "lessons": [
+    "8-1",
+    "8-2",
+    "8-3",
+    "8-rev"
+   ]
+  },
+  {
+   "id": "ref",
+   "title": "مرجعيات الطالب ومهارات الأحياء",
+   "lessons": [
+    "ref-1",
+    "ref-2",
+    "ref-3"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "id": "1-1",
+   "chapterId": "ch1",
+   "title": "١-١ مدخل إلى علم الأحياء",
+   "modelKey": "life_levels,cell",
+   "quiz": 6,
+   "terms": 11,
+   "sections": 4
+  },
+  {
+   "id": "1-2",
+   "chapterId": "ch1",
+   "title": "١-٢ طبيعة العلم وطرائقه",
+   "modelKey": "scientific_method,wing_homology,dna",
+   "quiz": 6,
+   "terms": 19,
+   "sections": 5
+  },
+  {
+   "id": "1-rev",
+   "chapterId": "ch1",
+   "title": "مراجعة الفصل ١ والإثراء والاختبار المقنن",
+   "modelKey": "life_levels,scientific_method,cell",
+   "quiz": 4,
+   "terms": 2,
+   "sections": 2
+  },
+  {
+   "id": "2-1",
+   "chapterId": "ch2",
+   "title": "٢-١ تاريخ التصنيف",
+   "modelKey": "taxonomy_pyramid",
+   "quiz": 6,
+   "terms": 14,
+   "sections": 4
+  },
+  {
+   "id": "2-2",
+   "chapterId": "ch2",
+   "title": "٢-٢ التصنيف الحديث",
+   "modelKey": "six_kingdoms,bacteria",
+   "quiz": 6,
+   "terms": 11,
+   "sections": 4
+  },
+  {
+   "id": "2-rev",
+   "chapterId": "ch2",
+   "title": "مراجعة الفصل ٢ والإثراء والاختبار المقنن",
+   "modelKey": "cladogram,taxonomy_pyramid,six_kingdoms",
+   "quiz": 4,
+   "terms": 5,
+   "sections": 2
+  },
+  {
+   "id": "3-1",
+   "chapterId": "ch3",
+   "title": "٣-١ الفيروسات والبريونات",
+   "modelKey": "virus_cycles,adenovirus,hiv_virus,virus,prion",
+   "quiz": 5,
+   "terms": 7,
+   "sections": 4
+  },
+  {
+   "id": "3-2",
+   "chapterId": "ch3",
+   "title": "٣-٢ البكتيريا",
+   "modelKey": "bacteria,bacteria_shapes,gram_wall,bacteria_reproduction",
+   "quiz": 5,
+   "terms": 9,
+   "sections": 5
+  },
+  {
+   "id": "3-rev",
+   "chapterId": "ch3",
+   "title": "مراجعة الفصل ٣ والإثراء والاختبار المقنن",
+   "modelKey": "virus_cycles,bacteria_reproduction,hiv_virus",
+   "quiz": 4,
+   "terms": 2,
+   "sections": 3
+  },
+  {
+   "id": "4-1",
+   "chapterId": "ch4",
+   "title": "٤-١ مدخل إلى الطلائعيات",
+   "modelKey": "protist_groups",
+   "quiz": 4,
+   "terms": 3,
+   "sections": 3
+  },
+  {
+   "id": "4-2",
+   "chapterId": "ch4",
+   "title": "٤-٢ تنوع الطلائعيات",
+   "modelKey": "paramecium,amoeba,malaria_cycle,euglena,diatom,kelp",
+   "quiz": 6,
+   "terms": 9,
+   "sections": 6
+  },
+  {
+   "id": "4-rev",
+   "chapterId": "ch4",
+   "title": "مراجعة الفصل ٤ والإثراء والاختبار المقنن",
+   "modelKey": "algae_generations,malaria_cycle,euglena",
+   "quiz": 4,
+   "terms": 2,
+   "sections": 2
+  },
+  {
+   "id": "5-1",
+   "chapterId": "ch5",
+   "title": "٥-١ مدخل إلى الفطريات",
+   "modelKey": "mushroom,hyphae_types,yeast_budding",
+   "quiz": 5,
+   "terms": 8,
+   "sections": 5
+  },
+  {
+   "id": "5-2",
+   "chapterId": "ch5",
+   "title": "٥-٢ تنوع الفطريات وبيئتها",
+   "modelKey": "fungi_phyla,bread_mold,lichen,mycorrhizae",
+   "quiz": 6,
+   "terms": 12,
+   "sections": 4
+  },
+  {
+   "id": "5-rev",
+   "chapterId": "ch5",
+   "title": "مراجعة الفصل ٥ والإثراء والاختبار المقنن",
+   "modelKey": "fairy_ring,basidio_cycle",
+   "quiz": 4,
+   "terms": 3,
+   "sections": 2
+  },
+  {
+   "id": "6-1",
+   "chapterId": "ch6",
+   "title": "٦-١ خصائص الحيوانات",
+   "modelKey": "cleavage_stages,gastrula_embryo",
+   "quiz": 4,
+   "terms": 13,
+   "sections": 4
+  },
+  {
+   "id": "6-2",
+   "chapterId": "ch6",
+   "title": "٦-٢ مستويات بناء جسم الحيوان",
+   "modelKey": "symmetry_types,body_cavities,proto_deutero",
+   "quiz": 5,
+   "terms": 10,
+   "sections": 5
+  },
+  {
+   "id": "6-3",
+   "chapterId": "ch6",
+   "title": "٦-٣ الإسفنجيات واللاسعات",
+   "modelKey": "sponge_3d,hydra,cnidarian_medusa,cnidarian_cycle",
+   "quiz": 5,
+   "terms": 13,
+   "sections": 4
+  },
+  {
+   "id": "6-rev",
+   "chapterId": "ch6",
+   "title": "مراجعة الفصل ٦ والإثراء والاختبار المقنن",
+   "modelKey": "animal_phylogeny,symmetry_types",
+   "quiz": 4,
+   "terms": 3,
+   "sections": 3
+  },
+  {
+   "id": "7-1",
+   "chapterId": "ch7",
+   "title": "٧-١ الديدان المفلطحة",
+   "modelKey": "planaria_3d,tapeworm,schisto_cycle",
+   "quiz": 4,
+   "terms": 6,
+   "sections": 3
+  },
+  {
+   "id": "7-2",
+   "chapterId": "ch7",
+   "title": "٧-٢ الديدان الأسطوانية والدوارات",
+   "modelKey": "roundworm_3d,rotifer",
+   "quiz": 4,
+   "terms": 3,
+   "sections": 4
+  },
+  {
+   "id": "7-3",
+   "chapterId": "ch7",
+   "title": "٧-٣ الرخويات",
+   "modelKey": "mollusk_plan,squid_3d",
+   "quiz": 4,
+   "terms": 7,
+   "sections": 4
+  },
+  {
+   "id": "7-4",
+   "chapterId": "ch7",
+   "title": "٧-٤ الديدان الحلقية",
+   "modelKey": "earthworm_3d",
+   "quiz": 4,
+   "terms": 4,
+   "sections": 4
+  },
+  {
+   "id": "7-rev",
+   "chapterId": "ch7",
+   "title": "مراجعة الفصل ٧ والإثراء والاختبار المقنن",
+   "modelKey": "worm_compare,earthworm_3d",
+   "quiz": 4,
+   "terms": 1,
+   "sections": 3
+  },
+  {
+   "id": "8-1",
+   "chapterId": "ch8",
+   "title": "٨-١ خصائص المفصليات",
+   "modelKey": "insect_3d,exo_molt,arthropod_resp",
+   "quiz": 4,
+   "terms": 11,
+   "sections": 4
+  },
+  {
+   "id": "8-2",
+   "chapterId": "ch8",
+   "title": "٨-٢ تنوع المفصليات",
+   "modelKey": "arthropod_classes,lobster_3d,spider_3d",
+   "quiz": 4,
+   "terms": 5,
+   "sections": 4
+  },
+  {
+   "id": "8-3",
+   "chapterId": "ch8",
+   "title": "٨-٣ الحشرات وأشباهها",
+   "modelKey": "metamorphosis,insect_mouthparts,butterfly_3d,centi_milli",
+   "quiz": 4,
+   "terms": 4,
+   "sections": 4
+  },
+  {
+   "id": "8-rev",
+   "chapterId": "ch8",
+   "title": "مراجعة الفصل ٨ والإثراء والاختبار المقنن",
+   "modelKey": "arthropod_classes,metamorphosis,arthropod_resp",
+   "quiz": 4,
+   "terms": 1,
+   "sections": 3
+  },
+  {
+   "id": "ref-1",
+   "chapterId": "ref",
+   "title": "مرجع ١: تصنيف الممالك الست وفوق الممالك",
+   "modelKey": "six_kingdoms,taxonomy_pyramid,cladogram",
+   "quiz": 2,
+   "terms": 4,
+   "sections": 1
+  },
+  {
+   "id": "ref-2",
+   "chapterId": "ref",
+   "title": "مرجع ٢: مهارات حل المشكلات في الأحياء",
+   "modelKey": "plant_cell,cell,dna,squid_3d",
+   "quiz": 2,
+   "terms": 5,
+   "sections": 1
+  },
+  {
+   "id": "ref-3",
+   "chapterId": "ref",
+   "title": "مرجع ٣: مهارات الرياضيات والرسوم البيانية في الأحياء",
+   "modelKey": "microscope,scientific_method",
+   "quiz": 3,
+   "terms": 5,
+   "sections": 2
+  }
+ ]
+}
