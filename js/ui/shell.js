@@ -8,6 +8,11 @@
 
   var D = window.BioDataLoader;
   var B = window.BioKSA || createFallbackBus();
+  var C = window.BioCourses;
+
+  /* المقرر النشط من سجلّ المقررات (js/courses) */
+  function course() { return (C && C.active()) || null; }
+  function lastKey() { return C ? C.storageKey("last") : "bioksa:last"; }
 
   /* ناقل أحداث احتياطي إن تعذّر تحميل bridge.js (حتى لا تتعطل الواجهة) */
   function createFallbackBus() {
@@ -116,7 +121,7 @@
       dir: dir
     });
 
-    lsSet("bioksa:last", String(p.lesson.id));
+    lsSet(lastKey(), String(p.lesson.id));
     try { history.replaceState(null, "", "#" + encodeURIComponent(p.lesson.id)); } catch (e) {}
   }
   function next() { goTo(S.idx + 1); }
@@ -128,7 +133,8 @@
     el["chapter-title"].textContent = p.chapterTitle;
     el["lesson-title"].textContent = p.view.title;
     el["lesson-title"].title = p.view.title;
-    document.title = p.view.title + " | أحياء ١";
+    var c = course();
+    document.title = p.view.title + (c ? " | " + ((c.book && c.book.docTitle) || c.title) : "");
 
     var total = S.pages.length;
     var label = n2ar(S.idx + 1) + " / " + n2ar(total);
@@ -864,10 +870,54 @@
   /* ------------------------------ الإقلاع ------------------------------ */
 
   function setLoader(msg, isError) {
-    el.loader.classList.remove("is-done");
+    el.loader.classList.remove("is-done", "is-preparing");
+    var t = $(".ui-loader-title", el.loader); if (t) t.remove();
     el.loader.classList.toggle("is-error", !!isError);
     el["loader-text"].textContent = msg;
     el["loader-retry"].hidden = !isError;
+  }
+
+  /* هوية المقرر في الشريط العلوي (قبل وصول أول درس) */
+  function applyCourseChrome() {
+    var c = course();
+    if (!c) return;
+    var brand = $(".ui-brand");
+    if (brand) brand.textContent = c.shortTitle || c.title.charAt(0);
+    if (S.idx < 0) el["chapter-title"].textContent = c.title;
+  }
+
+  /* تبديل المقرر: تفريغ حالة المقرر السابق ثم تحميل بيانات الجديد */
+  function onCourseChange() {
+    S.pages = []; S.idx = -1; S.quiz = {};
+    B.setState({ pages: [], pageIndex: 0, lesson: null, chapterTitle: "" });
+    if (typeof B.mountSim === "function") B.mountSim("", g("bio-sim-mount"));   /* تفريغ تجربة المقرر السابق */
+    resetModelUI();
+    renderQuiz();
+    el["lesson-select"].innerHTML = "";
+    if (!el.reader.hidden) closeModal(el.reader);
+    if (!el.drawer.hidden) closeDrawer();
+    applyCourseChrome();
+    boot();
+  }
+
+  /* مقرر بياناته لم تصل بعد: حالة عربية واضحة بدل خطأ، والكتاب يبقى قابلاً للفتح */
+  function showPreparing(c) {
+    setLoader("نعمل على تجهيز دروس «" + c.title + "» ومجسماتها ثلاثية الأبعاد، وستظهر هنا فور اكتمالها.", false);
+    el.loader.classList.add("is-preparing");
+    var h = document.createElement("p");
+    h.className = "ui-loader-title";
+    h.textContent = "محتوى المقرر قيد الإعداد";
+    el.loader.insertBefore(h, el["loader-text"]);
+    el["chapter-title"].textContent = c.title;
+    el["lesson-title"].textContent = "قيد الإعداد";
+    el["lesson-title"].title = "";
+    document.title = "قيد الإعداد | " + ((c.book && c.book.docTitle) || c.title);
+    el["page-num"].textContent = el["pp-num"].textContent = n2ar(0) + " / " + n2ar(0);
+    el["progress-fill"].style.width = "0%";
+    el.progress.setAttribute("aria-valuenow", "0");
+    el.prev.disabled = el.next.disabled = true;
+    g("ui-pp-prev").disabled = g("ui-pp-next").disabled = true;
+    renderQuiz();
   }
 
   function boot() {
@@ -884,10 +934,12 @@
 
       var start = 0, hash = decodeURIComponent(location.hash.slice(1));
       var found = hash ? D.findPageIndex(hash) : -1;
-      if (found < 0) { var last = lsGet("bioksa:last"); if (last) found = D.findPageIndex(last); }
+      if (found < 0) { var last = lsGet(lastKey()); if (last) found = D.findPageIndex(last); }
       if (found >= 0) start = found;
       goTo(start, { force: true });
     }).catch(function (err) {
+      if (err && err.stale) return;   /* تحميل أقدم أُلغي بتبديل المقرر */
+      if (err && err.preparing) { showPreparing(err.course); return; }
       console.error("[biology-ksa]", err);
       setLoader("تعذّر تحميل المحتوى: " + (err && err.message ? err.message : "خطأ غير معروف"), true);
     });
@@ -902,6 +954,8 @@
     /* الجوال: تبدأ اللوحة مصغّرة حتى تأخذ صفحة القراءة المساحة كاملة (تُكبَّر بلمسة) */
     if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) setMin(true);
     renderModel();
+    applyCourseChrome();
+    B.on("course:change", onCourseChange);
     boot();
   }
 

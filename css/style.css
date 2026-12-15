@@ -517,6 +517,10 @@ body.ui-present .ui-toast { bottom: 70px; }
 @keyframes ui-spin { to { transform: rotate(360deg); } }
 .ui-loader.is-error .ui-spinner { display: none; }
 .ui-loader.is-done { display: none; }
+/* مقرر بلا بيانات بعد: بطاقة «قيد الإعداد» أسفل المشهد حتى يبقى غلاف الكتاب ظاهراً */
+.ui-loader.is-preparing { top: auto; bottom: calc(var(--ui-pager-h) + var(--ui-gap) * 2 + 64px); transform: translateX(-50%); padding: 18px 28px; gap: 6px; }
+.ui-loader.is-preparing .ui-spinner { display: none; }
+.ui-loader-title { margin: 0; font-weight: 800; font-size: 1.05rem; }
 
 /* ---------- شريط التمرير ---------- */
 .ui-panel-body, .ui-modal-body, .ui-drawer-body, .ui-search-results { scrollbar-width: thin; scrollbar-color: rgba(16, 185, 129, .5) transparent; }

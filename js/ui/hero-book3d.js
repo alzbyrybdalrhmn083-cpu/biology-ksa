@@ -293,7 +293,7 @@
       renderer.render(scene, camera);
     }
 
-    setBook(initialBook || { id: 'bio1', title: 'أحياء ١', coverUrl: 'assets/covers/bio1.png', spineColor: '#0F6E65' }, false);
+    setBook(initialBook || {}, false);
     frame();
 
     return {

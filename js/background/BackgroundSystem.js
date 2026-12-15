@@ -23,10 +23,11 @@ const params = new URLSearchParams(location.search);
 const DEBUG = params.get('bgdebug') === '1';
 const FORCE_WORLD = Math.max(0, Math.min(9, parseInt(params.get('bgworld') || '0', 10) || 0));
 
+/* الفصل ← العالم الحي: من إعداد المقرر النشط (js/courses/<id>.js → chapters[id].world) */
 function chapterToWorld(chapterId) {
-  const m = /^ch(\d+)$/i.exec(String(chapterId || ''));
-  const n = m ? parseInt(m[1], 10) : 1;
-  return n >= 1 && n <= 9 ? n : 1; // "مرجعيات الطالب" وما شابه → عالم دراسة الحياة
+  const C = window.BioCourses;
+  const n = C ? C.chapterMeta(chapterId).world : 1;
+  return n >= 1 && n <= 9 ? n : 1;
 }
 function lsGet() { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } }
 function lsSet(v) { try { localStorage.setItem(LS_KEY, v); } catch (e) { } }
