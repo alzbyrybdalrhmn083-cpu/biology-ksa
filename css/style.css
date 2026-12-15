@@ -482,6 +482,8 @@ mark.ui-hl {
 .ui-table th[scope="row"] { font-weight: 700; }
 .ui-table td ul, .ui-table th ul { margin: 0; padding-inline-start: 18px; }
 .ui-keypoints { margin-block-start: 26px; }
+.ui-bullets li { line-height: 1.85; }
+.ui-bullets li > b { color: var(--ui-green); }
 
 /* ---------- السبورة ---------- */
 .ui-draw-canvas {

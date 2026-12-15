@@ -494,6 +494,16 @@
         case "heading":
           h += (b.level === 1 ? "<h3" : '<h4 class="ui-doc-h4"') + id + ">" + rich(b.text) + (b.textEn ? ' <bdi class="ui-doc-en" lang="en" dir="ltr">' + esc(b.textEn) + "</bdi>" : "") + (b.level === 1 ? "</h3>" : "</h4>");
           break;
+        case "bullets":
+          h += '<ul class="ui-bullets"' + id + ">" + b.items.map(function (x) {
+            return "<li>" + (x.lead ? "<b>" + rich(x.lead) + "</b> " : "") + rich(x.text) + srcTag(x.sourcePage) + "</li>";
+          }).join("") + "</ul>";
+          break;
+        case "definition": {
+          var dv = (bl[0] && bl[0].vocabulary || []).filter(function (v) { return v.term === b.term; })[0];
+          if (dv) h += '<aside class="ui-doc-card ui-def"' + id + ' role="note"><h4>' + rich(dv.term) + (dv.termEn ? ' <bdi lang="en" dir="ltr">' + esc(dv.termEn) + "</bdi>" : "") + "</h4><p>" + rich(dv.definition) + srcTag(dv.sourcePage) + "</p></aside>";
+          break;
+        }
         case "paragraph":
           h += "<p" + id + ">" + rich(b.text) + srcTag(b.sourcePage) + "</p>";
           break;
