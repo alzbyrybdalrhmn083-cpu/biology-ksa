@@ -262,9 +262,9 @@
       {
        "term": "الحشوة (اللحمة)",
        "termEn": "stroma",
-       "definition": "سائل يملأ الفراغات المحيطة بالغرانا.",
-       "sourcePage": 242,
-       "source": "margin"
+       "definition": "حيز يحيط بالجرانا مملوء بسائل تحدث فيه التفاعلات التي تعتمد على الضوء ⟦للمراجعة: ص ٢٧٤⟧.",
+       "sourcePage": 274,
+       "source": "glossary"
       },
       {
        "term": "الصبغة",
@@ -536,19 +536,15 @@
      "textEn": "Cellular Respiration"
     },
     {
-     "type": "table",
-     "title": "معادلة التنفس الخلوي",
-     "headers": [
-      "المتفاعلات",
-      "النواتج"
-     ],
-     "rows": [
-      [
-       "C6H12O6+6O2",
-       "6CO2+6H2O وطاقة"
-      ]
-     ],
-     "sourcePage": 249
+     "type": "bullets",
+     "sourcePage": 249,
+     "items": [
+      {
+       "lead": "المعادلة:",
+       "text": "(C6H12O6+6O2→6CO2+6H2O) وطاقة.",
+       "sourcePage": 249
+      }
+     ]
     },
     {
      "type": "table",
@@ -652,6 +648,10 @@
       },
       {
        "text": "الأكسجين هو المستقبل النهائي للإلكترون.",
+       "sourcePage": 252
+      },
+      {
+       "text": "ينتج 24 جزيئا من ATP ⟦للمراجعة: ص ٢٥٢⟧.",
        "sourcePage": 252
       },
       {
