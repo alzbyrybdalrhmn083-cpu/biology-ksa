@@ -52,7 +52,8 @@
         ch3: "data/bio2-1/content/ch3.json",
         ch4: "data/bio2-1/content/ch4.json",
         ch5: "data/bio2-1/content/ch5.json",
-        ch6: "data/bio2-1/content/ch6.json"
+        ch6: "data/bio2-1/content/ch6.json",
+        ch7: "data/bio2-1/content/ch7.json"
       }
     },
 
