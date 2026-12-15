@@ -3267,17 +3267,18 @@ function initStage(root, BK) {
   let lastPayload = null;
   const measureCv = document.createElement('canvas'); measureCv.width = measureCv.height = 4;
   function pagerPages() { let st = null; try { st = BK.getState && BK.getState(); } catch (_) { } return (st && st.pages) || []; }
-  /* التخطيط مخزّن: يُعاد حسابه فقط عند تغيّر المقرر أو مقياس الخط (مقاس الصفحة الظاهر) أو اكتمال الخطوط أو وصول محتوى جديد */
+  /* التخطيط مخزّن ومشترك لكل الأجهزة (مقاساته نسب من ارتفاع الصفحة، لا من مقياس الخط TS): يُعاد حسابه فقط عند تغيّر
+     المقرر أو اكتمال الخطوط أو وصول محتوى جديد، فعدد الصفحات وأرقامها متطابقة في الهاتف والحاسوب */
   function pagerLayout() {
     if (!pagerOn()) return false;
     const pages = pagerPages();
-    const key = (course && course.id) + '|' + TS.toFixed(3) + '|' + LPS.fontsSeq + '|' + pages.length + '|' + pages.filter(p => hasBlocks(p.lesson)).length;
+    const key = (course && course.id) + '|' + LPS.fontsSeq + '|' + pages.length + '|' + pages.filter(p => hasBlocks(p.lesson)).length;
     if (key === LPS.key) return true;
     LPS.key = key; LPS.map.clear(); LPS.offsets = []; LPS.counts = []; LPS.total = 0;
     const x = measureCv.getContext('2d');
     pages.forEach((p, i) => {
       let n = 1;
-      if (hasBlocks(p.lesson)) { const res = LP.paginate(p.lesson.blocks, x, { PW: PW, PH: PH, s: TS, FONT: FONT }); LPS.map.set(String(p.lesson.id), res); n = res.leaves.length; }
+      if (hasBlocks(p.lesson)) { const res = LP.paginate(p.lesson.blocks, x, { PW: PW, PH: PH, FONT: FONT, digits: toArabicDigits }); LPS.map.set(String(p.lesson.id), res); n = res.leaves.length; }
       LPS.offsets[i] = LPS.total; LPS.counts[i] = n; LPS.total += n;
     });
     texCache.purge();
@@ -3316,7 +3317,7 @@ function initStage(root, BK) {
     const x = cv.getContext('2d');
     x.setTransform(cv.width / PW, 0, 0, cv.height / PH, 0, 0); x.clearRect(0, 0, PW, PH);
     paperBase(x, 'right', true);   /* قالب الكتاب الداكن مقفل: الورق الكريمي نفسه في السمتين */
-    const G = LP.geometry(PW, PH, TS), S = LP.styles(TS, FONT);
+    const G = LP.geometry(PW, PH), S = LP.styles(PW, PH, FONT);
     LP.drawLeaf(x, d.res.leaves[d.leaf], { G: G, S: S, P: LP.palette(), FONT: FONT, digits: toArabicDigits, header: d.header, footer: { pageNo: d.pageNo, total: d.total } });
   }
   /* نافذة خامات الصفحات (LRU): الصفحة الحالية وجاراتها فقط، بحد أدنى على الجوال. الخامة المطرودة تُتلف
@@ -3357,13 +3358,25 @@ function initStage(root, BK) {
     if (d.key.indexOf(LPS.key + '|') === 0 && !texCache.peek(d.key)) { const t = texCache.get(d.key, () => makePageTexture(d)); if (renderer.initTexture) renderer.initTexture(t); }
     if (prefetchJobs.length) idle(runPrefetch); else prefetchBusy = false;
   }
-  /* فحص التطوير ?debug=layout: يقسم كل دروس المقرر عند مقاييس خط الهاتف والمكتب ويعدّ أي تجاوز (يجب أن يكون صفراً) */
-  function layoutAudit(scales) {
-    const pages = pagerPages().filter(p => hasBlocks(p.lesson)), x = measureCv.getContext('2d'), out = [];
-    (scales || [1, 1.25, 1.5, 1.8]).forEach(sc => pages.forEach(p => {
-      const a = LP.audit(p.lesson.blocks, x, { PW: PW, PH: PH, s: sc, FONT: FONT });
-      out.push({ lesson: String(p.lesson.id), scale: sc, leaves: a.leaves, issues: a.issues.length, splits: a.splits, first: a.issues[0] || null });
-    }));
+  /* فحص التطوير ?debug=layout: يقسم كل درس له كتل ويفحصه بدقة خامة الهاتف (1) والحاسوب (1.5):
+     ٢–٤ صفحات لكل درس، لا خروج عن منطقة المتن، لا تقاطع، ولا سطر أعرض من حاويته أو مقطوع */
+  const LESSON_PAGES = [2, 4], CH12_TARGET = [12, 18];
+  function layoutAudit() {
+    const pages = pagerPages().filter(p => hasBlocks(p.lesson)), x = measureCv.getContext('2d');
+    const profiles = [{ name: 'phone', scale: 1 }, { name: 'laptop', scale: 1.5 }], out = { profiles: {}, fail: [], warn: [] };
+    profiles.forEach(pf => {
+      const rows = pages.map(p => {
+        const a = LP.audit(p.lesson.blocks, x, { PW: PW, PH: PH, FONT: FONT, digits: toArabicDigits, scale: pf.scale });
+        const row = { lesson: String(p.lesson.id), pages: a.leaves, issues: a.issues.length, first: a.issues[0] || null };
+        if (a.leaves < LESSON_PAGES[0] || a.leaves > LESSON_PAGES[1]) out.fail.push(pf.name + ' ' + row.lesson + ': ' + a.leaves + ' pages');
+        if (a.issues.length) out.fail.push(pf.name + ' ' + row.lesson + ': ' + a.issues.length + ' layout issues ' + JSON.stringify(a.issues[0]));
+        return row;
+      });
+      const total = rows.reduce((t, r) => t + r.pages, 0);
+      out.profiles[pf.name] = { lessons: rows, total: total };
+      if (total < CH12_TARGET[0] || total > CH12_TARGET[1]) out.warn.push(pf.name + ' total ' + total + ' outside ' + CH12_TARGET.join('–'));
+    });
+    out.ok = !out.fail.length;
     return out;
   }
 
@@ -4265,10 +4278,9 @@ function initStage(root, BK) {
   }
   function runLayoutDebug() {
     const res = layoutAudit(); window.__bioLayoutAudit = res;
-    if (!res.length) return;   /* لم يصل محتوى بعد: يُعاد التدقيق عند content:ready */
-    const bad = res.filter(r => r.issues);
-    console.info('[layout] ' + res.length + ' lesson×scale checks, overflow issues: ' + bad.reduce((a, r) => a + r.issues, 0) + ', oversized splits: ' + res.reduce((a, r) => a + r.splits, 0));
-    if (bad.length) console.table(bad.map(r => ({ lesson: r.lesson, scale: r.scale, issues: r.issues, first: JSON.stringify(r.first) })));
+    if (!res.profiles.phone.lessons.length) return;   /* لم يصل محتوى بعد: يُعاد التدقيق عند content:ready */
+    /* تقرير JSON واحد؛ وعند أي مخالفة يُطبع FAIL */
+    console.info('[layout] ' + (res.ok ? 'PASS' : 'FAIL') + ' ' + JSON.stringify(res));
   }
   /* الخط العربي: لا نعتمد على رسم أولي بخط بديل — نعيد رسم كل خامات النص حين يكتمل تحميل الخط */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
@@ -4436,7 +4448,7 @@ function initStage(root, BK) {
   /* قياسات للتحقق (حجم المتن الظاهر بالبكسل، الميل، دقة الخامة، عدادات GPU) */
   window.BioStage3D.metrics = () => Object.assign({}, metrics, { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, idleFrames: idleFrames, labels: callouts.length, labelMode: state.model ? state.model.reg.labelMode : '',
     pageCache: texCache.size(), pageCacheCap: texCache.cap, pager: lastPageData && lastPageData.pager ? { lesson: lastPageData.lessonId, leaf: lastPageData.leaf, leaves: lastPageData.leaves, pageNo: lastPageData.pageNo, total: lastPageData.total } : null });
-  window.BioStage3D.layoutAudit = scales => layoutAudit(scales);
+  window.BioStage3D.layoutAudit = () => layoutAudit();
   window.BioStage3D.debug = { callouts: () => callouts.map(c => ({ key: c.key, sx: c.sx, sy: c.sy, x: c.dx, y: c.dy, w: c.w, h: c.h, side: c.side, occ: c.occ })), split: () => coSplit, freeRect: () => freeRect, dv: () => ({ active: dv.active, phase: dv.phase, left: dv.left }), flip: () => flip.active };
   window.BioStage3D.sound = { setMuted: setMuted, toggleMute: () => setMuted(!sfx.muted), isMuted: () => sfx.muted };
 }

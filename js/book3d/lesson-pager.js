@@ -2,19 +2,21 @@
    biology-ksa — js/book3d/lesson-pager.js
    تقسيم كتل الدرس (blocks) إلى صفحات كتاب بالقياس الفعلي على Canvas بمقاس الصفحة والخط الحقيقيين.
 
-   القواعد (موثقة في docs/bio21-content-schema.md):
-   - القطع بين الأسطر فقط، ولا يُقطع سطر أبداً. فقرة من ٤ أسطر فأكثر لا تترك سطراً وحيداً في أسفل الصفحة أو أعلاها.
-   - العنوان يبقى مع أول سطرين مما يليه.
-   - بطاقة التعريف وصف الجدول لا يُقسمان أبداً. الجدول الطويل يُقسم بين الصفوف ويتكرر صف الترويسة.
-   - المثال وتعليق الشكل يُعاملان كبطاقة؛ ولا يُقسمان إلا إن تجاوز أحدهما صفحة كاملة (بين الأسطر، مع «تابع»).
-   - بلا تباعد أحرف ولا كشيدة: محاذاة إلى بداية السطر (اليمين) وسطر مريح.
-   - الكلمات الإنجليزية والأسماء العلمية والأرقام ذات الوحدات تُرسم مقاطع معزولة (FSI…PDI) حتى لا ينقلب ترتيبها.
+   تخطيط واحد مشترك لكل الأجهزة: المقاسات كلها نسب من ارتفاع الصفحة (design)، فالصفحة تُقسم مرة واحدة
+   بوحدات الصفحة (1024×1320) وتُرسم بأي دقة خامة، فيبقى عدد الصفحات وأرقامها متطابقاً في الهاتف والحاسوب.
+   حجم المتن مشتق من حد القراءة الأدنى على هاتف بعرض 360px (انظر docs/bio21-content-schema.md).
+
+   القواعد:
+   - القطع بين الوحدات فقط (سطر/نقطة/بطاقة/صف جدول)، ولا يُقطع سطر أو نقطة أو بطاقة تعريف أبداً.
+   - العنوان يبقى مع أول ما يليه. الجدول الطويل يُقسم بين الصفوف ويتكرر صف الترويسة.
+   - بلا تباعد أحرف ولا كشيدة: محاذاة إلى بداية السطر (اليمين).
+   - الكلمات الإنجليزية والأسماء العلمية والأرقام ذات الوحدات تُرسم مقاطع معزولة (FSI…PDI).
    الواجهة: window.BioLessonPager (وتُصدَّر لـ Node في الاختبارات)
    ========================================================================== */
 (function (root) {
   'use strict';
 
-  const FSI = '⁨', PDI = '⁩', NBSP = ' ';
+  const FSI = '\u2068', PDI = '\u2069', NBSP = '\u00a0';
   const AR = /[؀-ۿ]/;
   const r = Math.round;
 
@@ -63,7 +65,7 @@
     };
   }
 
-  /* التفاف بالرموز (لا قطع داخل كلمة). كلمة أطول من السطر وحدها تُترك في سطرها ويكشفها التدقيق */
+  /* التفاف بالرموز (لا قطع داخل كلمة) لنص بخط واحد */
   function wrap(M, font, text, maxW) {
     M.setFont(font);
     const toks = tokens(text), lines = [], sp = M.width(' ');
@@ -78,216 +80,301 @@
     return lines;
   }
 
-  /* ------------------------------ المقاييس ------------------------------ */
+  /* نص «غني»: مقاطع بخطوط وألوان مختلفة في السطر نفسه (مثل: مصطلح عريض ثم تعريفه).
+     runs = [{ text, st, col, iso }] → أسطر، كل سطر مقاطع متتالية { s, font, col, w } تُرسم من اليمين */
+  function wrapRich(M, runs, maxW) {
+    const toks = [];
+    runs.forEach(rn => {
+      if (rn.text == null || rn.text === '') return;
+      const parts = rn.iso ? [isolate(rn.text)] : tokens(rn.text);
+      if (rn.suffix) parts[parts.length - 1] += rn.suffix;
+      parts.forEach(p => toks.push({ s: p, font: rn.st.font, col: rn.col || 'ink' }));
+    });
+    const lines = [], lim = maxW - 1;
+    let cur = null;
+    toks.forEach(t => {
+      M.setFont(t.font); const w = M.width(t.s), sp = M.width(' ');
+      if (!cur) { cur = { segs: [], w: 0 }; lines.push(cur); }
+      if (cur.segs.length && cur.w + sp + w > lim) { cur = { segs: [], w: 0 }; lines.push(cur); }
+      const prev = cur.segs[cur.segs.length - 1];
+      if (prev && prev.font === t.font && prev.col === t.col) { prev.s += ' ' + t.s; prev.w = M.width(prev.s); }
+      else cur.segs.push({ s: t.s, font: t.font, col: t.col, w: w });
+      cur.w = lineWidth(M, cur);
+    });
+    return lines;
+  }
+  function lineWidth(M, line) {
+    let w = 0;
+    line.segs.forEach((g, i) => { M.setFont(g.font); w += M.width(g.s) + (i ? M.width(' ') : 0); });
+    return w;
+  }
+  const plain = (text, st, col) => [{ text: text, st: st, col: col || 'ink' }];
 
-  function geometry(PW, PH, s) {
-    const hs = r(22 * Math.min(s, 1.45));
-    const LEFT = 118, RIGHT = PW - 74;               /* هامش الكعب (الداخلي) أوسع قليلاً من الخارجي */
-    const hdrY = 40, hdrLine = hdrY + r(hs * 1.7);
+  /* ------------------------------ رموز التصميم ------------------------------ */
+  /* كل المقاسات نسب من ارتفاع الصفحة (PH). على صفحة 1024×1320: المتن 44 وحدة.
+     الصفحة تظهر على هاتف بعرض 360px بعرض ≈ 284px (0.2778px لكل وحدة) وعلى حاسوب 1366px بعرض ≈ 394px (0.384px):
+     المتن 44 ← 12.2px هاتف / 16.9px حاسوب، والتسميات 38 ← 10.6px / 14.6px (الحد الأدنى 12 و14 و10.5). */
+  const DESIGN = {
+    body: 1 / 30,            /* المتن */
+    lineHeight: 1.55,        /* ارتفاع سطر المتن (العربية تحتاج مساحة للتشكيل) */
+    title: 1.5,              /* عنوان الدرس ≤ 1.6× */
+    h1: 1.25,                /* عنوان القسم */
+    h2: 1.1,                 /* العنوان الفرعي */
+    card: 0.92,              /* نص البطاقات والجداول */
+    caption: 0.864,          /* التسميات ووسوم المصدر: 0.8× تنزل عن 10.5px على هاتف 360px، فرُفعت إلى الحد الأدنى */
+    cardLineHeight: 1.5,
+    marginOuter: 0.052,      /* من عرض الصفحة */
+    marginGutter: 0.06,      /* هامش الكعب أوسع قليلاً */
+    bandTop: 0.045,          /* شريط الرأس الجاري من ارتفاع الصفحة */
+    bandBottom: 0.045,       /* شريط رقم الصفحة */
+    gapBlock: 0.3,           /* بالأسطر: بين الكتل ≤ 0.6 */
+    gapItem: 0.12,           /* بين النقاط */
+    gapAboveH1: 0.5, gapBelowH1: 0.15,
+    gapAboveH2: 0.4, gapBelowH2: 0.1,
+    padV: 0.22, padH: 0.3,   /* حشو البطاقات والخلايا ≤ 0.5 سطر */
+    border: 0.0022,          /* ≈ 1px على الشاشة */
+    radius: 0.2              /* بالأسطر */
+  };
+
+  function design(PW, PH) {
+    const body = r(PH * DESIGN.body), lh = r(body * DESIGN.lineHeight);
     return {
-      PW: PW, PH: PH, s: s, LEFT: LEFT, RIGHT: RIGHT, CW: RIGHT - LEFT,
-      hs: hs, hdrY: hdrY, hdrLine: hdrLine,
-      TOP: hdrLine + r(24 * s),
-      BOTTOM: PH - 82 - r(16 * Math.min(s, 1.4)),
-      footY: PH - 82
+      body: body, lh: lh,
+      title: r(body * DESIGN.title), h1: r(body * DESIGN.h1), h2: r(body * DESIGN.h2),
+      card: r(body * DESIGN.card), caption: r(body * DESIGN.caption),
+      gapBlock: r(lh * DESIGN.gapBlock), gapItem: r(lh * DESIGN.gapItem),
+      gapAboveH1: r(lh * DESIGN.gapAboveH1), gapBelowH1: r(lh * DESIGN.gapBelowH1),
+      gapAboveH2: r(lh * DESIGN.gapAboveH2), gapBelowH2: r(lh * DESIGN.gapBelowH2),
+      padV: r(lh * DESIGN.padV), padH: r(lh * DESIGN.padH),
+      border: Math.max(2, r(PH * DESIGN.border)), radius: r(lh * DESIGN.radius),
+      bullet: r(body * 0.55), dot: Math.max(4, r(body * 0.12))
     };
   }
 
-  function styles(s, FONT) {
-    const f = (w, px) => w + ' ' + px + 'px ' + FONT;
-    const body = r(31 * s), small = r(27 * s), tbl = r(26.5 * Math.min(s, 1.6));   /* الجداول أصغر قليلاً من المتن وتثبت عند خط الهاتف الكبير حتى لا يتجاوز صفّ صفحةً كاملة */
+  function geometry(PW, PH) {
+    const T = design(PW, PH);
+    const LEFT = r(PW * DESIGN.marginGutter), RIGHT = PW - r(PW * DESIGN.marginOuter);   /* الصفحة اليمنى: الكعب يساراً */
+    const hdrLine = r(PH * DESIGN.bandTop), footY = PH - r(PH * DESIGN.bandBottom);
     return {
-      body: { font: f(500, body), size: body, lh: r(body * 1.8) },
-      bodyB: { font: f(700, body), size: body, lh: r(body * 1.8) },
-      box: { font: f(500, small), size: small, lh: r(small * 1.75) },
-      boxB: { font: f(800, small), size: small, lh: r(small * 1.75) },
-      label: { font: f(800, r(24 * s)), size: r(24 * s), lh: r(24 * s * 1.6) },
-      tbl: { font: f(500, tbl), size: tbl, lh: r(tbl * 1.66) },
-      tblB: { font: f(800, tbl), size: tbl, lh: r(tbl * 1.66) },
-      h1: { font: f(800, r(Math.min(41 * s, 66))), size: r(Math.min(41 * s, 66)), lh: r(Math.min(41 * s, 66) * 1.7) },
-      h2: { font: f(800, r(Math.min(34 * s, 56))), size: r(Math.min(34 * s, 56)), lh: r(Math.min(34 * s, 56) * 1.75) },
-      en: { font: f(600, r(Math.min(25 * s, 40))), size: r(Math.min(25 * s, 40)), lh: r(Math.min(25 * s, 40) * 1.5) },
-      title: { font: f(800, r(Math.min(58 * s, 84))), size: r(Math.min(58 * s, 84)), lh: r(Math.min(58 * s, 84) * 1.4) },
-      num: { font: f(800, r(Math.min(26 * s, 42))), size: r(Math.min(26 * s, 42)), lh: r(Math.min(26 * s, 42) * 1.6) },
-      src: { font: f(600, r(Math.min(20 * s, 32))), size: r(Math.min(20 * s, 32)), lh: r(Math.min(20 * s, 32) * 1.5) }
+      PW: PW, PH: PH, T: T, LEFT: LEFT, RIGHT: RIGHT, CW: RIGHT - LEFT,
+      hdrY: r(PH * 0.018), hdrLine: hdrLine,
+      TOP: hdrLine + r(T.lh * 0.4),
+      BOTTOM: footY - r(T.lh * 0.25),
+      footY: footY, footBase: PH - r(PH * 0.022)
     };
+  }
+
+  function styles(PW, PH, FONT) {
+    const T = design(PW, PH);
+    const f = (w, px) => w + ' ' + px + 'px ' + FONT;
+    const st = (w, px, lhf) => ({ font: f(w, px), size: px, lh: r(px * lhf) });
+    return {
+      body: st(500, T.body, DESIGN.lineHeight),
+      bodyB: st(700, T.body, DESIGN.lineHeight),
+      card: st(500, T.card, DESIGN.cardLineHeight),
+      cardB: st(800, T.card, DESIGN.cardLineHeight),
+      cap: st(600, T.caption, 1.45),
+      capB: st(800, T.caption, 1.45),
+      title: st(800, T.title, 1.35),
+      h1: st(800, T.h1, 1.35),
+      h2: st(800, T.h2, 1.4)
+    };
+  }
+
+  /* وسم المصدر المختصر: «ص ١٢–١٤» (صفحات الكتاب فقط؛ صفحات المسرد ≥ 260 لا تدخل في الوسم) */
+  function pageTag(pages, digits) {
+    const d = digits || (x => String(x));
+    const ps = (pages || []).filter(p => p && p < 260).sort((a, b) => a - b);
+    if (!ps.length) return '';
+    return 'ص ' + (ps[0] === ps[ps.length - 1] ? d(ps[0]) : d(ps[0]) + '–' + d(ps[ps.length - 1]));
+  }
+  function blockPages(b) {
+    const out = [];
+    const add = p => { if (p) out.push(p); };
+    add(b.sourcePage);
+    (b.items || []).forEach(i => add(i.sourcePage));
+    (b.points || []).forEach(i => add(i.sourcePage));
+    return out;
   }
 
   /* ------------------------------ الوحدات ------------------------------ */
-  /* كل كتلة تتحول إلى «وحدات» متتابعة: { h, gap, glue, draw(x, y, ctx, env), b (رقم الكتلة), src (الصفحة) }
+  /* كل كتلة تتحول إلى «وحدات» متتابعة: { kind, h, gap, glue, b (رقم الكتلة), src }
      glue = عدد الوحدات التالية التي يجب أن تبقى معها في الصفحة نفسها */
 
-  function lineUnits(lines, st, opts, b, src) {
-    /* أسطر نص عادية: وحدة لكل سطر مع منع السطر الوحيد (orphan/widow) في الفقرات الطويلة */
-    const n = lines.length, units = [];
-    lines.forEach((ln, i) => {
-      units.push({
-        kind: 'line', h: st.lh, gap: i === 0 ? (opts.gap || 0) : 0, b: b, src: src,
-        glue: (n >= 4 && (i === 0 || i === n - 2)) ? 1 : 0,
-        text: ln, st: st, indent: opts.indent || 0, color: opts.color || 'ink'
-      });
-    });
-    return units;
-  }
-
-  function blockUnits(block, b, M, S, G, opts) {
-    const s = G.s, CW = G.CW, pad = r(22 * s), bar = r(8 * Math.min(s, 1.4));
-    const t = block.type, src = block.sourcePage, gapP = r(16 * s), gapBox = r(26 * s);
+  function blockUnits(block, b, ctx) {
+    const { M, S, G, T, vocab, tags } = ctx;
+    const CW = G.CW, t = block.type, src = block.sourcePage;
     const U = [];
-    if (t === 'paragraph') return lineUnits(wrap(M, S.body.font, block.text, CW), S.body, { gap: gapP }, b, src);
 
     if (t === 'heading') {
-      const st = block.level === 1 ? S.h1 : S.h2, ar = wrap(M, st.font, block.text, CW);
+      const level = block.level === 1 ? 1 : 2, st = level === 1 ? S.h1 : S.h2;
+      const tag = level === 1 ? (tags[b] || '') : '';
+      M.setFont(S.cap.font); const tagW = tag ? M.width(tag) + r(T.body * 0.6) : 0;
+      const ar = wrap(M, st.font, block.text, CW - tagW);
       let en = [], enInline = false;
       if (block.textEn) {
-        M.setFont(S.en.font); const ew = M.width(isolate(block.textEn));
+        M.setFont(S.cap.font); const ew = M.width(isolate(block.textEn));
         M.setFont(st.font); const aw = M.width(ar[ar.length - 1]);
-        enInline = ar.length === 1 && aw + r(28 * s) + ew <= CW;
-        if (!enInline) en = wrap(M, S.en.font, block.textEn, CW);
+        enInline = ar.length === 1 && aw + r(T.body * 0.5) + ew <= CW - tagW;   /* الإنجليزية في سطر العنوان إن اتسعت، وإلا تبقى في وضع القراءة فقط */
       }
-      const h = ar.length * st.lh + en.length * S.en.lh + (block.level === 1 ? r(14 * s) : r(4 * s));
-      U.push({ kind: 'heading', level: block.level, h: h, gap: block.level === 1 ? r(40 * s) : r(28 * s), glue: 2, b: b, src: src, ar: ar, en: en, enInline: enInline, textEn: block.textEn || '', st: st });
+      const rule = level === 1 ? r(T.lh * 0.08) : 0;
+      const h = ar.length * st.lh + en.length * S.cap.lh + rule + (level === 1 ? T.gapBelowH1 : T.gapBelowH2);
+      U.push({ kind: 'heading', level: level, h: h, gap: level === 1 ? T.gapAboveH1 : T.gapAboveH2, glue: 1, b: b, src: src, ar: ar, en: en, enInline: enInline, textEn: block.textEn || '', st: st, tag: tag, tagW: tagW, rule: rule });
       return U;
     }
 
-    if (t === 'definitionCard' || t === 'example' || t === 'figureNote') {
-      const inner = CW - pad * 2 - bar;
-      const head = t === 'definitionCard' ? block.term : (t === 'example' ? 'مثال' : (block.figure || 'الشكل'));
-      const headSt = t === 'definitionCard' ? S.boxB : S.label;
-      const headEn = t === 'definitionCard' ? (block.termEn || '') : '';
-      let enInline = true, enLines = [];
-      if (headEn) {
-        M.setFont(S.en.font); const ew = M.width(isolate(headEn)); M.setFont(headSt.font); const hw = M.width(isolate(head));
-        enInline = hw + r(22 * s) + ew <= inner; if (!enInline) enLines = wrap(M, S.en.font, headEn, inner);
-      }
-      const headH = headSt.lh + enLines.length * S.en.lh + r(6 * s);
-      let lines = wrap(M, S.box.font, block.text, inner), lineSt = S.box;
-      let full = pad + headH + lines.length * lineSt.lh + pad;
-      const avail = G.BOTTOM - G.TOP;
-      /* البطاقة لا تُقسم: إن تجاوزت صفحة كاملة يُصغَّر خط متنها بخطوات صغيرة (حتى ٧٥٪) حتى تتسع */
-      const cardMax = avail - S.h1.lh * 2 - r(40 * s);   /* تتسع مع عنوان فوقها فلا يبقى العنوان وحيداً */
-      for (let k = 0.95; full > (t === 'definitionCard' ? cardMax : avail) && k > 0.7; k -= 0.05) {
-        const px = r(27 * s * k), font = '500 ' + px + 'px ' + opts.FONT;
-        lineSt = { font: font, size: px, lh: r(px * 1.72) };
-        lines = wrap(M, font, block.text, inner);
-        full = pad + headH + lines.length * lineSt.lh + pad;
-      }
-      if (full <= avail || t === 'definitionCard') {
-        U.push({ kind: 'card', variant: t, h: full, gap: gapBox, glue: 0, b: b, src: src, head: head, headSt: headSt, headEn: headEn, enInline: enInline, enLines: enLines, headH: headH, lines: lines, lineSt: lineSt === S.box ? null : lineSt, pad: pad, bar: bar, cont: false, first: true, last: true });
-        return U;
-      }
-      /* مثال/تعليق أطول من صفحة كاملة: يُقسم بين الأسطر فقط ويُكتب «تابع» في رأس الجزء التالي */
-      const per = Math.max(2, Math.floor((avail - pad * 2 - headH) / lineSt.lh));
-      for (let i = 0, k = 0; i < lines.length; i += per, k++) {
-        const part = lines.slice(i, i + per);
-        U.push({ kind: 'card', variant: t, h: pad + headH + part.length * lineSt.lh + pad, gap: k ? 0 : gapBox, glue: 0, b: b, src: src, head: k ? head + ' (تابع)' : head, headSt: headSt, headEn: headEn, enInline: enInline, enLines: enLines, headH: headH, lines: part, lineSt: lineSt === S.box ? null : lineSt, pad: pad, bar: bar, cont: k > 0, split: true });
-      }
+    if (t === 'paragraph') {
+      const lines = wrapRich(M, plain(block.text, S.body), CW);
+      U.push({ kind: 'text', h: lines.length * S.body.lh, gap: T.gapBlock, glue: 0, b: b, src: src, lines: lines, st: S.body, indent: 0 });
+      return U;
+    }
+
+    if (t === 'bullets') {
+      const indent = T.bullet;
+      (block.items || []).forEach((it, i) => {
+        const runs = [];
+        if (it.lead) runs.push({ text: it.lead, st: S.bodyB, col: 'h1' });
+        runs.push({ text: it.text, st: S.body, col: 'ink' });
+        const lines = wrapRich(M, runs, CW - indent);
+        U.push({ kind: 'bullet', h: lines.length * S.body.lh, gap: i ? T.gapItem : T.gapBlock * 0.6, glue: 0, b: b, src: it.sourcePage || src, lines: lines, st: S.body, indent: indent });
+      });
+      return U;
+    }
+
+    if (t === 'definition') {
+      const v = vocab[block.term];
+      if (!v) return U;
+      const bar = r(T.body * 0.1), inner = CW - T.padH * 2 - bar;
+      const runs = [{ text: v.term, st: S.cardB, col: 'cardHead', iso: true, suffix: v.termEn ? '' : ':' }];
+      if (v.termEn) runs.push({ text: v.termEn, st: S.cap, col: 'en', iso: true, suffix: ':' });
+      const lines = wrapRich(M, runs.concat([{ text: v.definition, st: S.card, col: 'ink' }]), inner);
+      U.push({ kind: 'def', h: T.padV * 2 + lines.length * S.card.lh, gap: T.gapBlock, glue: 0, b: b, src: src, lines: lines, st: S.card, bar: bar });
+      return U;
+    }
+
+    if (t === 'example') {
+      const bar = r(T.body * 0.1), inner = CW - T.padH * 2 - bar;
+      const lines = wrapRich(M, [{ text: 'مثال:', st: S.cardB, col: 'exHead' }, { text: block.text, st: S.card, col: 'ink' }], inner);
+      U.push({ kind: 'example', h: T.padV * 2 + lines.length * S.card.lh, gap: T.gapBlock, glue: 0, b: b, src: src, lines: lines, st: S.card, bar: bar });
       return U;
     }
 
     if (t === 'table') {
-      const cols = block.headers.length, gapC = r(14 * s), cellPad = r(12 * s);
-      /* عرض الأعمدة بالقياس: لكل عمود حد أدنى = أعرض كلمة فيه (فلا تُقطع كلمة أبداً)، ويوزَّع الباقي بحسب طول محتواه */
-      const bulletIn = r(22 * s), minW = new Array(cols).fill(0), want = new Array(cols).fill(0);
+      const cols = block.headers.length, cp = T.padH * 0.7, vp = r(T.padV * 0.7), bulletIn = T.bullet * 0.8;
+      const minW = new Array(cols).fill(0), want = new Array(cols).fill(0);
       const scan = (row, st) => row.forEach((c, i) => {
-        const items = Array.isArray(c) ? c : [c], extra = Array.isArray(c) ? bulletIn : 0;
+        const items = Array.isArray(c) ? c : [c], extra = Array.isArray(c) && c.length > 1 ? bulletIn : 0;
         M.setFont(st.font);
         items.forEach(it => {
           let total = 0;
-          tokens(it).forEach(tk => { const w = M.width(tk); minW[i] = Math.max(minW[i], w + extra + cellPad * 2 + 2); total += w + M.width(' '); });
-          want[i] = Math.max(want[i], Math.min(total, CW) + extra + cellPad * 2);
+          tokens(it).forEach(tk => { const w = M.width(tk); minW[i] = Math.max(minW[i], w + extra + cp * 2 + 2); total += w + M.width(' '); });
+          want[i] = Math.max(want[i], Math.min(total, CW) + extra + cp * 2);
         });
       });
-      scan(block.headers, S.tblB); block.rows.forEach(row => scan(row, S.tbl));
-      const base = minW.reduce((a, v) => a + v, 0), free = Math.max(0, CW - base);
-      const desire = want.map((v, i) => Math.max(0, v - minW[i])), dsum = desire.reduce((a, v) => a + v, 0) || 1;
-      const widths = minW.map((v, i) => Math.floor(v + free * desire[i] / dsum));
+      scan(block.headers, S.cardB); block.rows.forEach(row => { scan(row.slice(0, 1), S.cardB); scan(row, S.card); });
+      /* عرض كل عمود بنسبة طول محتواه، ولا يقل عن أعرض كلمة فيه */
+      const wsum = want.reduce((a, v) => a + v, 0) || 1;
+      let widths = want.map((v, i) => Math.max(minW[i], v * CW / wsum));
+      const over = widths.reduce((a, v) => a + v, 0) - CW;
+      if (over > 0) { const slack = widths.map((v, i) => v - minW[i]), ss = slack.reduce((a, v) => a + v, 0) || 1; widths = widths.map((v, i) => v - over * slack[i] / ss); }
+      widths = widths.map(Math.floor);
       widths[cols - 1] = CW - widths.slice(0, cols - 1).reduce((a, v) => a + v, 0);
-      const cellLines = (row, st) => row.map((c, i) => {
-        const w = widths[i] - cellPad * 2;
-        if (Array.isArray(c)) return c.map(it => wrap(M, st.font, it, w - r(22 * s))).map(ls => ({ bullet: true, lines: ls }));
-        return [{ bullet: false, lines: wrap(M, st.font, c, w) }];
+      const cellLines = (row, st, header) => row.map((c, i) => {
+        const w = widths[i] - cp * 2;
+        const bold = !header && i === 0 ? S.cardB : st;
+        if (Array.isArray(c) && c.length > 1) return c.map(it => ({ bullet: true, lines: wrap(M, st.font, it, w - bulletIn) }));
+        const txt = Array.isArray(c) ? c[0] : c;
+        return [{ bullet: false, lines: wrap(M, bold.font, txt, w), font: bold.font }];
       });
-      const rowH = (cl, st) => cellPad * 2 + Math.max.apply(null, cl.map(items => items.reduce((a, it) => a + it.lines.length * st.lh, 0) + Math.max(0, items.length - 1) * r(6 * s)));
-      const titleLines = wrap(M, S.boxB.font, block.title, CW);
-      const hdr = cellLines(block.headers, S.tblB);
-      const header = { kind: 'trow', header: true, h: rowH(hdr, S.tblB), gap: 0, glue: 1, b: b, src: src, cells: hdr, widths: widths, cellPad: cellPad, st: S.tblB };
-      U.push({ kind: 'ttitle', h: titleLines.length * S.boxB.lh + r(8 * s), gap: gapBox, glue: 2, b: b, src: src, lines: titleLines, derived: !!block.derived });
-      const rowsCl = block.rows.map(row => cellLines(row, S.tbl));
-      const avail = G.BOTTOM - G.TOP - U[0].h - header.h;
-      /* الصفحة الضيقة (خط الهاتف الكبير): إن كان أي صف أطول من ٦٠٪ من الصفحة يتحول الجدول إلى «بطاقات صفوف»:
-         كل صف بطاقة واحدة لا تُقسم، وكل خلية سطر عنوانها (اسم العمود) ثم نصها بعرض الصفحة كاملاً */
-      if (rowsCl.some(cl => rowH(cl, S.tbl) > avail * 0.6)) {
-        const inner = CW - cellPad * 2;
-        block.rows.forEach((row, ri) => {
-          const parts = row.map((c, ci) => {
-            const label = wrap(M, S.tblB.font, block.headers[ci] || '', inner);
-            const items = Array.isArray(c) ? c.map(it => ({ bullet: true, lines: wrap(M, S.tbl.font, it, inner - bulletIn) })) : [{ bullet: false, lines: wrap(M, S.tbl.font, c, inner) }];
-            return { label: label, items: items };
-          });
-          const h = cellPad * 2 + parts.reduce((a, pt) => a + pt.label.length * S.tblB.lh + pt.items.reduce((q, it) => q + it.lines.length * S.tbl.lh, 0) + r(8 * s), 0);
-          U.push({ kind: 'tcard', h: h, gap: ri ? r(10 * s) : r(4 * s), glue: 0, b: b, src: src, parts: parts, cellPad: cellPad, zebra: ri % 2 === 1 });
-        });
-        return U;
-      }
+      const rowH = (cl, st) => vp * 2 + Math.max.apply(null, cl.map(items => items.reduce((a, it) => a + it.lines.length * st.lh, 0)));
+      const titleLines = wrapRich(M, [{ text: block.title, st: S.cardB, col: 'h1' }], CW);
+      const hdr = cellLines(block.headers, S.cardB, true);
+      const header = { kind: 'trow', header: true, h: rowH(hdr, S.cardB), gap: 0, glue: 1, b: b, src: src, cells: hdr, widths: widths, cp: cp, vp: vp, st: S.cardB };
+      U.push({ kind: 'ttitle', h: titleLines.length * S.cardB.lh + r(T.lh * 0.08), gap: T.gapBlock, glue: 2, b: b, src: src, lines: titleLines, st: S.cardB });
       U.push(header);
-      rowsCl.forEach((cl, ri) => {
-        U.push({ kind: 'trow', header: false, zebra: ri % 2 === 1, h: rowH(cl, S.tbl), gap: 0, glue: 0, b: b, src: src, cells: cl, widths: widths, cellPad: cellPad, st: S.tbl, repeatHeader: header, last: ri === block.rows.length - 1 });
+      block.rows.forEach((row, ri) => {
+        const cl = cellLines(row, S.card, false);
+        U.push({ kind: 'trow', header: false, zebra: ri % 2 === 1, h: rowH(cl, S.card), gap: 0, glue: 0, b: b, src: src, cells: cl, widths: widths, cp: cp, vp: vp, st: S.card, repeatHeader: header, last: ri === block.rows.length - 1 });
       });
-      void gapC;
       return U;
     }
 
     if (t === 'keyPoints') {
-      const inner = CW - pad * 2 - r(30 * s);
-      U.push({ kind: 'kphead', h: pad + S.h2.lh, gap: r(36 * s), glue: 1, b: b, src: src, title: block.title || 'نقاط مهمة', pad: pad });
+      const pad = T.padH, inner = CW - pad * 2 - T.bullet;
+      U.push({ kind: 'kphead', h: T.padV + S.h2.lh, gap: T.gapAboveH2, glue: 1, b: b, src: src, title: block.title || 'نقاط مهمة', pad: pad });
       block.points.forEach((p, i) => {
-        const lines = wrap(M, S.box.font, p.text, inner);
-        U.push({ kind: 'kpitem', h: lines.length * S.box.lh + r(10 * s) + (i === block.points.length - 1 ? pad : 0), gap: 0, glue: 0, b: b, src: p.sourcePage || src, lines: lines, pad: pad, last: i === block.points.length - 1 });
+        const lines = wrapRich(M, plain(p.text, S.card), inner);
+        const last = i === block.points.length - 1;
+        U.push({ kind: 'kpitem', h: lines.length * S.card.lh + (last ? T.padV : T.gapItem), gap: 0, glue: 0, b: b, src: p.sourcePage || src, lines: lines, pad: pad, last: last, st: S.card });
       });
       return U;
     }
 
     if (t === 'opener') {
-      const num = block.number ? 'الدرس ' + block.number : '';
-      if (num) U.push({ kind: 'onum', h: S.num.lh, gap: 0, glue: 2, b: b, src: src, text: num });
+      const tag = tags.opener || '';
+      /* سطر علوي: «الدرس ١-١» والعنوان الإنجليزي يميناً، ووسم صفحات الدرس يساراً؛ ثم العنوان العربي وتحته خط */
+      const num = block.number ? 'الدرس ' + FSI + block.number + PDI : '';   /* «١-٢» لا ينقلب إلى «٢-١» */
+      M.setFont(S.capB.font); const nw = num ? M.width(num) : 0;
+      M.setFont(S.cap.font); const tw = tag ? M.width(tag) : 0, ew = block.titleEn ? M.width(isolate(block.titleEn)) : 0;
+      const enRow = !!block.titleEn && nw + ew + tw + T.body * 1.2 <= CW;
+      U.push({ kind: 'onum', h: S.capB.lh, gap: 0, glue: 2, b: b, src: src, text: num, tag: tag, en: enRow ? block.titleEn : '', nw: nw });
+      if (block.titleEn && !enRow) { const el = wrap(M, S.cap.font, block.titleEn, CW); U.push({ kind: 'oen', h: el.length * S.cap.lh, gap: 0, glue: 1, b: b, src: src, lines: el }); }
       const tl = wrap(M, S.title.font, block.title, CW);
-      U.push({ kind: 'otitle', h: tl.length * S.title.lh, gap: r(4 * s), glue: 1, b: b, src: src, lines: tl });
-      if (block.titleEn) { const el = wrap(M, S.en.font, block.titleEn, CW); U.push({ kind: 'oen', h: el.length * S.en.lh + r(10 * s), gap: 0, glue: 1, b: b, src: src, lines: el }); }
+      U.push({ kind: 'otitle', h: tl.length * S.title.lh + r(T.lh * 0.15), gap: 0, glue: 1, b: b, src: src, lines: tl });
       if (block.mainIdea && block.mainIdea.text) {
-        const ml = wrap(M, S.bodyB.font, block.mainIdea.text, CW - pad * 2 - bar);
-        U.push({ kind: 'card', variant: 'main', h: pad + S.label.lh + r(6 * s) + ml.length * S.body.lh + pad, gap: r(24 * s), glue: 0, b: b, src: block.mainIdea.sourcePage || src, head: 'الفكرة الرئيسة', headSt: S.label, headEn: '', enInline: true, enLines: [], headH: S.label.lh + r(6 * s), lines: ml, lineSt: S.bodyB, pad: pad, bar: bar });
+        const bar = r(T.body * 0.1);
+        const ml = wrapRich(M, [{ text: 'الفكرة الرئيسة:', st: S.bodyB, col: 'h1' }, { text: block.mainIdea.text, st: S.body, col: 'ink' }], CW - T.padH * 2 - bar);
+        U.push({ kind: 'omain', h: T.padV * 2 + ml.length * S.body.lh, gap: T.gapBlock, glue: 0, b: b, src: block.mainIdea.sourcePage || src, lines: ml, st: S.body, bar: bar });
       }
-      if (block.objectives && block.objectives.length) {
-        U.push({ kind: 'olabel', h: S.h2.lh, gap: r(30 * s), glue: 1, b: b, src: src, text: 'الأهداف' });
-        block.objectives.forEach(o => {
-          const ol = wrap(M, S.body.font, o.text, CW - r(40 * s));
-          U.push({ kind: 'obullet', h: ol.length * S.body.lh + r(6 * s), gap: 0, glue: 0, b: b, src: o.sourcePage || src, lines: ol });
+      /* الأهداف تبقى في البيانات ووضع القراءة؛ لا تُرسم على صفحة الكتاب إلا إذا طُلبت (opts.objectives) لأن حد الصفحات يقدَّم عليها */
+      if (ctx.objectives && block.objectives && block.objectives.length) {
+        U.push({ kind: 'olabel', h: S.h2.lh, gap: T.gapAboveH2, glue: 1, b: b, src: src, text: 'الأهداف' });
+        block.objectives.forEach((o, i) => {
+          const ol = wrapRich(M, plain(o.text, S.card), CW - T.bullet);   /* الأهداف بمقاس نص البطاقات: قائمة مرجعية لا متن */
+          U.push({ kind: 'bullet', h: ol.length * S.card.lh, gap: i ? r(T.gapItem / 2) : 0, glue: 0, b: b, src: o.sourcePage || src, lines: ol, st: S.card, indent: T.bullet });
         });
       }
       if (block.vocabulary && block.vocabulary.length) {
-        U.push({ kind: 'olabel', h: S.h2.lh, gap: r(30 * s), glue: 1, b: b, src: src, text: 'المفردات الجديدة' });
-        block.vocabulary.forEach(v => {
-          const inner = CW - pad * 2;
-          M.setFont(S.boxB.font); const tw = M.width(isolate(v.term));
-          M.setFont(S.en.font); const ew = v.termEn ? M.width(isolate(v.termEn)) : 0;
-          const inl = !v.termEn || tw + r(22 * s) + ew <= inner;
-          const enLines = inl ? [] : wrap(M, S.en.font, v.termEn, inner);
-          const dl = wrap(M, S.box.font, v.definition, inner);
-          const srcTxt = (v.source === 'margin' ? 'الهامش' : 'المسرد') + ': ص ';
-          U.push({ kind: 'vocab', h: r(14 * s) + S.boxB.lh + enLines.length * S.en.lh + dl.length * S.box.lh + S.src.lh + r(14 * s), gap: r(10 * s), glue: 0, b: b, src: v.sourcePage, v: v, inl: inl, enLines: enLines, lines: dl, srcTxt: srcTxt, pad: pad });
+        /* المفردات: صندوق واحد، لكل مصطلح تعريفه بنص الكتاب (المسرد أو الهامش) في سطر غني متصل */
+        U.push({ kind: 'olabel', h: S.h2.lh, gap: T.gapAboveH2, glue: 1, b: b, src: src, text: 'المفردات' });
+        const bar = r(T.body * 0.1), inner = CW - T.padH * 2 - bar, n = block.vocabulary.length;
+        block.vocabulary.forEach((v, i) => {
+          const runs = [{ text: v.term, st: S.cardB, col: 'cardHead', iso: true, suffix: v.termEn ? '' : ':' }];
+          if (v.termEn) runs.push({ text: v.termEn, st: S.cap, col: 'en', iso: true, suffix: ':' });
+          const lines = wrapRich(M, runs.concat([{ text: v.definition, st: S.card, col: 'ink' }]), inner);
+          const first = i === 0, last = i === n - 1, sep = r(T.lh * 0.1);
+          U.push({ kind: 'vdef', h: (first ? T.padV : sep) + lines.length * S.card.lh + (last ? T.padV : 0), gap: 0, glue: 0, b: b, src: v.sourcePage, lines: lines, st: S.card, bar: bar, first: first, last: last, top: first ? T.padV : sep });
         });
       }
       return U;
     }
-    return U;   /* modelSlot وغيرها: لا شيء على صفحة القراءة (الخانة محجوزة في الصفحة اليسرى) */
+    return U;   /* modelSlot وغيرها: لا شيء على صفحة القراءة (خانة المجسم في الصفحة اليسرى) */
+  }
+  /* وسوم المصدر: لكل عنوان قسم (المستوى ١) مدى صفحات الكتاب حتى العنوان التالي، وللافتتاحية مدى الدرس */
+  function sectionTags(blocks, digits) {
+    const tags = {}, all = [];
+    let cur = -1, acc = [];
+    const flush = () => { if (cur >= 0) tags[cur] = pageTag(acc, digits); };
+    blocks.forEach((b, i) => {
+      blockPages(b).forEach(p => all.push(p));
+      if (b.type === 'heading' && b.level === 1) { flush(); cur = i; acc = []; }
+      if (cur >= 0) blockPages(b).forEach(p => acc.push(p));
+    });
+    flush();
+    tags.opener = pageTag(all, digits);
+    return tags;
   }
 
   /* ------------------------------ التقسيم ------------------------------ */
 
   function paginate(blocks, ctx, opts) {
-    const G = geometry(opts.PW, opts.PH, opts.s), S = styles(opts.s, opts.FONT);
+    const G = geometry(opts.PW, opts.PH), S = styles(opts.PW, opts.PH, opts.FONT), T = G.T;
     const M = opts.measure || makeMeasure(ctx);
+    const digits = opts.digits || (x => String(x));
+    const op = blocks.find(b => b.type === 'opener');
+    const vocab = {};
+    ((op && op.vocabulary) || []).forEach(v => { vocab[v.term] = v; });
+    const uctx = { M: M, S: S, G: G, T: T, vocab: vocab, tags: sectionTags(blocks, digits), objectives: !!opts.objectives };
     const leaves = [];
     let cur = null, y = 0;
     const newLeaf = () => { cur = { items: [], blocks: [], sources: [] }; leaves.push(cur); y = G.TOP; };
@@ -301,36 +388,32 @@
     const all = [];
     let afterOpener = false;
     blocks.forEach((blk, bi) => {
-      const units = blockUnits(blk, bi, M, S, G, opts);
-      if (blk.type === 'opener') { afterOpener = true; for (let i = 0; i < units.length; i++) all.push(units[i]); return; }
+      const units = blockUnits(blk, bi, uctx);
+      if (blk.type === 'opener') { afterOpener = true; units.forEach(u => all.push(u)); return; }
       if (!units.length) return;
-      /* بعد الافتتاحية تبدأ صفحات الشرح بصفحة جديدة */
-      if (afterOpener) { units[0].breakBefore = true; afterOpener = false; }
-      for (let i = 0; i < units.length; i++) all.push(units[i]);
+      /* صفحة الافتتاحية مستقلة: الشرح يبدأ بصفحة جديدة (إلا إذا امتدت الافتتاحية نفسها إلى صفحة ثانية) */
+      if (afterOpener) { units[0].breakAfterOpener = true; afterOpener = false; }
+      units.forEach(u => all.push(u));
     });
     for (let i = 0; i < all.length; i++) {
       const u = all[i];
-      if (u.breakBefore && cur.items.length) newLeaf();
+      if (u.breakAfterOpener && cur.items.length && leaves.length === 1) newLeaf();
       const top = !cur.items.length;
       const gap = top ? 0 : u.gap;
-      /* ارتفاع السلسلة الملتصقة (العنوان مع أول سطرين، بداية/نهاية الفقرة، عنوان الجدول مع ترويسته وأول صف) */
       let need = gap + u.h, j = i, chain = u.glue;
-      while (chain > 0 && j + 1 < all.length) { j++; const v = all[j]; if (v.breakBefore) break; need += v.gap + v.h; chain = Math.max(chain - 1, v.glue); }
-      if (!top && y + need > G.BOTTOM) {
-        newLeaf();
-      }
+      while (chain > 0 && j + 1 < all.length) { j++; const v = all[j]; if (v.breakAfterOpener) break; need += v.gap + v.h; chain = Math.max(chain - 1, v.glue); }
+      if (!top && y + need > G.BOTTOM) newLeaf();
       let yy = y + (cur.items.length ? gap : 0);
       /* صف جدول في أعلى صفحة جديدة: تتكرر ترويسة الجدول */
       if (u.kind === 'trow' && !u.header && u.repeatHeader && !cur.items.length) {
         const hd = Object.assign({}, u.repeatHeader, { repeated: true });
         place(hd, yy); yy += hd.h;
-        if (yy + u.h > G.BOTTOM) overflow.push({ b: u.b, kind: u.kind, h: u.h });
       }
       if (yy + u.h > G.BOTTOM + 0.5) overflow.push({ b: u.b, kind: u.kind, h: u.h, avail: G.BOTTOM - yy });
       place(u, yy);
       y = yy + u.h;
     }
-    return { leaves: leaves, overflow: overflow, geom: G, splits: all.filter(u => u.split && u.cont).length };
+    return { leaves: leaves, overflow: overflow, geom: G };
   }
 
   /* ------------------------------ الرسم ------------------------------ */
@@ -341,182 +424,171 @@
     x.font = font; x.fillStyle = color; x.textAlign = 'right'; x.textBaseline = 'middle';
     x.fillText(txt, xr, y + lh / 2);
   }
+  /* سطر غني: المقاطع من اليمين إلى اليسار، كل مقطع بخطه ولونه */
+  function richLine(x, line, xr, y, lh, P) {
+    let xx = xr;
+    x.textAlign = 'right'; x.textBaseline = 'middle';
+    line.segs.forEach((g, i) => {
+      x.font = g.font;
+      if (i) xx -= x.measureText(' ').width;
+      x.fillStyle = P[g.col] || P.ink;
+      x.fillText(g.s, xx, y + lh / 2);
+      xx -= x.measureText(g.s).width;
+    });
+  }
+  function dot(x, cx, cy, rad, col) { x.fillStyle = col; x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.fill(); }
 
   function drawItem(x, it, env) {
-    const u = it.u, y = it.y, G = env.G, S = env.S, P = env.P, s = G.s, RIGHT = G.RIGHT, LEFT = G.LEFT, CW = G.CW;
+    const u = it.u, y = it.y, G = env.G, S = env.S, P = env.P, T = G.T, RIGHT = G.RIGHT, LEFT = G.LEFT, CW = G.CW;
     switch (u.kind) {
-      case 'line': textLine(x, u.text, RIGHT - u.indent, y, u.st.lh, u.st.font, P.ink); break;
+      case 'text': u.lines.forEach((l, i) => richLine(x, l, RIGHT - u.indent, y + i * u.st.lh, u.st.lh, P)); break;
+      case 'bullet': {
+        dot(x, RIGHT - T.dot - 2, y + u.st.lh / 2, T.dot, P.bullet);
+        u.lines.forEach((l, i) => richLine(x, l, RIGHT - u.indent, y + i * u.st.lh, u.st.lh, P));
+        break;
+      }
       case 'heading': {
         const st = u.st, col = u.level === 1 ? P.h1 : P.h2;
         u.ar.forEach((l, i) => textLine(x, l, RIGHT, y + i * st.lh, st.lh, st.font, col));
         if (u.textEn && u.enInline) {
           x.font = st.font; const aw = x.measureText(u.ar[0]).width;
-          textLine(x, isolate(u.textEn), RIGHT - aw - r(28 * s), y + (st.lh - S.en.lh) / 2 + r(2 * s), S.en.lh, S.en.font, P.en);
-        } else u.en.forEach((l, i) => textLine(x, l, RIGHT, y + u.ar.length * st.lh + i * S.en.lh, S.en.lh, S.en.font, P.en));
-        if (u.level === 1) { const ly = y + u.h - r(6 * s); const g = x.createLinearGradient(RIGHT - 300, 0, RIGHT, 0); g.addColorStop(0, P.ruleFade); g.addColorStop(1, P.h1); x.fillStyle = g; x.fillRect(RIGHT - 300, ly, 300, Math.max(3, r(3 * s))); }
+          textLine(x, isolate(u.textEn), RIGHT - aw - r(T.body * 0.5), y + (st.lh - S.cap.lh) / 2 + 2, S.cap.lh, S.cap.font, P.en);
+        } else u.en.forEach((l, i) => textLine(x, l, RIGHT, y + u.ar.length * st.lh + i * S.cap.lh, S.cap.lh, S.cap.font, P.en));
+        if (u.tag) { x.font = S.cap.font; x.fillStyle = P.muted; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(u.tag, LEFT, y + st.lh / 2 + 2); }
+        if (u.level === 1) { const ly = y + u.ar.length * st.lh + u.en.length * S.cap.lh; const g = x.createLinearGradient(LEFT, 0, RIGHT, 0); g.addColorStop(0, P.ruleFade); g.addColorStop(1, P.h1); x.fillStyle = g; x.fillRect(LEFT, ly, CW, T.border); }
         break;
       }
-      case 'card': {
-        const v = u.variant, pad = u.pad, bar = u.bar;
-        const bg = v === 'example' ? P.exBg : v === 'figureNote' ? P.figBg : P.cardBg, ac = v === 'example' ? P.exBar : v === 'figureNote' ? P.figBar : P.cardBar;
-        x.fillStyle = bg; rr(x, LEFT, y, CW, u.h, r(18 * Math.min(s, 1.4))); x.fill();
-        if (v === 'figureNote') { x.strokeStyle = P.figStroke; x.lineWidth = 2; x.setLineDash([8, 7]); rr(x, LEFT, y, CW, u.h, r(18 * Math.min(s, 1.4))); x.stroke(); x.setLineDash([]); }
-        else { x.fillStyle = ac; rr(x, RIGHT - bar, y + 10, bar, u.h - 20, bar / 2); x.fill(); }
-        const xr = RIGHT - bar - pad;
-        const headCol = v === 'example' ? P.exHead : v === 'figureNote' ? P.figHead : P.cardHead;
-        textLine(x, isolate(u.head), xr, y + pad, u.headSt.lh, u.headSt.font, headCol);
-        if (u.headEn && u.enInline) {
-          x.font = u.headSt.font; const hw = x.measureText(isolate(u.head)).width;
-          textLine(x, isolate(u.headEn), xr - hw - r(22 * s), y + pad + (u.headSt.lh - S.en.lh) / 2, S.en.lh, S.en.font, P.en);
-        }
-        u.enLines.forEach((l, i) => textLine(x, l, xr, y + pad + u.headSt.lh + i * S.en.lh, S.en.lh, S.en.font, P.en));
-        const st = u.lineSt || S.box, ty = y + pad + u.headH;
-        u.lines.forEach((l, i) => textLine(x, l, xr, ty + i * st.lh, st.lh, st.font, P.ink));
+      case 'def': case 'example': case 'omain': {
+        const ex = u.kind === 'example';
+        x.fillStyle = ex ? P.exBg : P.cardBg; rr(x, LEFT, y, CW, u.h, T.radius); x.fill();
+        x.fillStyle = ex ? P.exBar : P.cardBar; x.fillRect(RIGHT - u.bar, y, u.bar, u.h);
+        u.lines.forEach((l, i) => richLine(x, l, RIGHT - u.bar - T.padH, y + T.padV + i * u.st.lh, u.st.lh, P));
         break;
       }
-      case 'ttitle': {
-        u.lines.forEach((l, i) => textLine(x, l, RIGHT, y + i * S.boxB.lh, S.boxB.lh, S.boxB.font, P.h1));
+      case 'vdef': {
+        x.fillStyle = P.cardBg;
+        const rad = [u.first ? T.radius : 0, u.first ? T.radius : 0, u.last ? T.radius : 0, u.last ? T.radius : 0];
+        rr(x, LEFT, y, CW, u.h + (u.last ? 0 : 1), rad); x.fill();
+        x.fillStyle = P.cardBar; x.fillRect(RIGHT - u.bar, y, u.bar, u.h + (u.last ? 0 : 1));
+        if (!u.first) { x.fillStyle = P.tdRule; x.fillRect(LEFT + T.padH, y + u.top / 2, CW - T.padH * 2 - u.bar, Math.max(1, T.border - 1)); }
+        u.lines.forEach((l, i) => richLine(x, l, RIGHT - u.bar - T.padH, y + u.top + i * u.st.lh, u.st.lh, P));
         break;
       }
+      case 'ttitle': u.lines.forEach((l, i) => richLine(x, l, RIGHT, y + i * u.st.lh, u.st.lh, P)); break;
       case 'trow': {
-        const st = u.st, cp = u.cellPad;
+        const st = u.st, cp = u.cp, vp = u.vp;
         x.fillStyle = u.header ? P.thBg : (u.zebra ? P.tdZebra : P.tdBg); x.fillRect(LEFT, y, CW, u.h);
         let xr = RIGHT;
         u.cells.forEach((items, ci) => {
           const w = u.widths[ci];
-          let yy = y + cp;
+          let yy = y + vp;
           items.forEach(itm => {
-            if (itm.bullet) { x.fillStyle = u.header ? P.thTxt : P.bullet; x.beginPath(); x.arc(xr - cp - r(6 * s), yy + st.lh / 2, Math.max(3, r(4 * s)), 0, Math.PI * 2); x.fill(); }
-            itm.lines.forEach((l, li) => textLine(x, l, xr - cp - (itm.bullet ? r(22 * s) : 0), yy + li * st.lh, st.lh, st.font, u.header ? P.thTxt : P.ink));
-            yy += itm.lines.length * st.lh + r(6 * s);
+            const bi = itm.bullet ? T.bullet * 0.8 : 0;
+            if (itm.bullet) dot(x, xr - cp - T.dot, yy + st.lh / 2, Math.max(3, T.dot - 1), u.header ? P.thTxt : P.bullet);
+            itm.lines.forEach((l, li) => textLine(x, l, xr - cp - bi, yy + li * st.lh, st.lh, itm.font || st.font, u.header ? P.thTxt : P.ink));
+            yy += itm.lines.length * st.lh;
           });
-          if (ci < u.cells.length - 1) { x.fillStyle = u.header ? P.thRule : P.tdRule; x.fillRect(xr - w, y, 2, u.h); }
+          if (ci < u.cells.length - 1) { x.fillStyle = u.header ? P.thRule : P.tdRule; x.fillRect(xr - w, y, T.border, u.h); }
           xr -= w;
         });
-        x.fillStyle = P.tdRule; x.fillRect(LEFT, y + u.h - 2, CW, 2);
-        break;
-      }
-      case 'tcard': {
-        const cp = u.cellPad;
-        x.fillStyle = u.zebra ? P.tdZebra : P.tdBg; rr(x, LEFT, y, CW, u.h, r(12 * Math.min(s, 1.4))); x.fill();
-        x.fillStyle = P.thBg; rr(x, RIGHT - r(6 * Math.min(s, 1.4)), y + 8, r(6 * Math.min(s, 1.4)), u.h - 16, 3); x.fill();
-        let yy = y + cp;
-        u.parts.forEach(pt => {
-          pt.label.forEach(l => { textLine(x, l, RIGHT - cp, yy, S.tblB.lh, S.tblB.font, P.h1); yy += S.tblB.lh; });
-          pt.items.forEach(itm => {
-            if (itm.bullet) { x.fillStyle = P.bullet; x.beginPath(); x.arc(RIGHT - cp - r(6 * s), yy + S.tbl.lh / 2, Math.max(3, r(4 * s)), 0, Math.PI * 2); x.fill(); }
-            itm.lines.forEach(l => { textLine(x, l, RIGHT - cp - (itm.bullet ? r(22 * s) : 0), yy, S.tbl.lh, S.tbl.font, P.ink); yy += S.tbl.lh; });
-          });
-          yy += r(8 * s);
-        });
+        x.fillStyle = P.tdRule; x.fillRect(LEFT, y + u.h - T.border, CW, T.border);
         break;
       }
       case 'kphead': {
-        x.fillStyle = P.kpBg; rr(x, LEFT, y, CW, u.h + 1, [r(20 * Math.min(s, 1.4)), r(20 * Math.min(s, 1.4)), 0, 0]); x.fill();
-        textLine(x, u.title, RIGHT - u.pad, y + u.pad * 0.6, S.h2.lh, S.h2.font, P.kpHead);
+        x.fillStyle = P.kpBg; rr(x, LEFT, y, CW, u.h + 1, [T.radius, T.radius, 0, 0]); x.fill();
+        textLine(x, u.title, RIGHT - u.pad, y + T.padV, S.h2.lh, S.h2.font, P.kpHead);
         break;
       }
       case 'kpitem': {
-        x.fillStyle = P.kpBg; if (u.last) { rr(x, LEFT, y, CW, u.h, [0, 0, r(20 * Math.min(s, 1.4)), r(20 * Math.min(s, 1.4))]); x.fill(); } else x.fillRect(LEFT, y, CW, u.h + 1);
-        x.fillStyle = P.kpDot; x.beginPath(); x.arc(RIGHT - u.pad - r(8 * s), y + S.box.lh / 2, Math.max(5, r(7 * s)), 0, Math.PI * 2); x.fill();
-        u.lines.forEach((l, i) => textLine(x, l, RIGHT - u.pad - r(30 * s), y + i * S.box.lh, S.box.lh, S.box.font, P.ink));
+        x.fillStyle = P.kpBg; if (u.last) { rr(x, LEFT, y, CW, u.h, [0, 0, T.radius, T.radius]); x.fill(); } else x.fillRect(LEFT, y, CW, u.h + 1);
+        dot(x, RIGHT - u.pad - T.dot, y + u.st.lh / 2, T.dot, P.kpDot);
+        u.lines.forEach((l, i) => richLine(x, l, RIGHT - u.pad - T.bullet, y + i * u.st.lh, u.st.lh, P));
         break;
       }
-      case 'onum': textLine(x, u.text, RIGHT, y, S.num.lh, S.num.font, P.h2); break;
-      case 'otitle': u.lines.forEach((l, i) => textLine(x, l, RIGHT, y + i * S.title.lh, S.title.lh, S.title.font, P.title)); break;
-      case 'oen': {
-        u.lines.forEach((l, i) => textLine(x, l, RIGHT, y + i * S.en.lh, S.en.lh, S.en.font, P.en));
-        const ly = y + u.h - 4; const g = x.createLinearGradient(RIGHT - 300, 0, RIGHT, 0); g.addColorStop(0, P.ruleFade); g.addColorStop(1, P.h1); x.fillStyle = g; x.fillRect(RIGHT - 300, ly, 300, 5);
+      case 'onum': {
+        if (u.text) textLine(x, u.text, RIGHT, y, S.capB.lh, S.capB.font, P.h2);
+        if (u.en) textLine(x, isolate(u.en), RIGHT - u.nw - r(T.body * 0.5), y, S.capB.lh, S.cap.font, P.en);
+        if (u.tag) { x.font = S.cap.font; x.fillStyle = P.muted; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(u.tag, LEFT, y + S.capB.lh / 2); }
         break;
       }
-      case 'olabel': textLine(x, u.text, RIGHT, y, S.h2.lh, S.h2.font, P.h1); break;
-      case 'obullet': {
-        x.fillStyle = P.bullet; x.beginPath(); x.arc(RIGHT - r(10 * s), y + S.body.lh / 2, Math.max(5, r(7 * s)), 0, Math.PI * 2); x.fill();
-        u.lines.forEach((l, i) => textLine(x, l, RIGHT - r(40 * s), y + i * S.body.lh, S.body.lh, S.body.font, P.ink));
+      case 'otitle': {
+        u.lines.forEach((l, i) => textLine(x, l, RIGHT, y + i * S.title.lh, S.title.lh, S.title.font, P.title));
+        const ly = y + u.h - T.border - 2; const g = x.createLinearGradient(LEFT, 0, RIGHT, 0); g.addColorStop(0, P.ruleFade); g.addColorStop(1, P.h1); x.fillStyle = g; x.fillRect(LEFT, ly, CW, T.border);
         break;
       }
-      case 'vocab': {
-        x.fillStyle = P.vocBg; rr(x, LEFT, y, CW, u.h, r(14 * Math.min(s, 1.4))); x.fill();
-        const xr = RIGHT - u.pad; let yy = y + r(14 * s);
-        textLine(x, isolate(u.v.term), xr, yy, S.boxB.lh, S.boxB.font, P.cardHead);
-        if (u.v.termEn && u.inl) { x.font = S.boxB.font; const tw = x.measureText(isolate(u.v.term)).width; textLine(x, isolate(u.v.termEn), xr - tw - r(22 * s), yy + (S.boxB.lh - S.en.lh) / 2, S.en.lh, S.en.font, P.en); }
-        yy += S.boxB.lh;
-        u.enLines.forEach(l => { textLine(x, l, xr, yy, S.en.lh, S.en.font, P.en); yy += S.en.lh; });
-        u.lines.forEach(l => { textLine(x, l, xr, yy, S.box.lh, S.box.font, P.ink); yy += S.box.lh; });
-        textLine(x, u.srcTxt + env.digits(u.v.sourcePage), xr, yy, S.src.lh, S.src.font, P.muted);
+      case 'oen': u.lines.forEach((l, i) => textLine(x, l, RIGHT, y + i * S.cap.lh, S.cap.lh, S.cap.font, P.en)); break;
+      case 'olabel': {
+        textLine(x, u.text, RIGHT, y, S.h2.lh, S.h2.font, P.h1);
+        if (u.note) { x.font = S.h2.font; const w = x.measureText(u.text).width; textLine(x, u.note, RIGHT - w - r(T.body * 0.5), y + (S.h2.lh - S.cap.lh) / 2 + 2, S.cap.lh, S.cap.font, P.muted); }
         break;
       }
       default: break;
     }
   }
 
-  /* الصفحة كاملة: الرأس الجاري (الدرس يميناً والفصل يساراً) + المتن + التذييل (رقم الصفحة ومصدرها) */
+  /* الصفحة كاملة: الرأس الجاري (الدرس يميناً والفصل يساراً) + المتن + رقم الصفحة */
+  function headerFit(x, env) {
+    const G = env.G, S = env.S;
+    x.font = S.cap.font;
+    const lt = env.header.chapter || '', rt = env.header.lesson || '';
+    const lw = lt ? x.measureText(lt).width : 0, rw = rt ? x.measureText(rt).width : 0;
+    return { lt: lt, rt: rt, lw: lw, rw: rw, fits: lw + rw + G.T.body <= G.CW };
+  }
   function drawLeaf(x, leaf, env) {
-    const G = env.G, P = env.P, s = G.s;
+    const G = env.G, P = env.P, S = env.S, T = G.T;
     x.direction = 'rtl';
-    const hs = G.hs;
-    x.font = '700 ' + hs + 'px ' + env.FONT; x.fillStyle = P.running; x.textBaseline = 'middle';
-    const midY = G.hdrY + (G.hdrLine - G.hdrY) / 2;
-    const leftTxt = env.header.chapter || '';
-    x.textAlign = 'left'; const lw = leftTxt ? x.measureText(leftTxt).width : 0;
-    if (leftTxt) x.fillText(leftTxt, G.LEFT, midY);
+    const hf = headerFit(x, env);
+    const midY = (G.hdrY + G.hdrLine) / 2;
+    x.font = S.cap.font; x.fillStyle = P.running; x.textBaseline = 'middle';
+    if (hf.lt) { x.textAlign = 'left'; x.fillText(hf.lt, G.LEFT, midY); }
     x.textAlign = 'right';
-    let rt = env.header.lesson || '';
-    while (rt.length > 2 && x.measureText(rt).width > G.CW - lw - 40) rt = rt.slice(0, -2).replace(/\s+$/, '') + '…';
+    let rt = hf.rt;
+    while (!hf.fits && rt.length > 2 && x.measureText(rt).width > G.CW - hf.lw - T.body) rt = rt.slice(0, -2).replace(/\s+$/, '') + '…';
     x.fillText(rt, G.RIGHT, midY);
-    x.fillStyle = P.rule; x.fillRect(G.LEFT, G.hdrLine, G.CW, 2);
+    x.fillStyle = P.rule; x.fillRect(G.LEFT, G.hdrLine - T.border, G.CW, T.border);
     leaf.items.forEach(it => drawItem(x, it, env));
-    /* التذييل */
-    const fk = Math.min(s, 1.35);
-    x.fillStyle = P.rule; x.fillRect(G.LEFT, G.footY, G.CW, 2);
-    x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.fillStyle = P.footNum; x.font = '700 ' + r(28 * fk) + 'px ' + env.FONT;
-    x.fillText(env.footer.total ? 'صفحة ' + env.digits(env.footer.pageNo) + ' من ' + env.digits(env.footer.total) : 'صفحة ' + env.digits(env.footer.pageNo), G.RIGHT, G.PH - 30);
-    const src = sourceLabel(leaf.sources, env.digits);
-    if (src) { x.textAlign = 'left'; x.fillStyle = P.muted; x.font = '600 ' + r(23 * fk) + 'px ' + env.FONT; x.fillText(src, G.LEFT, G.PH - 32); }
+    x.fillStyle = P.rule; x.fillRect(G.LEFT, G.footY, G.CW, T.border);
+    x.textBaseline = 'alphabetic'; x.textAlign = 'right'; x.fillStyle = P.footNum; x.font = S.capB.font;
+    x.fillText(env.footer.total ? 'صفحة ' + env.digits(env.footer.pageNo) + ' من ' + env.digits(env.footer.total) : 'صفحة ' + env.digits(env.footer.pageNo), G.RIGHT, G.footBase);
   }
 
-  /* «المصدر: ص ٢٣» أو «المصدر: ص ٢٣–٢٤»، وصفحات المسرد (المفردات) تُذكر منفصلة: «المصدر: المسرد ص ٢٦٨–٢٧٤» */
+  /* «المصدر: ص ٢٣» (للقارئ النصي ورسائل التدقيق) */
   function sourceLabel(sources, digits) {
-    const all = (sources || []).filter(Boolean).sort((a, b) => a - b);
-    const span = ps => ps.length ? (ps[0] === ps[ps.length - 1] ? digits(ps[0]) : digits(ps[0]) + '–' + digits(ps[ps.length - 1])) : '';
-    const book = all.filter(p => p < 260), gl = all.filter(p => p >= 260);
-    const parts = [];
-    if (book.length) parts.push('ص ' + span(book));
-    if (gl.length) parts.push('المسرد ص ' + span(gl));
-    return parts.length ? 'المصدر: ' + parts.join(' · ') : '';
+    const t = pageTag(sources, digits);
+    return t ? 'المصدر: ' + t : '';
   }
 
   /* ------------------------------ التدقيق ------------------------------ */
-  /* يعيد قائمة بكل تجاوز: سطر أعرض من مساحته، أو وحدة تتجاوز أسفل المتن، أو حروف تتجاوز ارتفاع سطرها */
+  /* يقسم الدرس ثم يفحص كل صفحة: صندوق كل وحدة داخل منطقة المتن، لا تقاطع بين صندوقين، وكل سطر أضيق من حاويته
+     (يُعاد قياس كل سطر بخط مضروب في opts.scale لمحاكاة دقة الخامة: 1 للهاتف و1.5 للحاسوب) */
   function audit(blocks, ctx, opts) {
-    const res = paginate(blocks, ctx, opts), G = res.geom, S = styles(opts.s, opts.FONT), issues = res.overflow.map(o => Object.assign({ type: 'bottom' }, o));
-    const M = makeMeasure(ctx);
-    const check = (txt, font, maxW, lh, where) => {
-      M.setFont(font); ctx.font = font; ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
-      const w = ctx.measureText(txt).width;
-      if (w > maxW + 0.5) issues.push({ type: 'width', where: where, w: Math.round(w), maxW: Math.round(maxW), text: txt.slice(0, 40) });
-      const m = ctx.measureText(txt);
-      if (m.actualBoundingBoxAscent != null && (m.actualBoundingBoxAscent > lh / 2 + 1 || m.actualBoundingBoxDescent > lh / 2 + 1)) issues.push({ type: 'lineHeight', where: where, asc: Math.round(m.actualBoundingBoxAscent), desc: Math.round(m.actualBoundingBoxDescent), lh: lh, text: txt.slice(0, 30) });
-    };
-    const pad = r(22 * G.s), bar = r(8 * Math.min(G.s, 1.4));
-    res.leaves.forEach((leaf, li) => leaf.items.forEach(it => {
-      const u = it.u, wh = 'leaf ' + (li + 1) + ' ' + u.kind;
-      if (it.y + u.h > G.BOTTOM + 0.5) issues.push({ type: 'bottom', where: wh });
-      if (u.kind === 'line') check(u.text, u.st.font, G.CW - u.indent, u.st.lh, wh);
-      if (u.kind === 'card') u.lines.forEach(l => check(l, (u.lineSt || S.box).font, G.CW - pad * 2 - bar, (u.lineSt || S.box).lh, wh));
-      if (u.kind === 'trow') u.cells.forEach((items, ci) => items.forEach(itm => itm.lines.forEach(l => check(l, u.st.font, u.widths[ci] - u.cellPad * 2 - (itm.bullet ? r(22 * G.s) : 0), u.st.lh, wh))));
-      if (u.kind === 'heading') u.ar.forEach(l => check(l, u.st.font, G.CW, u.st.lh, wh));
-      if (u.kind === 'tcard') u.parts.forEach(pt => { pt.label.forEach(l => check(l, S.tblB.font, G.CW - u.cellPad * 2, S.tblB.lh, wh)); pt.items.forEach(itm => itm.lines.forEach(l => check(l, S.tbl.font, G.CW - u.cellPad * 2 - (itm.bullet ? r(22 * G.s) : 0), S.tbl.lh, wh))); });
-      if (u.kind === 'kpitem') u.lines.forEach(l => check(l, S.box.font, G.CW - pad * 2 - r(30 * G.s), S.box.lh, wh));
-      if (u.kind === 'obullet') u.lines.forEach(l => check(l, S.body.font, G.CW - r(40 * G.s), S.body.lh, wh));
-      if (u.kind === 'otitle') u.lines.forEach(l => check(l, S.title.font, G.CW, S.title.lh, wh));
-      if (u.kind === 'vocab') u.lines.forEach(l => check(l, S.box.font, G.CW - pad * 2, S.box.lh, wh));
-    }));
-    return { leaves: res.leaves.length, issues: issues, splits: res.splits };
+    const res = paginate(blocks, ctx, opts), G = res.geom, T = G.T, S = styles(opts.PW, opts.PH, opts.FONT), issues = res.overflow.map(o => Object.assign({ type: 'bottom' }, o));
+    const k = opts.scale || 1;
+    const sf = f => f.replace(/(\d+(?:\.\d+)?)px/, (m, n) => (n * k) + 'px');
+    const wOf = (s, font) => { ctx.font = sf(font); ctx.direction = 'rtl'; return ctx.measureText(s).width / k; };
+    const lineW = l => l.segs.reduce((a, g, i) => a + wOf(g.s, g.font) + (i ? wOf(' ', g.font) : 0), 0);
+    const check = (w, maxW, where, txt) => { if (w > maxW + 0.75) issues.push({ type: 'width', where: where, w: Math.round(w), maxW: Math.round(maxW), text: String(txt).slice(0, 40) }); };
+    const segTxt = l => l.segs.map(g => g.s).join(' ');
+    res.leaves.forEach((leaf, li) => {
+      const boxes = [];
+      leaf.items.forEach(it => {
+        const u = it.u, wh = 'page ' + (li + 1) + ' ' + u.kind;
+        if (it.y < G.TOP - 0.5 || it.y + u.h > G.BOTTOM + 0.5) issues.push({ type: 'outside', where: wh, y: Math.round(it.y), h: Math.round(u.h) });
+        boxes.push({ y0: it.y, y1: it.y + u.h, where: wh });
+        const inner = { bullet: G.CW - (u.indent || 0), text: G.CW - (u.indent || 0), def: G.CW - T.padH * 2 - (u.bar || 0), vdef: G.CW - T.padH * 2 - (u.bar || 0), example: G.CW - T.padH * 2 - (u.bar || 0), omain: G.CW - T.padH * 2 - (u.bar || 0), kpitem: G.CW - T.padH * 2 - T.bullet, ttitle: G.CW }[u.kind];
+        if (inner != null) u.lines.forEach(l => check(lineW(l), inner, wh, segTxt(l)));
+        if (u.kind === 'heading') u.ar.forEach(l => check(wOf(l, u.st.font) + (u.tag ? u.tagW : 0), G.CW, wh, l));
+        if (u.kind === 'otitle') u.lines.forEach(l => check(wOf(l, S.title.font), G.CW, wh, l));
+        if (u.kind === 'trow') u.cells.forEach((items, ci) => items.forEach(itm => itm.lines.forEach(l => check(wOf(l, itm.font || u.st.font), u.widths[ci] - u.cp * 2 - (itm.bullet ? T.bullet * 0.8 : 0), wh, l))));
+      });
+      boxes.sort((a, b) => a.y0 - b.y0);
+      for (let i = 1; i < boxes.length; i++) if (boxes[i].y0 < boxes[i - 1].y1 - 0.5) issues.push({ type: 'overlap', where: boxes[i].where + ' × ' + boxes[i - 1].where });
+    });
+    return { leaves: res.leaves.length, issues: issues };
   }
 
   /* ألوان قالب الكتاب الداكن (ورق كريمي دافئ بحبر داكن). كل لون نص يحقق WCAG AA على الورق وعلى خلفيات البطاقات
-     (يتحقق منها tests/bio21-pager.test.js) */
+     (يتحقق منها tests/bio21-blocks.test.js) */
   function palette() {
     return {
       paper0: '#EFE6D0', paper1: '#E6DBC2',
@@ -524,14 +596,13 @@
       rule: 'rgba(31,77,58,0.28)', ruleFade: 'rgba(31,77,58,0)',
       cardBg: 'rgba(31,77,58,0.09)', cardBar: '#1F4D3A', cardHead: '#1F4D3A',
       exBg: 'rgba(201,162,75,0.20)', exBar: '#A87A22', exHead: '#6E4A0C',
-      figBg: 'rgba(42,36,24,0.035)', figBar: '#7A6A4A', figStroke: 'rgba(42,36,24,0.30)', figHead: '#5A4A2A',
       thBg: '#1F4D3A', thTxt: '#FFF8E8', thRule: 'rgba(255,248,232,0.35)', tdBg: 'rgba(255,252,244,0.45)', tdZebra: 'rgba(31,77,58,0.07)', tdRule: 'rgba(31,77,58,0.22)',
       kpBg: '#D3CFB9', kpHead: '#1F4D3A', kpDot: '#2f7a5b',
-      vocBg: 'rgba(31,77,58,0.06)', bullet: '#2f7a5b', footNum: '#1F4D3A'
+      bullet: '#2f7a5b', footNum: '#1F4D3A'
     };
   }
 
-  const api = { palette: palette, tokens: tokens, isolate: isolate, wrap: wrap, makeMeasure: makeMeasure, geometry: geometry, styles: styles, paginate: paginate, drawLeaf: drawLeaf, audit: audit, sourceLabel: sourceLabel };
+  const api = { DESIGN: DESIGN, design: design, palette: palette, tokens: tokens, isolate: isolate, wrap: wrap, wrapRich: wrapRich, makeMeasure: makeMeasure, geometry: geometry, styles: styles, paginate: paginate, drawLeaf: drawLeaf, audit: audit, sourceLabel: sourceLabel, pageTag: pageTag, sectionTags: sectionTags, headerFit: headerFit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.BioLessonPager = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));
