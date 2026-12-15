@@ -1,0 +1,561 @@
+{
+ "course": "bio2-1",
+ "chapter": "ch8",
+ "schema": "bio-blocks/2",
+ "source": "كتاب الطالب الأحياء ٢-١، طبعة 1448هـ",
+ "lessons": {
+  "8-1": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 198,
+     "number": "8-1",
+     "title": "التراكيب الخلوية والعضيات",
+     "titleEn": "Cellular structures and organelles",
+     "mainIdea": {
+      "text": "يساعد الغشاء البلازمي على المحافظة على الاتزان الداخلي للخلية، كما تسمح العضيات الموجودة في الخلايا الحقيقية النواة بالقيام بوظائف متخصصة داخل الخلية.",
+      "sourcePage": 198
+     },
+     "objectives": [
+      {
+       "text": "تصف آلية عمل الغشاء البلازمي.",
+       "sourcePage": 198
+      },
+      {
+       "text": "تحدد تركيب أجزاء خلية حقيقية النواة ووظيفتها.",
+       "sourcePage": 198
+      },
+      {
+       "text": "تقارن بين تراكيب الخلايا النباتية والحيوانية.",
+       "sourcePage": 198
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "الغشاء البلازمي",
+       "termEn": "plasma membrane",
+       "definition": "حاجز خاص يساعد على ضبط ما يدخل إلى الخلية وما يخرج منها.",
+       "sourcePage": 198,
+       "source": "margin"
+      },
+      {
+       "term": "العضيات",
+       "termEn": "organelles",
+       "definition": "تراكيب خاصة تقوم بوظائف محددة.",
+       "sourcePage": 199,
+       "source": "margin"
+      },
+      {
+       "term": "النفاذية الاختيارية",
+       "termEn": "selective permeability",
+       "definition": "خاصية للغشاء البلازمي تسمح له بتنظيم مرور المواد من الخلية وإليها.",
+       "sourcePage": 275,
+       "source": "glossary"
+      },
+      {
+       "term": "طبقة الدهون المفسفرة المزدوجة",
+       "termEn": "phospholipid bilayer",
+       "definition": "طبقات الغشاء البلازمي التي تتكون من جزيئات الدهون المفسفرة.",
+       "sourcePage": 271,
+       "source": "glossary"
+      },
+      {
+       "term": "البروتين الناقل",
+       "termEn": "transport protein",
+       "definition": "بروتين ينقل المواد أو الفضلات عبر الغشاء الخلوي.",
+       "sourcePage": 267,
+       "source": "glossary"
+      },
+      {
+       "term": "النموذج الفسيفسائي السائل",
+       "termEn": "fluid mosaic model",
+       "definition": "غشاء بلازمي قادر على نقل المكونات من خلاله.",
+       "sourcePage": 202,
+       "source": "margin"
+      },
+      {
+       "term": "الهيكل الخلوي",
+       "termEn": "cytoskeleton",
+       "definition": "شبكة في الخلية توجد داخل السيتوبلازم.",
+       "sourcePage": 212,
+       "source": "margin"
+      },
+      {
+       "term": "البلاستيدات الخضراء",
+       "termEn": "chloroplasts",
+       "definition": "عضيات تمتص الطاقة الضوئية وتحولها إلى طاقة كيميائية.",
+       "sourcePage": 210,
+       "source": "margin"
+      },
+      {
+       "term": "الجدار الخلوي",
+       "termEn": "cell wall",
+       "definition": "حاجز غير مرن يعطي الدعامة والحماية للخلية النباتية.",
+       "sourcePage": 212,
+       "source": "margin"
+      },
+      {
+       "term": "الهدب",
+       "termEn": "cilia",
+       "definition": "زوائد قصيرة كثيرة العدد تشبه الشعر.",
+       "sourcePage": 211,
+       "source": "margin"
+      },
+      {
+       "term": "السوط",
+       "termEn": "flagella",
+       "definition": "تغطي سطوح بعض الخلايا الحقيقية النواة، وتمتد خارج الغشاء السيتوبلازم ⟦للمراجعة: ص ٢٧١⟧.",
+       "sourcePage": 271,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 198,
+     "model3d": ""
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "الأنواع الأساسية للخلايا",
+     "sourcePage": 198,
+     "textEn": "Basic Types of Cells"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 199,
+     "items": [
+      {
+       "text": "البدائية النواة ليس لها عضيات محاطة بغشاء.",
+       "sourcePage": 199
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "وظيفة الغشاء البلازمي",
+     "sourcePage": 199,
+     "textEn": "Function of the Plasma Membrane"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 199,
+     "items": [
+      {
+       "text": "مسؤول عن الاتزان الداخلي للخلية.",
+       "sourcePage": 199
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "تركيب الغشاء البلازمي",
+     "sourcePage": 200,
+     "textEn": "Structure of Plasma Membrane"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 201,
+     "items": [
+      {
+       "lead": "طبقة الدهون المفسفرة المزدوجة:",
+       "text": "كالشطيرة.",
+       "sourcePage": 201
+      },
+      {
+       "lead": "مكونات الغشاء البلازمي الأخرى:",
+       "text": "بروتينات.",
+       "sourcePage": 201
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "السيتوبلازم والهيكل الخلوي",
+     "sourcePage": 203,
+     "textEn": "Cytoplasm and Cytoskeleton"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 203,
+     "items": [
+      {
+       "text": "الهيكل الخلوي يدعم الخلية ويثبت العضيات.",
+       "sourcePage": 203
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "تراكيب الخلية",
+     "sourcePage": 205,
+     "textEn": "Cell Structures"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 205,
+     "items": [
+      {
+       "lead": "النواة:",
+       "text": "تنظم عمليات الخلية.",
+       "sourcePage": 205
+      },
+      {
+       "lead": "الرايبوسومات:",
+       "text": "بناء البروتين.",
+       "sourcePage": 206
+      },
+      {
+       "lead": "الشبكة الإندوبلازمية:",
+       "text": "الخشنة والملساء.",
+       "sourcePage": 206
+      },
+      {
+       "lead": "جهاز جولجي:",
+       "text": "يعدل البروتينات ويغلفها.",
+       "sourcePage": 207
+      },
+      {
+       "lead": "الفجوات والأجسام المحللة:",
+       "text": "تخزين وهضم.",
+       "sourcePage": 208
+      },
+      {
+       "lead": "المريكزات:",
+       "text": "تعمل في أثناء انقسام الخلية.",
+       "sourcePage": 209
+      },
+      {
+       "lead": "الميتوكندريا:",
+       "text": "مصانع الطاقة.",
+       "sourcePage": 209
+      },
+      {
+       "lead": "البلاستيدات الخضراء:",
+       "text": "في الخلايا النباتية.",
+       "sourcePage": 210
+      },
+      {
+       "lead": "الجدار الخلوي:",
+       "text": "يحمي الخلية ويدعمها.",
+       "sourcePage": 210
+      },
+      {
+       "lead": "الأهداب والأسواط:",
+       "text": "تستخدم في حركة الخلية.",
+       "sourcePage": 211
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "العضيات عندما تعمل",
+     "sourcePage": 213,
+     "textEn": "Organelles at Work"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 213,
+     "items": [
+      {
+       "text": "يبدأ بناء البروتين في النواة.",
+       "sourcePage": 213
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "يصف النموذج الفسيفسائي السائل الغشاء البلازمي.",
+       "sourcePage": 214
+      },
+      {
+       "text": "الرايبوسومات مواقع لبناء البروتين.",
+       "sourcePage": 214
+      },
+      {
+       "text": "الميتوكندريا مصانع الطاقة في الخلية.",
+       "sourcePage": 214
+      }
+     ],
+     "sourcePage": 214
+    }
+   ]
+  },
+  "8-2": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 215,
+     "number": "8-2",
+     "title": "كيمياء الخلية",
+     "titleEn": "Cell Chemistry",
+     "mainIdea": {
+      "text": "تتكون خلايا المخلوقات الحية من مركبات عضوية يدخل في تركيبها الكربون بوصفه عنصرا أساسيا.",
+      "sourcePage": 215
+     },
+     "objectives": [
+      {
+       "text": "تصف أهمية عنصر الكربون في المخلوقات الحية.",
+       "sourcePage": 215
+      },
+      {
+       "text": "تلخص المجموعات الأربع الرئيسة للجزيئات الحيوية الكبيرة.",
+       "sourcePage": 215
+      },
+      {
+       "text": "تقارن بين وظائف كل مجموعة من الجزيئات الحيوية الكبيرة.",
+       "sourcePage": 215
+      },
+      {
+       "text": "تلخص أهمية الإنزيمات في المخلوقات الحية.",
+       "sourcePage": 215
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "الجزيئات الكبيرة",
+       "termEn": "macromolecules",
+       "definition": "جزيئات ضخمة تتكون من ارتباط جزيئات عضوية أصغر.",
+       "sourcePage": 268,
+       "source": "glossary"
+      },
+      {
+       "term": "البوليمر",
+       "termEn": "polymers",
+       "definition": "جزيئات مكونة من وحدات متكررة من مركبات متشابهة أو قريبة التشابه.",
+       "sourcePage": 267,
+       "source": "glossary"
+      },
+      {
+       "term": "الحمض الأميني",
+       "termEn": "amino acids",
+       "definition": "مركبات صغيرة مكونة من كربون ونيتروجين وأكسجين وهيدروجين وأحيانا كبريت.",
+       "sourcePage": 269,
+       "source": "glossary"
+      },
+      {
+       "term": "طاقة التنشيط",
+       "termEn": "activation energy",
+       "definition": "الحد الأدنى من الطاقة اللازمة لحدوث التفاعل الكيميائي.",
+       "sourcePage": 271,
+       "source": "glossary"
+      },
+      {
+       "term": "المحفز",
+       "termEn": "catalyst",
+       "definition": "مادة تقلل طاقة التنشيط التي يتطلبها بدء التفاعل الكيميائي.",
+       "sourcePage": 274,
+       "source": "glossary"
+      },
+      {
+       "term": "الموقع النشط",
+       "termEn": "active site",
+       "definition": "موقع ارتباط المادة المتفاعلة مع الأنزيم.",
+       "sourcePage": 274,
+       "source": "glossary"
+      },
+      {
+       "term": "الحمض النووي",
+       "termEn": "nucleic acids",
+       "definition": "جزيئات كبيرة معقدة تخزن المعلومات الوراثية وتنقلها.",
+       "sourcePage": 269,
+       "source": "glossary"
+      },
+      {
+       "term": "النيوكليوتيدات",
+       "termEn": "nucleotide",
+       "definition": "وحدة فرعية من الحمض النووي، تتكون من سكر بسيط ومجموعة فوسفات وقاعدة نيتروجينية.",
+       "sourcePage": 275,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 215,
+     "model3d": ""
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "الكيمياء العضوية",
+     "sourcePage": 215,
+     "textEn": "Organic Chemistry"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 215,
+     "items": [
+      {
+       "text": "تدرس المركبات التي تحتوي على الكربون.",
+       "sourcePage": 215
+      },
+      {
+       "text": "تكون ذرة الكربون أربع روابط مشتركة.",
+       "sourcePage": 215
+      },
+      {
+       "text": "مركباته سلاسل مستقيمة أو متفرعة أو حلقية.",
+       "sourcePage": 215
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "الجزيئات الكبيرة",
+     "sourcePage": 216,
+     "textEn": "Macromolecules"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 216,
+     "items": [
+      {
+       "text": "البوليمرات وحدات متكررة مترابطة.",
+       "sourcePage": 216
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "الجزيئات الكبيرة",
+     "headers": [
+      "المجموعة",
+      "الوظيفة"
+     ],
+     "rows": [
+      [
+       "الكربوهيدرات",
+       "تخزن الطاقة، ودعم تركيبي"
+      ],
+      [
+       "الدهون",
+       "تخزن الطاقة، وتشكل حواجز"
+      ],
+      [
+       "البروتينات",
+       [
+        "نقل المواد، وسرعة التفاعل",
+        "دعم تركيبي، والهرمونات"
+       ]
+      ],
+      [
+       "الأحماض النووية",
+       "تخزن المعلومات الوراثية"
+      ]
+     ],
+     "sourcePage": 216
+    },
+    {
+     "type": "table",
+     "title": "أنواع السكريات",
+     "headers": [
+      "السكريات",
+      "مثال"
+     ],
+     "rows": [
+      [
+       "الأحادية",
+       "الجلوكوز"
+      ],
+      [
+       "الثنائية",
+       "السكروز واللاكتوز"
+      ],
+      [
+       "المتعددة",
+       "الجلايكوجين"
+      ]
+     ],
+     "sourcePage": 217
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 218,
+     "items": [
+      {
+       "lead": "الدهون المشبعة وغير المشبعة:",
+       "text": "المشبعة روابطها أحادية.",
+       "sourcePage": 218
+      },
+      {
+       "lead": "الدهون المفسفرة:",
+       "text": "مسؤولة عن تركيب الغشاء.",
+       "sourcePage": 218
+      },
+      {
+       "lead": "الستيرويدات:",
+       "text": "منها الكولسترول والهرمونات.",
+       "sourcePage": 219
+      },
+      {
+       "lead": "تركيب الحمض الأميني:",
+       "text": "ذرة كربون مركزية.",
+       "sourcePage": 219
+      },
+      {
+       "text": "الروابط الببتيدية تربط الأحماض الأمينية.",
+       "sourcePage": 219
+      },
+      {
+       "lead": "وظيفة البروتين:",
+       "text": "حوالي 15% من كتلة الجسم.",
+       "sourcePage": 220
+      },
+      {
+       "lead": "الإنزيمات:",
+       "text": "محفزات حيوية تزيد سرعة التفاعل.",
+       "sourcePage": 220
+      },
+      {
+       "text": "يتحد الإنزيم بالمواد المتفاعلة.",
+       "sourcePage": 221
+      },
+      {
+       "text": "يتأثر نشاطه بالرقم الهيدروجيني والحرارة.",
+       "sourcePage": 221
+      },
+      {
+       "lead": "الأحماض النووية:",
+       "text": "هناك ستة نيوكليوتيدات رئيسة ⟦للمراجعة: ص ٢٢١⟧.",
+       "sourcePage": 221
+      },
+      {
+       "text": "نوعان، هما (DNA) و(RNA).",
+       "sourcePage": 222
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "هناك أربعة أنواع من الجزيئات الحيوية الكبيرة.",
+       "sourcePage": 222
+      },
+      {
+       "text": "تكون سلاسل النيوكليوتيدات الأحماض النووية.",
+       "sourcePage": 222
+      },
+      {
+       "text": "الإنزيمات محفزات حيوية.",
+       "sourcePage": 222
+      }
+     ],
+     "sourcePage": 222
+    }
+   ]
+  }
+ }
+}

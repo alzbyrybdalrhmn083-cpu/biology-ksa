@@ -59,7 +59,10 @@
     quiz: {},
     present: false,
     draw: false,
-    lastFocus: null
+    lastFocus: null,
+    /* المقرر متعدد الصفحات (course.book.pager): الورقة الحالية داخل الدرس والترقيم العام للكتاب.
+       تبقى على قيمها الافتراضية في «أحياء ١» فلا يتغير شيء فيه */
+    leaf: 0, leaves: 1, pageNo: 0, pageTotal: 0, anchor: 0
   };
 
   var el = {};
@@ -100,32 +103,50 @@
 
   /* ------------------------------ التنقل ------------------------------ */
 
+  function pagerCourse() { var c = course(); return !!(c && c.book && c.book.pager); }
+
   function goTo(i, opts) {
     if (!S.pages.length) return;
     i = Math.max(0, Math.min(S.pages.length - 1, i));
-    if (i === S.idx && !(opts && opts.force)) return;
+    if (i === S.idx && !(opts && opts.force)) {
+      /* الانتقال إلى الدرس المعروض نفسه (من الفهرس/القائمة) يعيد إلى افتتاحيته */
+      if (S.leaf > 0 && !(opts && opts.leaf)) B.emit("book:leaf-goto", { leaf: 0 });
+      return;
+    }
 
     var dir = S.idx < 0 ? 0 : (i > S.idx ? 1 : -1);
     S.idx = i;
+    S.leaf = 0; S.leaves = 1; S.anchor = 0;
     var p = S.pages[i];
 
     resetModelUI();
     renderStatic();
 
     B.setState({ pages: S.pages, pageIndex: i, lesson: p.lesson, chapterTitle: p.chapterTitle });
-    B.emit("lesson:change", {
+    var payload = {
       lesson: p.lesson,
       chapterTitle: p.chapterTitle,
       pageIndex: i,
       totalPages: S.pages.length,
       dir: dir
-    });
+    };
+    /* الهبوط على الافتتاحية دائماً، إلا عند الرجوع من الدرس التالي فعلى آخر ورقة */
+    if (pagerCourse()) payload.leaf = (opts && opts.leaf) || 0;
+    B.emit("lesson:change", payload);
 
     lsSet(lastKey(), String(p.lesson.id));
     try { history.replaceState(null, "", "#" + encodeURIComponent(p.lesson.id)); } catch (e) {}
   }
-  function next() { goTo(S.idx + 1); }
-  function prev() { goTo(S.idx - 1); }
+  /* التالي/السابق: داخل الدرس متعدد الصفحات ورقةً ورقة أولاً، ثم إلى الدرس المجاور */
+  function next() {
+    if (S.leaf < S.leaves - 1) { B.emit("book:leaf-step", { dir: 1 }); return; }
+    goTo(S.idx + 1);
+  }
+  function prev() {
+    if (S.leaf > 0) { B.emit("book:leaf-step", { dir: -1 }); return; }
+    if (S.pageTotal && S.idx > 0) { goTo(S.idx - 1, { leaf: "last" }); return; }
+    goTo(S.idx - 1);
+  }
 
   function renderStatic() {
     var p = curPage();
@@ -136,23 +157,42 @@
     var c = course();
     document.title = p.view.title + (c ? " | " + ((c.book && c.book.docTitle) || c.title) : "");
 
-    var total = S.pages.length;
-    var label = n2ar(S.idx + 1) + " / " + n2ar(total);
-    el["page-num"].textContent = label;
-    el["pp-num"].textContent = label;
-    var pct = total > 1 ? Math.round((S.idx / (total - 1)) * 100) : 100;
-    el["progress-fill"].style.width = Math.max(pct, 3) + "%";
-    el.progress.setAttribute("aria-valuenow", String(pct));
     el["lesson-select"].value = String(S.idx);
-    el.prev.disabled = S.idx <= 0;
-    el.next.disabled = S.idx >= total - 1;
-    g("ui-pp-prev").disabled = el.prev.disabled;
-    g("ui-pp-next").disabled = el.next.disabled;
-    updateCloseBook();
+    renderNav();
 
     renderQuiz();
     if (!el.reader.hidden) renderReader();
     if (!el.drawer.hidden) renderDrawer();
+  }
+
+  /* رقم الصفحة وشريط التقدم وحالة أزرار التنقل. في المقرر متعدد الصفحات الترقيم عام للكتاب كله */
+  function renderNav() {
+    var total = S.pages.length, paged = S.pageTotal > 0;
+    var label = paged ? n2ar(S.pageNo) + " / " + n2ar(S.pageTotal) : n2ar(S.idx + 1) + " / " + n2ar(total);
+    el["page-num"].textContent = label;
+    el["pp-num"].textContent = label;
+    var pct = paged ? (S.pageTotal > 1 ? Math.round(((S.pageNo - 1) / (S.pageTotal - 1)) * 100) : 100)
+      : (total > 1 ? Math.round((S.idx / (total - 1)) * 100) : 100);
+    el["progress-fill"].style.width = Math.max(pct, 3) + "%";
+    el.progress.setAttribute("aria-valuenow", String(pct));
+    el.prev.disabled = S.idx <= 0 && S.leaf <= 0;
+    el.next.disabled = S.idx >= total - 1 && S.leaf >= S.leaves - 1;
+    g("ui-pp-prev").disabled = el.prev.disabled;
+    g("ui-pp-next").disabled = el.next.disabled;
+    updateCloseBook();
+  }
+
+  /* إعلان صوتي مهذب لقارئ الشاشة عند تقليب ورقة داخل الدرس */
+  var srLive = null;
+  function announce(msg) {
+    if (!srLive) {
+      srLive = document.createElement("div");
+      srLive.setAttribute("aria-live", "polite");
+      srLive.setAttribute("role", "status");
+      srLive.style.cssText = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0";
+      document.body.appendChild(srLive);
+    }
+    srLive.textContent = msg;
   }
 
   function buildSelect() {
@@ -172,7 +212,7 @@
   /* «إغلاق الكتاب»: يحل مكان «السابق» فقط عندما يكون الكتاب مفتوحاً على الصفحة الأولى */
   function updateCloseBook() {
     if (!el["close-book"]) return;
-    var on = S.idx === 0 && S.bookMode === "open";
+    var on = S.idx === 0 && S.leaf === 0 && S.bookMode === "open";
     el["close-book"].hidden = !on;
     el.prev.hidden = on;
   }
@@ -422,7 +462,82 @@
     return items.length ? "<ul>" + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "";
   }
 
+  /* ---- القارئ للدرس متعدد الصفحات: كتل الكتاب نفسها بـ HTML دلالي، ولكل كتلة رقم صفحتها ---- */
+  var LATIN_RUN = /[A-Za-z][A-Za-z0-9.'’\-]*(?:[ \u00A0]+[A-Za-z0-9][A-Za-z0-9.'’\-]*)*/g;
+  function rich(t) {
+    t = String(t == null ? "" : t);
+    var out = "", last = 0, m;
+    LATIN_RUN.lastIndex = 0;
+    while ((m = LATIN_RUN.exec(t))) {
+      out += esc(t.slice(last, m.index)) + '<bdi lang="en" dir="ltr">' + esc(m[0]) + "</bdi>";
+      last = m.index + m[0].length;
+    }
+    return out + esc(t.slice(last));
+  }
+  function srcTag(n) { return n ? ' <span class="ui-src" title="رقم الصفحة في كتاب الطالب">ص ' + n2ar(n) + "</span>" : ""; }
+  function blocksHTML(p) {
+    var bl = p.lesson.blocks, h = '<article class="ui-doc ui-doc-blocks"><header><div class="ui-doc-chapter">' + esc(p.chapterTitle) + "</div>";
+    bl.forEach(function (b, i) {
+      var id = ' id="ui-blk-' + i + '" data-source-page="' + (b.sourcePage || "") + '"';
+      switch (b.type) {
+        case "opener":
+          h += '<h2 class="ui-doc-title"' + id + ">" + rich(b.title) + (b.titleEn ? ' <bdi class="ui-doc-en" lang="en" dir="ltr">' + esc(b.titleEn) + "</bdi>" : "") + srcTag(b.sourcePage) + "</h2></header>";
+          if (b.mainIdea && b.mainIdea.text) h += '<section class="ui-doc-idea"><h3>الفكرة الرئيسة</h3><p>' + rich(b.mainIdea.text) + srcTag(b.mainIdea.sourcePage) + "</p></section>";
+          if (b.objectives && b.objectives.length) h += '<section class="ui-doc-sec"><h3>الأهداف</h3><ul>' + b.objectives.map(function (o) { return "<li>" + rich(o.text) + "</li>"; }).join("") + "</ul></section>";
+          if (b.vocabulary && b.vocabulary.length) {
+            h += '<section class="ui-doc-sec"><h3>المفردات الجديدة</h3><dl class="ui-vocab">' + b.vocabulary.map(function (v) {
+              return "<dt>" + rich(v.term) + (v.termEn ? ' <bdi lang="en" dir="ltr">' + esc(v.termEn) + "</bdi>" : "") + "</dt><dd>" + rich(v.definition) +
+                ' <span class="ui-src">' + (v.source === "margin" ? "الهامش" : "المسرد") + ": ص " + n2ar(v.sourcePage) + "</span></dd>";
+            }).join("") + "</dl></section>";
+          }
+          break;
+        case "heading":
+          h += (b.level === 1 ? "<h3" : '<h4 class="ui-doc-h4"') + id + ">" + rich(b.text) + (b.textEn ? ' <bdi class="ui-doc-en" lang="en" dir="ltr">' + esc(b.textEn) + "</bdi>" : "") + (b.level === 1 ? "</h3>" : "</h4>");
+          break;
+        case "bullets":
+          h += '<ul class="ui-bullets"' + id + ">" + b.items.map(function (x) {
+            return "<li>" + (x.lead ? "<b>" + rich(x.lead) + "</b> " : "") + rich(x.text) + srcTag(x.sourcePage) + "</li>";
+          }).join("") + "</ul>";
+          break;
+        case "definition": {
+          var dv = (bl[0] && bl[0].vocabulary || []).filter(function (v) { return v.term === b.term; })[0];
+          if (dv) h += '<aside class="ui-doc-card ui-def"' + id + ' role="note"><h4>' + rich(dv.term) + (dv.termEn ? ' <bdi lang="en" dir="ltr">' + esc(dv.termEn) + "</bdi>" : "") + "</h4><p>" + rich(dv.definition) + srcTag(dv.sourcePage) + "</p></aside>";
+          break;
+        }
+        case "paragraph":
+          h += "<p" + id + ">" + rich(b.text) + srcTag(b.sourcePage) + "</p>";
+          break;
+        case "definitionCard":
+          h += '<aside class="ui-doc-card ui-def"' + id + ' role="note"><h4>' + rich(b.term) + (b.termEn ? ' <bdi lang="en" dir="ltr">' + esc(b.termEn) + "</bdi>" : "") + "</h4><p>" + rich(b.text) + srcTag(b.sourcePage) + "</p></aside>";
+          break;
+        case "example":
+          h += '<aside class="ui-callout ui-example"' + id + ' role="note"><h3>مثال</h3><p>' + rich(b.text) + srcTag(b.sourcePage) + "</p></aside>";
+          break;
+        case "figureNote":
+          h += '<figure class="ui-fig-note"' + id + "><figcaption><b>" + rich(b.figure) + "</b> " + rich(b.text) + srcTag(b.sourcePage) + "</figcaption></figure>";
+          break;
+        case "table":
+          h += '<div class="ui-table-wrap"' + id + '><table class="ui-table"><caption>' + rich(b.title) + srcTag(b.sourcePage) + "</caption><thead><tr>" +
+            b.headers.map(function (x) { return '<th scope="col">' + rich(x) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+            b.rows.map(function (r) {
+              return "<tr>" + r.map(function (c, ci) {
+                var inner = Array.isArray(c) ? "<ul>" + c.map(function (x) { return "<li>" + rich(x) + "</li>"; }).join("") + "</ul>" : rich(c);
+                return ci === 0 ? '<th scope="row">' + inner + "</th>" : "<td>" + inner + "</td>";
+              }).join("") + "</tr>";
+            }).join("") + "</tbody></table></div>";
+          break;
+        case "keyPoints":
+          h += '<section class="ui-doc-idea ui-keypoints"' + id + "><h3>" + esc(b.title || "نقاط مهمة") + "</h3><ul>" +
+            b.points.map(function (x) { return "<li>" + rich(x.text) + srcTag(x.sourcePage) + "</li>"; }).join("") + "</ul></section>";
+          break;
+        default: break;   /* modelSlot: خانة المجسم محجوزة في الصفحة اليسرى من الكتاب */
+      }
+    });
+    return h + "</article>";
+  }
+
   function readerHTML(p) {
+    if (p.lesson && Array.isArray(p.lesson.blocks) && p.lesson.blocks.length) return blocksHTML(p);
     var v = p.view;
     var h = '<article class="ui-doc"><header><div class="ui-doc-chapter">' + esc(p.chapterTitle) +
       '</div><h2 class="ui-doc-title">' + esc(v.title) + "</h2></header>";
@@ -475,6 +590,17 @@
     if (!p) return;
     el["reader-body"].innerHTML = readerHTML(p);
     el["reader-body"].scrollTop = 0;
+    scrollReaderToAnchor();
+  }
+
+  /* القارئ يفتح عند الكتلة الأولى من الورقة المعروضة في الكتاب (بعد ظهوره، فالعنصر المخفي لا يُقاس) */
+  function scrollReaderToAnchor() {
+    if (!(S.anchor > 0)) return;
+    requestAnimationFrame(function () {
+      var body = el["reader-body"], a = g("ui-blk-" + S.anchor);
+      if (!a || el.reader.hidden) return;
+      body.scrollTop = Math.max(0, a.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 12);
+    });
   }
 
   function openModal(node, focusEl) {
@@ -491,6 +617,7 @@
     if (S.present) setPresent(false);
     renderReader();
     openModal(el.reader, $('[data-close="reader"]', el.reader));
+    scrollReaderToAnchor();
   }
 
   /* ------------------------------ درج الفصول ------------------------------ */
@@ -853,6 +980,16 @@
     });
     B.on("book:state", function (d) { S.bookMode = (d && d.mode) || ""; updateCloseBook(); });
 
+    /* الكتاب متعدد الصفحات: الورقة المعروضة وترقيمها (يصل من المسرح بعد كل تقليب أو إعادة تخطيط) */
+    B.on("book:leaf", function (d) {
+      if (!d || d.pageIndex !== S.idx) return;
+      var moved = d.leaf !== S.leaf || d.pageNo !== S.pageNo;
+      S.leaf = d.leaf | 0; S.leaves = Math.max(1, d.leaves | 0); S.pageNo = d.pageNo | 0; S.pageTotal = d.total | 0; S.anchor = d.anchor | 0;
+      renderNav();
+      var p = curPage();
+      if (moved && p && S.leaves > 1) announce("صفحة " + n2ar(S.leaf + 1) + " من " + n2ar(S.leaves) + " في درس " + p.view.title);
+    });
+
     /* أحداث المجسم القادمة من مطور الـ 3D */
     B.on("model:parts-ready", function (d) {
       d = d || {};
@@ -936,7 +1073,28 @@
       var found = hash ? D.findPageIndex(hash) : -1;
       if (found < 0) { var last = lsGet(lastKey()); if (last) found = D.findPageIndex(last); }
       if (found >= 0) start = found;
-      goTo(start, { force: true });
+      /* محتوى الدروس متعدد الصفحات يُحمَّل عند الحاجة: فصل الدرس الأول قبل عرضه، وبقية الفصول بعده في وقت الخمول */
+      var chs = D.loadContent ? D.contentChapters() : [];
+      if (!chs.length) { goTo(start, { force: true }); return; }
+      var cid = course() && course().id, firstCh = S.pages[start] && S.pages[start].chapterId;
+      var stillHere = function () { return course() && course().id === cid && S.pages === D.getPages(); };
+      (chs.indexOf(firstCh) >= 0 ? D.loadContent(firstCh) : Promise.resolve(false)).then(function () {
+        if (!stillHere()) return;
+        goTo(start, { force: true });
+        var rest = chs.filter(function (c) { return c !== firstCh; });
+        (function nextCh() {
+          if (!rest.length || !stillHere()) return;
+          var c = rest.shift();
+          var go = function () {
+            D.loadContent(c).then(function (ok) {
+              if (!stillHere()) return;
+              if (ok) { B.emit("content:ready", { chapterId: c }); if (!el.reader.hidden) renderReader(); }
+              nextCh();
+            });
+          };
+          if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 200);
+        })();
+      });
     }).catch(function (err) {
       if (err && err.stale) return;   /* تحميل أقدم أُلغي بتبديل المقرر */
       if (err && err.preparing) { showPreparing(err.course); return; }

@@ -298,6 +298,7 @@
     var course = activeCourse();
     if (inflight && !force && course && course.id === state.courseId) return inflight;
     state.loaded = false;
+    contentReq = {};
     var seq = ++loadSeq;
 
     if (course && course.preparing) {
@@ -534,6 +535,42 @@
       .slice(0, limit || 6);
   }
 
+  /* --------------------- محتوى الدروس متعدد الصفحات --------------------- */
+  /* ملف لكل فصل (course.book.content[chapterId]) فيه كتل الدروس (blocks) — يُحمَّل عند الحاجة فقط
+     ويُلحق بكائن الدرس الخام نفسه (page.lesson.blocks) الذي يستهلكه الكتاب والقارئ */
+  var contentReq = {};
+  function contentMap() {
+    var c = activeCourse();
+    return (c && c.book && c.book.content) || null;
+  }
+  function loadContent(chapterId) {
+    var urls = contentMap(), cid = state.courseId;
+    if (!urls || !urls[chapterId] || !state.loaded) return Promise.resolve(false);
+    var key = cid + "|" + chapterId;
+    if (contentReq[key]) return contentReq[key];
+    contentReq[key] = fetchJSON(urls[chapterId]).then(function (doc) {
+      if (state.courseId !== cid || !doc || !doc.lessons) return false;
+      var ch = null;
+      state.chapters.forEach(function (c) { if (c.id === chapterId) ch = c; });
+      if (!ch) return false;
+      var n = 0;
+      ch.lessons.forEach(function (raw) {
+        var e = doc.lessons[String(raw.id)];
+        if (e && Array.isArray(e.blocks) && e.blocks.length) { raw.blocks = e.blocks; n++; }
+      });
+      return n > 0;
+    }, function (err) {
+      delete contentReq[key];
+      state.errors.push({ file: urls[chapterId], message: String(err && err.message || err) });
+      return false;
+    });
+    return contentReq[key];
+  }
+  function contentChapters() {
+    var urls = contentMap();
+    return urls ? Object.keys(urls) : [];
+  }
+
   /* ------------------------------ الواجهة ------------------------------ */
 
   var api = {
@@ -551,6 +588,8 @@
       }
       return -1;
     },
+    loadContent: loadContent,
+    contentChapters: contentChapters,
     search: search,
     searchTerms: searchTerms,
     highlight: highlight,

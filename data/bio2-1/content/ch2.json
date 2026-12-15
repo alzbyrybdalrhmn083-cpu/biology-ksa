@@ -1,0 +1,435 @@
+{
+ "course": "bio2-1",
+ "chapter": "ch2",
+ "schema": "bio-blocks/2",
+ "source": "كتاب الطالب الأحياء ٢-١، طبعة 1448هـ",
+ "lessons": {
+  "2-1": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 36,
+     "number": "2-1",
+     "title": "الأسماك",
+     "titleEn": "Fishes",
+     "mainIdea": {
+      "text": "الأسماك فقاريات لها خصائص تسمح لها بالعيش والتكاثر في الماء.",
+      "sourcePage": 36
+     },
+     "objectives": [
+      {
+       "text": "تحدد خصائص الفقاريات التي تميزها عن اللافقاريات.",
+       "sourcePage": 36
+      },
+      {
+       "text": "تصف أهم الخصائص المشتركة بين طوائف الأسماك.",
+       "sourcePage": 36
+      },
+      {
+       "text": "تلخص تكيف خصائص الأسماك مع الحياة المائية.",
+       "sourcePage": 36
+      },
+      {
+       "text": "تقارن بين الخصائص المختلفة لطوائف الأسماك.",
+       "sourcePage": 36
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "الغضروف",
+       "termEn": "cartilage",
+       "definition": "مادة مرنة قاسية، تكون هياكل الفقاريات أو أجزاء منها.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "العرف العصبي",
+       "termEn": "neural crest",
+       "definition": "مجموعة من الخلايا تتكون من الطبقة الخارجية للجنين وتساهم في تكوين العديد من تراكيب الفقاريات.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "الزعنفة",
+       "termEn": "fin",
+       "definition": "تركيب يشبه المجذاف في السمكة أو بعض المخلوقات المائية الأخرى يستعمل للسباحة والاتزان والاندفاع.",
+       "sourcePage": 271,
+       "source": "glossary"
+      },
+      {
+       "term": "القشور",
+       "termEn": "scales",
+       "definition": "تراكيب صغيرة، منبسطة، تشبه الصفيحة توجد قريبة من سطح الجلد عند معظم الأسماك، يمكن أن تكون دائرية أو معينية أو لوحية أو مشطية الشكل.",
+       "sourcePage": 273,
+       "source": "glossary"
+      },
+      {
+       "term": "غطاء الخياشيم",
+       "termEn": "operculum",
+       "definition": "قطعة متحركة واقية تغطي خياشيم الأسماك، وتساعد على ضخ الماء الذي يدخل الفم، ويتحرك فوق الخياشيم.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "الأذين",
+       "termEn": "atrium",
+       "definition": "من الكلمة اللاتينية atrium، وتعني ممرا رئيسا، وفي اللغة العربية هو أحد التجويفين في القسم الأعلى من القلب.",
+       "sourcePage": 40,
+       "source": "margin"
+      },
+      {
+       "term": "البطين",
+       "termEn": "ventricle",
+       "definition": "حجرتا القلب السفليتان، تضخ إحداهما الدم من القلب إلى الرئتين، والأخرى من القلب إلى جميع أنحاء الجسم.",
+       "sourcePage": 267,
+       "source": "glossary"
+      },
+      {
+       "term": "الوحدة الأنبوبية الكلوية (النفرون)",
+       "termEn": "nephron",
+       "definition": "وحدة الترشيح في الكلية.",
+       "sourcePage": 275,
+       "source": "glossary"
+      },
+      {
+       "term": "جهاز الخط الجانبي",
+       "termEn": "lateral line system",
+       "definition": "مستقبلات حسية تمكن الأسماك من اكتشاف الاهتزازات أو الأمواج الصوتية في الماء.",
+       "sourcePage": 269,
+       "source": "glossary"
+      },
+      {
+       "term": "وضع البيض (التبويض)",
+       "termEn": "spawn",
+       "definition": "عملية تطلق فيها إناث الأسماك وذكورها أمشاجها بعضها بالقرب من بعض في الماء.",
+       "sourcePage": 275,
+       "source": "glossary"
+      },
+      {
+       "term": "مثانة العوم",
+       "termEn": "swim bladder",
+       "definition": "فراغ داخلي مملوء بغاز في الأسماك العظمية تسمح لها بتنظيم طفوها في الماء.",
+       "sourcePage": 274,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 36,
+     "model3d": ""
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "خصائص الفقاريات",
+     "sourcePage": 36,
+     "textEn": "Characteristics of Vertebrates"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 36,
+     "items": [
+      {
+       "text": "يحل العمود الفقري محل الحبل الظهري خلال النمو الجنيني.",
+       "sourcePage": 36
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "خصائص الأسماك",
+     "sourcePage": 37,
+     "textEn": "Characteristics of Fishes"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 37,
+     "items": [
+      {
+       "text": "لمعظمها فكوك وزعانف مزدوجة وقشور وخياشيم.",
+       "sourcePage": 37
+      },
+      {
+       "lead": "الخياشيم:",
+       "text": "يجري الدم عكس اتجاه الماء، فيستخلص 85% من الأكسجين المذاب تقريبا.",
+       "sourcePage": 40
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "طوائف الأسماك",
+     "sourcePage": 44,
+     "textEn": "Classes of fishes"
+    },
+    {
+     "type": "table",
+     "title": "طوائف الأسماك",
+     "headers": [
+      "الطائفة",
+      "مثال",
+      "صفة مميزة"
+     ],
+     "rows": [
+      [
+       "اللافكية",
+       "الجلكي",
+       "ليس لها قشور"
+      ],
+      [
+       "الغضروفية",
+       "القرش",
+       "هيكل من الغضروف"
+      ],
+      [
+       "العظمية",
+       "السلمون",
+       "شعاعية أو مجزأة الزعانف"
+      ]
+     ],
+     "sourcePage": 44
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "بيئة الأسماك",
+     "sourcePage": 47,
+     "textEn": "Ecology of Fishes"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 47,
+     "items": [
+      {
+       "text": "مؤشرات حيوية لصحة النظام البيئي المائي.",
+       "sourcePage": 47
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "لأجسام الأسماك تكيفات فريدة تمكنها من العيش بشكل كامل في الماء.",
+       "sourcePage": 48
+      },
+      {
+       "text": "للأسماك خصائص معينة مشتركة. لذا تصنف معا.",
+       "sourcePage": 48
+      },
+      {
+       "text": "تغير الموطن والتلوث قد يؤثران سلبا في جماعات الأسماك.",
+       "sourcePage": 48
+      }
+     ],
+     "sourcePage": 48
+    }
+   ]
+  },
+  "2-2": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 49,
+     "number": "2-2",
+     "title": "البرمائيات",
+     "titleEn": "Amphibians",
+     "mainIdea": {
+      "text": "لمعظم البرمائيات تكيفات تؤهلها للعيش جزءا من حياتها في الماء والجزء الآخر على اليابسة.",
+      "sourcePage": 49
+     },
+     "objectives": [
+      {
+       "text": "تحلل أنواع التكيفات التي كانت مهمة عندما انتقلت بعض المخلوقات الحية إلى اليابسة.",
+       "sourcePage": 49
+      },
+      {
+       "text": "تلخص خصائص البرمائيات.",
+       "sourcePage": 49
+      },
+      {
+       "text": "تفرق بين رتب البرمائيات.",
+       "sourcePage": 49
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "المجمع (المذرق)",
+       "termEn": "cloaca",
+       "definition": "الحجرة التي تستقبل فضلات الهضم، وفضلات البول، والبيوض أو الحيوانات المنوية قبل أن تغادر الجسم، يكون في البرمائيات.",
+       "sourcePage": 274,
+       "source": "glossary"
+      },
+      {
+       "term": "الغشاء الرامش",
+       "termEn": "nictitating membrane",
+       "definition": "جفن شفاف يتحرك على سطح العين، يحميها من الجفاف على اليابسة، ويحميها أيضا تحت الماء، ويوجد في البرمائيات.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "غشاء الطبلة",
+       "termEn": "ear drum",
+       "definition": "غشاء بيضوي الشكل، رقيق شبه شفاف، يفصل الأذن الوسطى عن الأذن الداخلية، ويسمى أيضا طبلة الأذن.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "متغيرة درجة الحرارة",
+       "termEn": "exothermic",
+       "definition": "حيوان لا يمكن أن ينظم درجة حرارة جسمه بوساطة عملياته الأيضية، ويحصل على حرارة جسمه من البيئة الخارجية.",
+       "sourcePage": 274,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 49,
+     "model3d": ""
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "الانتقال إلى اليابسة",
+     "sourcePage": 49,
+     "textEn": "The move to land"
+    },
+    {
+     "type": "table",
+     "title": "الجدول 2-1: التكيفات للعيش على اليابسة",
+     "headers": [
+      "الظرف",
+      "على اليابسة",
+      "تكيفات الفقاريات"
+     ],
+     "rows": [
+      [
+       "الطفو",
+       "طفو الهواء أقل 1000 مرة تقريبا",
+       "أطراف وعضلات وهياكل أقوى"
+      ],
+      [
+       "الأكسجين",
+       "متوافر أكثر 20 مرة على الأقل",
+       "الرئات"
+      ],
+      [
+       "الحرارة",
+       "تتغير أسرع",
+       "تكيفات سلوكية وفيزيائية"
+      ]
+     ],
+     "sourcePage": 49
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 50,
+     "items": [
+      {
+       "text": "الصوت ينتقل أسرع في الماء، وفي فقاريات اليابسة تخصصت الأذن.",
+       "sourcePage": 50
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "خصائص البرمائيات",
+     "sourcePage": 50,
+     "textEn": "Characteristics of Amphibians"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 50,
+     "items": [
+      {
+       "text": "لمعظمها أربع أرجل، وجلد رطب من دون قشور، ودورة دموية مزدوجة، ويرقات مائية.",
+       "sourcePage": 50
+      },
+      {
+       "lead": "التنفس والدورة الدموية:",
+       "text": "القلب ثلاث حجرات، والبطين غير مقسم.",
+       "sourcePage": 51
+      },
+      {
+       "lead": "التكاثر والنمو:",
+       "text": "إخصاب خارجي، وبيوض بلا قشور.",
+       "sourcePage": 53
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "تنوع البرمائيات",
+     "sourcePage": 53,
+     "textEn": "Amphibian Diversity"
+    },
+    {
+     "type": "table",
+     "title": "رتب البرمائيات",
+     "headers": [
+      "الرتبة",
+      "تضم"
+     ],
+     "rows": [
+      [
+       "عديمة الذيل Anura",
+       "الضفادع والعلاجيم، 4200 نوع"
+      ],
+      [
+       "الذيليات Caudata",
+       "السلمندرات، 400 نوع"
+      ],
+      [
+       "عديمة الأرجل Gymnophiona",
+       "عديمة الأطراف التي تشبه الديدان"
+      ]
+     ],
+     "sourcePage": 53
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "بيئة البرمائيات",
+     "sourcePage": 55,
+     "textEn": "Ecology of Amphibian"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 55,
+     "items": [
+      {
+       "text": "تتناقص جماعاتها عالميا لعوامل محلية وعالمية.",
+       "sourcePage": 55
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "يتطلب انتقال بعض المخلوقات الحية إلى اليابسة تكيفات متنوعة.",
+       "sourcePage": 56
+      },
+      {
+       "text": "لأجسام البرمائيات تكيفات فريدة مكنتها من العيش على اليابسة.",
+       "sourcePage": 56
+      },
+      {
+       "text": "تصنف البرمائيات إلى ثلاث رتب؛ اعتمادا على تراكيب متشابهة.",
+       "sourcePage": 56
+      }
+     ],
+     "sourcePage": 56
+    }
+   ]
+  }
+ }
+}

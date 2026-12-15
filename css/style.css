@@ -464,6 +464,27 @@ mark.ui-hl {
 .ui-qa-a { color: var(--ui-text); opacity: .95; }
 .ui-qa-a::before { content: "الحل: "; color: var(--ui-green); font-weight: 700; }
 
+/* القارئ للدروس متعددة الصفحات («أحياء ٢-١»): كتل الكتاب بترتيبها مع رقم صفحة كل كتلة */
+.ui-doc-blocks p { line-height: 1.9; }
+.ui-doc-blocks h3 { margin-block: 26px 10px; font-size: 1.2rem; }
+.ui-doc-blocks .ui-doc-h4 { margin-block: 18px 6px; font-size: 1.04rem; font-weight: 800; color: var(--ui-text); }
+.ui-doc-en { font-weight: 600; font-size: .82em; opacity: .78; margin-inline-start: 6px; }
+.ui-src { display: inline-block; margin-inline-start: 6px; padding: 0 7px; border-radius: 999px; font-size: .74rem; font-weight: 600; line-height: 1.6; vertical-align: middle; color: var(--ui-text); opacity: .72; border: 1px solid var(--ui-border); white-space: nowrap; }
+.ui-doc-card.ui-def { margin-block: 12px; border-inline-start: 5px solid var(--ui-green); }
+.ui-doc-card.ui-def h4 bdi { font-weight: 600; opacity: .8; margin-inline-start: 4px; }
+.ui-example { margin-block: 12px; }
+.ui-fig-note { margin: 12px 0; padding: 10px 14px; border-radius: 12px; border: 1px dashed var(--ui-border); font-size: .92rem; }
+.ui-fig-note b { color: var(--ui-green); }
+.ui-vocab { display: grid; gap: 8px; margin: 0; }
+.ui-vocab dt { font-weight: 800; color: var(--ui-green); }
+.ui-vocab dt bdi { font-weight: 600; opacity: .8; margin-inline-start: 4px; color: var(--ui-text); }
+.ui-vocab dd { margin: 0 0 6px; padding-block-end: 8px; border-block-end: 1px solid var(--ui-border); line-height: 1.85; }
+.ui-table th[scope="row"] { font-weight: 700; }
+.ui-table td ul, .ui-table th ul { margin: 0; padding-inline-start: 18px; }
+.ui-keypoints { margin-block-start: 26px; }
+.ui-bullets li { line-height: 1.85; }
+.ui-bullets li > b { color: var(--ui-green); }
+
 /* ---------- السبورة ---------- */
 .ui-draw-canvas {
   position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 40;

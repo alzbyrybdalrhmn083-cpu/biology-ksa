@@ -1,0 +1,529 @@
+{
+  "course": "bio2-1",
+  "chapter": "ch6",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء ٢-١، طبعة 1448هـ",
+  "lessons": {
+    "6-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 150,
+          "number": "6-1",
+          "title": "خلايا النبات وأنسجته",
+          "titleEn": "Plant Cells and Tissues",
+          "mainIdea": {
+            "text": "تتكون أنسجة النباتات من خلايا مختلفة.",
+            "sourcePage": 150
+          },
+          "objectives": [
+            {
+              "text": "تصف الأنواع الرئيسة لخلايا النبات.",
+              "sourcePage": 150
+            },
+            {
+              "text": "تحدد الأنواع الرئيسة لأنسجة النبات.",
+              "sourcePage": 150
+            },
+            {
+              "text": "تميز بين وظائف خلايا النبات وأنسجته.",
+              "sourcePage": 150
+            }
+          ],
+          "vocabulary": [
+            {
+              "term": "الخلية البرنشيمية",
+              "termEn": "parenchyma cells",
+              "definition": "خلايا نباتية كروية الشكل رقيقة الجدران.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلية الكولنشيمية",
+              "termEn": "collenchyma cells",
+              "definition": "خلايا نباتية طولية الشكل عادة، وتعطي النبات مرونة.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلية الإسكلرنشيمية",
+              "termEn": "sclerenchyma cells",
+              "definition": "خلايا نباتية تفتقر إلى السيتوبلازم والمكونات الحية.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "النسيج المولد (المرستيمي)",
+              "termEn": "meristem tissue",
+              "definition": "تكون مناطق تنقسم خلاياها بسرعة.",
+              "sourcePage": 274,
+              "source": "glossary"
+            },
+            {
+              "term": "الكامبيوم الوعائي",
+              "termEn": "vascular cambium",
+              "definition": "أسطوانة رقيقة من الأنسجة المرستيمية تنتج خلايا نقل جديدة.",
+              "sourcePage": 273,
+              "source": "glossary"
+            },
+            {
+              "term": "الكامبيوم الفليني",
+              "termEn": "cork cambium",
+              "definition": "نسيج مرستيمي يكون خلايا ذات جدران قاسية.",
+              "sourcePage": 273,
+              "source": "glossary"
+            },
+            {
+              "term": "البشرة",
+              "termEn": "epidermis",
+              "definition": "نسيج خارجي يشكل الغطاء الخارجي للنبات.",
+              "sourcePage": 267,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلية الحارسة",
+              "termEn": "guard cell",
+              "definition": "واحدة من الخلايا المزدوجة تعمل على فتح ثغور النباتات وإغلاقها.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "الخشب",
+              "termEn": "xylem",
+              "definition": "هو النسيج الوعائي الناقل للماء.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "الأوعية الخشبية",
+              "termEn": "vessel elements",
+              "definition": "نسيج نباتي وعائي ينقل الماء ⟦للمراجعة: ص ٢٦٧⟧.",
+              "sourcePage": 267,
+              "source": "glossary"
+            },
+            {
+              "term": "القصيبات",
+              "termEn": "tracheids",
+              "definition": "خلايا أسطوانية الشكل طويلة ذات أطراف مثقبة.",
+              "sourcePage": 156,
+              "source": "margin"
+            },
+            {
+              "term": "اللحاء",
+              "termEn": "phloem",
+              "definition": "نسيج نباتي وعائي يتكون من الأنابيب الغربالية والخلايا المرافقة.",
+              "sourcePage": 274,
+              "source": "glossary"
+            },
+            {
+              "term": "الأنابيب الغربالية",
+              "termEn": "tracheid element",
+              "definition": "خلايا في اللحاء تحوي السيتوبلازم وليس بها نوى ⟦للمراجعة: ص ٢٦٧⟧.",
+              "sourcePage": 267,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلايا المرافقة",
+              "termEn": "companion cells",
+              "definition": "خلية نباتية ذات نواة تزود أجزاء الأنابيب الغربالية بالطاقة.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "النسيج الأساسي",
+              "termEn": "ground tissue",
+              "definition": "نسيج نباتي يتكون من خلايا برنشيمية وكولنشيمية وإسكلرنشيمية.",
+              "sourcePage": 274,
+              "source": "glossary"
+            }
+          ]
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 150,
+          "model3d": ""
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "خلايا النبات",
+          "sourcePage": 150,
+          "textEn": "Plant Cells"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 150,
+          "items": [
+            {
+              "text": "يميزها جدار خلوي وفجوة مركزية كبيرة.",
+              "sourcePage": 150
+            },
+            {
+              "lead": "الخلايا البرنشيمية:",
+              "text": "التخزين والبناء الضوئي.",
+              "sourcePage": 150
+            },
+            {
+              "lead": "الخلايا الكولنشيمية:",
+              "text": "الدعامة والمرونة.",
+              "sourcePage": 151
+            },
+            {
+              "lead": "الخلايا الإسكلرنشيمية:",
+              "text": "الدعامة والنقل.",
+              "sourcePage": 152
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الأنسجة النباتية",
+          "sourcePage": 153,
+          "textEn": "Plant Tissues"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 153,
+          "items": [
+            {
+              "lead": "النسيج المولد:",
+              "text": "مناطق تنقسم خلاياها بسرعة.",
+              "sourcePage": 153
+            },
+            {
+              "lead": "الأنسجة المولدة القمية:",
+              "text": "تزيد طول النبات.",
+              "sourcePage": 153
+            },
+            {
+              "lead": "الأنسجة المولدة البينية:",
+              "text": "تزيد طول الساق.",
+              "sourcePage": 153
+            },
+            {
+              "lead": "الأنسجة المولدة الجانبية:",
+              "text": "تزيد القطر.",
+              "sourcePage": 153
+            },
+            {
+              "lead": "الأنسجة الخارجية:",
+              "text": "البشرة تفرز الكيوتكل.",
+              "sourcePage": 155
+            },
+            {
+              "lead": "الثغور:",
+              "text": "فتحات صغيرة لدخول الغازات.",
+              "sourcePage": 155
+            },
+            {
+              "lead": "الشعيرات:",
+              "text": "تحمي النبات وتحفظه باردا.",
+              "sourcePage": 155
+            },
+            {
+              "lead": "الشعيرات الجذرية:",
+              "text": "تزيد مساحة سطح الجذر.",
+              "sourcePage": 155
+            },
+            {
+              "lead": "الأنسجة الوعائية:",
+              "text": "الخشب واللحاء.",
+              "sourcePage": 156
+            },
+            {
+              "lead": "الخشب:",
+              "text": "ينقل الماء والأملاح المعدنية.",
+              "sourcePage": 156
+            },
+            {
+              "lead": "الأوعية الخشبية:",
+              "text": "أكثر كفاءة في النقل.",
+              "sourcePage": 156
+            },
+            {
+              "lead": "القصيبات:",
+              "text": "لها جدران طرفية، أقل كفاءة.",
+              "sourcePage": 156
+            },
+            {
+              "lead": "اللحاء:",
+              "text": "ينقل السكريات المذابة.",
+              "sourcePage": 156
+            },
+            {
+              "lead": "الأنسجة الأساسية:",
+              "text": "البناء الضوئي والخزن.",
+              "sourcePage": 157
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "title": "نقاط مهمة",
+          "points": [
+            {
+              "text": "يرتبط تركيب الخلية النباتية مع وظيفتها.",
+              "sourcePage": 157
+            },
+            {
+              "text": "يشكل الخشب واللحاء الأنسجة الوعائية.",
+              "sourcePage": 157
+            },
+            {
+              "text": "هناك أنواع عدة من الأنسجة النباتية، منها المرستيمية والخارجية والوعائية والأساسية.",
+              "sourcePage": 157
+            }
+          ],
+          "sourcePage": 157
+        }
+      ]
+    },
+    "6-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 158,
+          "number": "6-2",
+          "title": "هرمونات النباتات واستجاباتها",
+          "titleEn": "Plant Hormones and Responses",
+          "mainIdea": {
+            "text": "يمكن أن تؤثر الهرمونات في استجابات النبات لبيئته.",
+            "sourcePage": 158
+          },
+          "objectives": [
+            {
+              "text": "تحدد الأنواع الرئيسة لهرمونات النبات.",
+              "sourcePage": 158
+            },
+            {
+              "text": "تشرح كيف تؤثر الهرمونات في نمو النباتات.",
+              "sourcePage": 158
+            },
+            {
+              "text": "تصف وتحلل الأنواع المختلفة من استجابات النبات.",
+              "sourcePage": 158
+            }
+          ],
+          "vocabulary": [
+            {
+              "term": "الأكسين",
+              "termEn": "auxin",
+              "definition": "هرمون نباتي ينتقل في اتجاه واحد فقط، أي بعيدا عن الجانب الذي ينتج فيه ويسبب استطالة الخلايا.",
+              "sourcePage": 267,
+              "source": "glossary"
+            },
+            {
+              "term": "الجبريلين",
+              "termEn": "gibberellins",
+              "definition": "مجموعة هرمونات نباتية تنتقل بواسطة الأنسجة الوعائية، وتؤثر في نمو البذرة، وتنبه انقسام الخلايا، وتسبب استطالتها.",
+              "sourcePage": 269,
+              "source": "glossary"
+            },
+            {
+              "term": "الإثيلين",
+              "termEn": "ethylene",
+              "definition": "هرمون نباتي غازي يؤثر في نضج الثمار.",
+              "sourcePage": 267,
+              "source": "glossary"
+            },
+            {
+              "term": "السايتوكاينين",
+              "termEn": "cytokinins",
+              "definition": "هرمونات تحفز النمو، يتم إنتاجها في الخلايا السريعة الانقسام.",
+              "sourcePage": 271,
+              "source": "glossary"
+            },
+            {
+              "term": "استجابة الحركة",
+              "termEn": "nastic response",
+              "definition": "استجابة النبات التي تسبب الحركة بغض النظر عن اتجاه المنبه.",
+              "sourcePage": 267,
+              "source": "glossary"
+            },
+            {
+              "term": "الانتحاء",
+              "termEn": "tropism",
+              "definition": "استجابة النبات لمؤثرات خارجية في اتجاه محدد.",
+              "sourcePage": 267,
+              "source": "glossary"
+            }
+          ]
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 158,
+          "model3d": ""
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الهرمونات النباتية",
+          "sourcePage": 158,
+          "textEn": "Plant Hormones"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 158,
+          "items": [
+            {
+              "text": "مركبات عضوية تصنع في جزء وتؤثر في آخر.",
+              "sourcePage": 158
+            },
+            {
+              "text": "يكفي منها كمية ضئيلة لإحداث تغير.",
+              "sourcePage": 158
+            },
+            {
+              "text": "ترتبط بمستقبلات على الغشاء البلازمي.",
+              "sourcePage": 158
+            },
+            {
+              "lead": "الأكسين:",
+              "text": "أول هرمون نباتي اكتشف.",
+              "sourcePage": 158
+            },
+            {
+              "text": "ينتقل في اتجاه واحد، بعيدا عن مكان إنتاجه.",
+              "sourcePage": 158
+            },
+            {
+              "text": "ينبه استطالة الخلايا.",
+              "sourcePage": 158
+            },
+            {
+              "text": "التركيز الذي يشجع نمو الساق قد يثبط نمو الجذر.",
+              "sourcePage": 159
+            },
+            {
+              "text": "يسبب سيادة القمة النامية.",
+              "sourcePage": 159
+            },
+            {
+              "text": "يؤثر في تكوين الثمار، ويؤخر سقوطها.",
+              "sourcePage": 159
+            },
+            {
+              "lead": "الجبريلينات:",
+              "text": "استطالة الخلايا وانقسامها.",
+              "sourcePage": 159
+            },
+            {
+              "lead": "الإثيلين:",
+              "text": "الهرمون الغازي الوحيد المعروف.",
+              "sourcePage": 159
+            },
+            {
+              "text": "تأثيره الأساسي في الثمار في مرحلة النضج.",
+              "sourcePage": 160
+            },
+            {
+              "lead": "السايتوكاينينات:",
+              "text": "هرمونات تحفز النمو، وتشجع انقسام الخلايا.",
+              "sourcePage": 160
+            },
+            {
+              "text": "تضاف إلى الوسط الغذائي لزراعة الأنسجة.",
+              "sourcePage": 160
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "استجابات النبات",
+          "sourcePage": 161,
+          "textEn": "Plant Responses"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 161,
+          "items": [
+            {
+              "lead": "استجابة الحركة:",
+              "text": "ليست استجابة نمو.",
+              "sourcePage": 161
+            }
+          ]
+        },
+        {
+          "type": "example",
+          "text": "انطباق أوراق النبتة آكلة الحشرات.",
+          "sourcePage": 161
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 161,
+          "items": [
+            {
+              "lead": "استجابات النمو:",
+              "text": "النمو نحو المنبه انتحاء موجب.",
+              "sourcePage": 161
+            },
+            {
+              "text": "والنمو بعيدا عنه انتحاء سالب.",
+              "sourcePage": 161
+            },
+            {
+              "text": "الانتحاء الضوئي سببه التوزيع غير المتساوي للأكسين.",
+              "sourcePage": 161
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "انتحاء النباتات",
+          "headers": [
+            "الانتحاء",
+            "المنبه",
+            "الاستجابة"
+          ],
+          "rows": [
+            [
+              "الضوئي",
+              "الضوء",
+              "النمو نحو مصدر الضوء"
+            ],
+            [
+              "الأرضي",
+              "الجاذبية",
+              [
+                "موجب: نمو نحو الأسفل",
+                "سالب: نمو نحو الأعلى"
+              ]
+            ],
+            [
+              "اللمسي",
+              "ميكانيكي",
+              "نمو نحو نقطة التماس"
+            ]
+          ],
+          "sourcePage": 161
+        },
+        {
+          "type": "keyPoints",
+          "title": "نقاط مهمة",
+          "points": [
+            {
+              "text": "تنتج الهرمونات النباتية بكميات قليلة.",
+              "sourcePage": 162
+            },
+            {
+              "text": "قد تؤثر الهرمونات في انقسام الخلية، والنمو وتمايز الخلايا.",
+              "sourcePage": 162
+            },
+            {
+              "text": "استجابات الحركة لا تعتمد على اتجاه المنبه.",
+              "sourcePage": 162
+            },
+            {
+              "text": "الانتحاء هو استجابة للمنبهات من اتجاه محدد.",
+              "sourcePage": 162
+            }
+          ],
+          "sourcePage": 162
+        }
+      ]
+    }
+  }
+}
