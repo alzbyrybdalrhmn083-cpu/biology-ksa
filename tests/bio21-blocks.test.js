@@ -2,7 +2,9 @@
  * يتحقق من محتوى الدروس متعددة الصفحات في «أحياء ٢-١» (data/bio2-1/content) ومن محرك التقسيم (js/book3d/lesson-pager.js):
  * - مخطط الكتل: أنواع معروفة، ورقم صفحة (sourcePage) على كل كتلة وكل نقطة وكل مفردة، وضمن صفحات الدرس أو المسرد
  * - الافتتاحية أولاً و«نقاط مهمة» أخيراً، وترتيب الكتل يتبع ترتيب صفحات الكتاب
- * - كل درس صفحتان على الأقل، ولا تجاوز، ولا قطع لبطاقة أو صف جدول، والعنوان لا يبقى وحيداً أسفل الصفحة
+ * - كل درس من ٢ إلى ٤ صفحات بحجمي الهاتف والحاسوب (تخطيط مشترك)، بلا خروج عن منطقة المتن ولا تقاطع ولا سطر أعرض من حاويته
+ * - مجموع الفصلين ١ و٢ بين ١٢ و١٨ صفحة (تحذير فقط)
+ * - المقاسات تحقق حدود القراءة: متن ≥ 12px على هاتف 360px و≥ 14px على حاسوب 1366px، وتسميات ≥ 10.5px
  * - ألوان القالب تحقق WCAG AA
  * - «أحياء ١» لم يفعّل تعدد الصفحات */
 'use strict';
@@ -27,7 +29,7 @@ const bio1 = C.get('bio1'), bio21 = C.get('bio2-1');
 check('bio1 does not enable the pager', !(bio1.book && bio1.book.pager) && !(bio1.book && bio1.book.content));
 check('bio2-1 enables the pager with per-chapter content files', bio21.book.pager === true && Object.keys(bio21.book.content).join() === 'ch1,ch2');
 
-const TYPES = new Set(['opener', 'heading', 'paragraph', 'definitionCard', 'table', 'example', 'keyPoints', 'figureNote', 'modelSlot']);
+const TYPES = new Set(['opener', 'heading', 'bullets', 'definition', 'paragraph', 'table', 'example', 'keyPoints', 'modelSlot']);
 const LESSONS = ['1-1', '1-2', '2-1', '2-2'];
 const isPage = n => Number.isInteger(n) && n > 0;
 const lessonsById = {};
@@ -35,7 +37,7 @@ const lessonsById = {};
 Object.entries(bio21.book.content).forEach(([chId, file]) => {
   check(chId + ': content file exists', fs.existsSync(path.join(ROOT, file)), file);
   const doc = read(file), meta = read('data/bio2-1/' + chId + '.json');
-  check(chId + ': schema id and course', doc.schema === 'bio-blocks/1' && doc.course === 'bio2-1' && doc.chapter === chId);
+  check(chId + ': schema id and course', doc.schema === 'bio-blocks/2' && doc.course === 'bio2-1' && doc.chapter === chId);
   meta.lessons.forEach(L => {
     const e = doc.lessons[L.id];
     check(L.id + ': has blocks', e && Array.isArray(e.blocks) && e.blocks.length > 5);
@@ -54,8 +56,12 @@ Object.entries(bio21.book.content).forEach(([chId, file]) => {
     const vocabNames = (L.sections.find(s => s.heading === 'المفردات الجديدة') || { points: [] }).points;
     check(L.id + ': opener vocabulary matches the lesson vocabulary list, each with a definition and its page', op.vocabulary.length === vocabNames.length && op.vocabulary.every((v, i) => v.term === vocabNames[i] && v.definition && isPage(v.sourcePage) && (v.source === 'glossary' ? v.sourcePage >= 267 && v.sourcePage <= 275 : v.source === 'margin' && inLesson(v.sourcePage))));
     const kp = bl[bl.length - 1];
-    check(L.id + ': key points each carry a page', kp.points.length >= 3 && kp.points.every(p => p.text && inLesson(p.sourcePage)));
-    check(L.id + ': headings present in order', bl.filter(b => b.type === 'heading').length >= 5);
+    check(L.id + ': 3–6 key points, each with a page', kp.points.length >= 3 && kp.points.length <= 6 && kp.points.every(p => p.text && inLesson(p.sourcePage)));
+    check(L.id + ': section headings present', bl.filter(b => b.type === 'heading' && b.level === 1).length >= 2);
+    const bul = bl.filter(b => b.type === 'bullets');
+    check(L.id + ': every bullet carries its book page inside the lesson', bul.length && bul.every(b => b.items.length && b.items.every(it => it.text && inLesson(it.sourcePage))));
+    check(L.id + ': no long verbatim paragraphs', !bl.some(b => b.type === 'paragraph') && bul.every(b => b.items.every(it => ((it.lead || '') + it.text).length <= 140)));
+    check(L.id + ': definition blocks name a vocabulary term', bl.filter(b => b.type === 'definition').every(b => op.vocabulary.some(v => v.term === b.term)));
     bl.filter(b => b.type === 'table').forEach(t => check(L.id + ': table «' + t.title + '» rows match headers', t.rows.length && t.rows.every(r => r.length === t.headers.length)));
     const txt = JSON.stringify(bl);
     check(L.id + ': no tashkeel, PUA or review markers left', !/[ً-ْ-]/.test(txt) && txt.indexOf('⟦') < 0);
@@ -63,42 +69,64 @@ Object.entries(bio21.book.content).forEach(([chId, file]) => {
 });
 check('all four lessons have content', LESSONS.every(id => lessonsById[id]));
 
-/* -------- التقسيم بقياس تقريبي ثابت (المتصفح يقيس بالخط الحقيقي في ?debug=layout) -------- */
+/* -------- التقسيم: ٢–٤ صفحات لكل درس بحجمي الهاتف والحاسوب --------
+   المقياس هنا تقريبي (عرض حرف Cairo المتوسط لكل وزن، مقاس من المتصفح)؛ القياس بالخط الحقيقي في ?debug=layout.
+   التخطيط مشترك بوحدات الصفحة، والحجمان يختلفان في دقة الخامة فقط (1 للهاتف و1.5 للحاسوب). */
+const CAIRO = { 500: [0.46, 0.449], 600: [0.466, 0.451], 700: [0.5, 0.462], 800: [0.516, 0.466] };
 function fakeCtx() {
   let font = '500 31px x';
   return {
     set font(f) { font = f; }, get font() { return font; },
     direction: 'rtl', textBaseline: 'middle',
-    measureText(s) { const px = +(/(\d+)px/.exec(font) || [0, 30])[1]; const ar = (s.match(/[؀-ۿ]/g) || []).length; return { width: (ar * 0.52 + (s.length - ar) * 0.55) * px }; }
+    measureText(s) {
+      const m = /(\d+) (\d+(?:\.\d+)?)px/.exec(font) || [0, 500, 30], k = CAIRO[m[1]] || CAIRO[500], px = +m[2];
+      const ar = (s.match(/[؀-ۿ]/g) || []).length, other = s.replace(/[⁨⁩]/g, '').length - ar;
+      return { width: (ar * k[0] + other * k[1]) * px };
+    }
   };
 }
-const FONT = 'Cairo';
-[1, 1.8].forEach(sc => {
+const FONT = 'Cairo', PW = 1024, PH = 1320;
+const PROFILES = [{ name: 'phone', scale: 1 }, { name: 'laptop', scale: 1.5 }];
+const totals = {};
+PROFILES.forEach(pf => {
+  totals[pf.name] = 0;
+  const counts = [];
   LESSONS.forEach(id => {
     const bl = lessonsById[id]; if (!bl) return;
-    const res = LP.paginate(bl, fakeCtx(), { PW: 1024, PH: 1320, s: sc, FONT });
-    const a = LP.audit(bl, fakeCtx(), { PW: 1024, PH: 1320, s: sc, FONT });
-    check(id + ' @' + sc + ': at least 2 pages (' + res.leaves.length + ')', res.leaves.length >= 2);
-    check(id + ' @' + sc + ': zero overflow', a.issues.length === 0, JSON.stringify(a.issues[0]));
-    check(id + ' @' + sc + ': opener is on the first page and explanation starts on a new page',
-      res.leaves[0].items[0].u.kind === 'onum' && !res.leaves.some(l => l.blocks.indexOf(0) >= 0 && l.blocks.some(b => b > 1)));
-    const cards = res.leaves.flatMap(l => l.items).filter(it => it.u.kind === 'card' && it.u.variant === 'definitionCard');
-    check(id + ' @' + sc + ': definition cards are never split', cards.every(it => !it.u.split) && cards.length === bl.filter(b => b.type === 'definitionCard').length);
+    const res = LP.paginate(bl, fakeCtx(), { PW, PH, FONT });
+    const a = LP.audit(bl, fakeCtx(), { PW, PH, FONT, scale: pf.scale });
+    const n = res.leaves.length; totals[pf.name] += n; counts.push(id + ':' + n);
+    check(pf.name + ' ' + id + ': 2–4 pages (' + n + ')', n >= 2 && n <= 4);
+    check(pf.name + ' ' + id + ': nothing outside the text area, no overlap, no line wider than its box', a.issues.length === 0, JSON.stringify(a.issues[0]));
+    check(pf.name + ' ' + id + ': opener starts the first page', res.leaves[0].items[0].u.kind === 'onum');
     const orphanHeading = res.leaves.some(l => { const last = l.items[l.items.length - 1]; return last && last.u.kind === 'heading'; });
-    check(id + ' @' + sc + ': no heading left alone at the bottom of a page', !orphanHeading);
-    let lone = false;
-    res.leaves.forEach(l => { const its = l.items; const last = its[its.length - 1], first = its[0]; void first;
-      if (last && last.u.kind === 'line' && last.u.glue === 1 && its.filter(x => x.u.b === last.u.b).length === 1) lone = true; });
-    check(id + ' @' + sc + ': no single first line of a long paragraph at a page bottom', !lone);
-    res.leaves.forEach((l, li) => { if (li && l.items[0].u.kind === 'trow' && !l.items[0].u.header) lone = 'rowWithoutHeader'; });
-    check(id + ' @' + sc + ': a table continued on a new page repeats its header row', lone !== 'rowWithoutHeader');
+    check(pf.name + ' ' + id + ': no heading left alone at the bottom of a page', !orphanHeading);
+    let rowNoHead = false;
+    res.leaves.forEach((l, li) => { if (li && l.items[0].u.kind === 'trow' && !l.items[0].u.header) rowNoHead = true; });
+    check(pf.name + ' ' + id + ': a table continued on a new page repeats its header row', !rowNoHead);
+    const tags = res.leaves.flatMap(l => l.items).filter(it => it.u.kind === 'heading' && it.u.level === 1);
+    check(pf.name + ' ' + id + ': every section heading shows its page tag', tags.length && tags.every(it => /^ص \d+(–\d+)?$/.test(it.u.tag)));
   });
+  console.log('  ' + pf.name + ' pages: ' + counts.join(' ') + ' total ' + totals[pf.name]);
+  if (totals[pf.name] < 12 || totals[pf.name] > 18) console.warn('⚠ ' + pf.name + ': chapters 1–2 total ' + totals[pf.name] + ' is outside 12–18');
 });
+check('page counts are identical on phone and laptop (shared layout)', totals.phone === totals.laptop);
+
+/* -------- حدود القراءة (بكسل CSS) --------
+   الصفحة (1024 وحدة) تظهر بعرض 284px على هاتف 360px و394px على حاسوب 1366px في العرض الافتراضي (مقاس من المتصفح) */
+const T = LP.design(PW, PH), CSS = { phone: 284.4 / PW, laptop: 393.5 / PW };
+check('body ≥ 12px on a 360px phone (' + (T.body * CSS.phone).toFixed(1) + 'px)', T.body * CSS.phone >= 12);
+check('body ≥ 14px on a 1366px laptop (' + (T.body * CSS.laptop).toFixed(1) + 'px)', T.body * CSS.laptop >= 14);
+check('captions and page tags ≥ 10.5px on the phone (' + (T.caption * CSS.phone).toFixed(1) + 'px)', T.caption * CSS.phone >= 10.5);
+check('type scale: title ≤ 1.6×, section 1.25×, subheading 1.1×, card 0.92× of body', T.title <= T.body * 1.6 && T.h1 === Math.round(T.body * 1.25) && T.h2 === Math.round(T.body * 1.1) && T.card === Math.round(T.body * 0.92));
+check('spacing: block gap ≤ 0.6 line, above heading ≤ 0.9, below ≤ 0.3, padding ≤ 0.5', T.gapBlock <= T.lh * 0.6 && T.gapAboveH1 <= T.lh * 0.9 && T.gapBelowH1 <= T.lh * 0.3 && T.padV <= T.lh * 0.5 && T.padH <= T.lh * 0.5);
+const G = LP.geometry(PW, PH);
+check('margins: outer 5–7% of width, gutter larger; top/bottom bands 4–6% of height', (PW - G.RIGHT) / PW >= 0.05 && (PW - G.RIGHT) / PW <= 0.07 && G.LEFT > PW - G.RIGHT && G.hdrLine / PH >= 0.04 && G.hdrLine / PH <= 0.06 && (PH - G.footY) / PH >= 0.04 && (PH - G.footY) / PH <= 0.06);
 
 /* -------- الرموز اللاتينية معزولة اتجاهياً -------- */
 const tk = LP.tokens('الأطراف Tetrapod، كما nictitating membrane جفن 0.25–0.3 N، الشكل 2-15');
 check('Latin runs are isolated (FSI…PDI) and never split', tk.includes('⁨Tetrapod⁩،') && tk.includes('⁨nictitating membrane⁩') && tk.includes('⁨0.25–0.3 N⁩،') && tk.includes('2-15'));
-check('source line formats book and glossary pages', LP.sourceLabel([274, 12, 268], String) === 'المصدر: ص 12 · المسرد ص 268–274' && LP.sourceLabel([15, 16, 15], String) === 'المصدر: ص 15–16');
+check('page tag keeps book pages only and spans them', LP.pageTag([274, 12, 268], String) === 'ص 12' && LP.pageTag([15, 16, 14], String) === 'ص 14–16');
 
 /* -------- تباين الألوان (WCAG AA ≥ 4.5:1 للنص) -------- */
 function rgb(c) {
@@ -114,7 +142,7 @@ const papers = [P.paper0, P.paper1];
 const pairs = [];
 papers.forEach(pp => {
   ['ink', 'h1', 'h2', 'en', 'muted', 'running', 'footNum'].forEach(k => pairs.push([k + ' on paper', P[k], pp]));
-  [['cardBg', ['ink', 'cardHead', 'en']], ['exBg', ['ink', 'exHead']], ['figBg', ['ink', 'figHead']], ['kpBg', ['ink', 'kpHead']], ['vocBg', ['ink', 'cardHead', 'en', 'muted']], ['tdZebra', ['ink', 'h1']], ['tdBg', ['ink']]]
+  [['cardBg', ['ink', 'cardHead', 'en', 'h1']], ['exBg', ['ink', 'exHead']], ['kpBg', ['ink', 'kpHead']], ['tdZebra', ['ink', 'h1']], ['tdBg', ['ink', 'h1']]]
     .forEach(([bg, fgs]) => { const b = hex(over(P[bg], pp)); fgs.forEach(k => pairs.push([k + ' on ' + bg, P[k], b])); });
 });
 pairs.push(['table header text', P.thTxt, P.thBg]);
