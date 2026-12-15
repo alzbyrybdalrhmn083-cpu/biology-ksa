@@ -2978,8 +2978,8 @@ function initStage(root, BK) {
 
   /* ورق كريمي دافئ في الوضعين (أغمق قليلاً في الداكن، وليس أبيض ناصعاً أبداً) بحبر داكن عالي التباين */
   const fibreTile = grainCanvas(256, 31, 236, 60, 2600, 0.4, 1.6, 0.5);
-  function pagePalette() {
-    const dark = curTheme !== 'light';
+  function pagePalette(forceDark) {
+    const dark = forceDark || curTheme !== 'light';
     return {
       bg0: dark ? '#EFE6D0' : '#F7F0E1', bg1: dark ? '#E6DBC2' : '#EFE6D1', border: 'rgba(31,77,58,0.22)',
       spine0: 'rgba(60,44,22,0.22)', spine1: 'rgba(60,44,22,0)',
@@ -2993,8 +2993,8 @@ function initStage(root, BK) {
       leftTitle: '#2A2418', leftSub: '#1F4D3A', leftRing: 'rgba(31,77,58,0.16)', leftHint: 'rgba(42,36,24,0.66)'
     };
   }
-  function paperBase(x, side) {
-    const P = pagePalette();
+  function paperBase(x, side, forceDark) {
+    const P = pagePalette(forceDark);
     const g = x.createLinearGradient(0, 0, PW, PH); g.addColorStop(0, P.bg0); g.addColorStop(1, P.bg1); x.fillStyle = g; x.fillRect(0, 0, PW, PH);
     /* ألياف الورق: تفاوت سطوع ±٢٪ */
     x.save(); x.globalAlpha = 0.07; x.globalCompositeOperation = 'multiply'; x.fillStyle = x.createPattern(fibreTile, 'repeat'); x.fillRect(0, 0, PW, PH); x.restore();
@@ -3064,7 +3064,8 @@ function initStage(root, BK) {
   }
   function redrawPages() {
     typeDirty = false;
-    const old = rightTex; rightTex = (rightKind === 'divider' && dv.ch) ? makeDividerTexture(dv.ch) : makePageTexture(lastPageData); setRightMap(rightTex); if (old) old.dispose();
+    if (rightKind !== 'divider') rebuildPageData();
+    const old = rightTex; rightTex = (rightKind === 'divider' && dv.ch) ? makeDividerTexture(dv.ch) : pageTexFor(lastPageData); setRightMap(rightTex); if (old && old !== rightTex) release(old);
     if (dv.left && dv.ch) drawDividerLeft(dv.ch); else drawLeftPage(lastModelName);
     poke();
   }
@@ -3248,9 +3249,124 @@ function initStage(root, BK) {
     if (dv.left) { dv.left = false; drawLeftPage(lastModelName); }
     return was;
   }
-  function makePageTexture(data) { const cv = document.createElement('canvas'); cv.width = PW * RES; cv.height = PH * RES; if (data) drawLessonPage(cv, data); else drawWelcome(cv); return canvasTex(cv); }
+  function makePageTexture(data) { const cv = document.createElement('canvas'); cv.width = PW * RES; cv.height = PH * RES; if (data && data.pager) drawPagerPage(cv, data); else if (data) drawLessonPage(cv, data); else drawWelcome(cv); return canvasTex(cv); }
   function setRightMap(tex) { rightMat.map = tex; rightMat.emissiveMap = tex; rightMat.needsUpdate = true; }
   function setSheetFront(tex) { frontMat.map = tex; frontMat.emissiveMap = tex; frontMat.needsUpdate = true; }
+
+  /* ---------------------------------------------------------------
+   * دروس متعددة الصفحات (اختياري لكل مقرر: course.book.pager) — js/book3d/lesson-pager.js
+   * الدرس الذي له blocks يُقسم إلى «أوراق» تُعرض على صفحة القراءة اليمنى واحدة تلو الأخرى، والصفحة اليسرى
+   * تبقى خانة المجسم المحجوزة. ترقيم الصفحات عام للمقرر (إزاحة كل درس = مجموع أوراق ما قبله).
+   * «أحياء ١» لا يفعّل هذا الخيار: مساره (صفحة واحدة لكل درس، وإتلاف الخامة القديمة فوراً) كما هو تماماً.
+   * ------------------------------------------------------------- */
+  const LP = window.BioLessonPager || null;
+  const DEBUG = String((location.search.match(/[?&]debug=([\w,]+)/) || [])[1] || '').split(',');
+  const pagerOn = () => !!(LP && course && course.book && course.book.pager);
+  const hasBlocks = L => !!(L && Array.isArray(L.blocks) && L.blocks.length);
+  const LPS = { key: '', map: new Map(), offsets: [], counts: [], total: 0, fontsSeq: 0 };
+  let lastPayload = null;
+  const measureCv = document.createElement('canvas'); measureCv.width = measureCv.height = 4;
+  function pagerPages() { let st = null; try { st = BK.getState && BK.getState(); } catch (_) { } return (st && st.pages) || []; }
+  /* التخطيط مخزّن: يُعاد حسابه فقط عند تغيّر المقرر أو مقياس الخط (مقاس الصفحة الظاهر) أو اكتمال الخطوط أو وصول محتوى جديد */
+  function pagerLayout() {
+    if (!pagerOn()) return false;
+    const pages = pagerPages();
+    const key = (course && course.id) + '|' + TS.toFixed(3) + '|' + LPS.fontsSeq + '|' + pages.length + '|' + pages.filter(p => hasBlocks(p.lesson)).length;
+    if (key === LPS.key) return true;
+    LPS.key = key; LPS.map.clear(); LPS.offsets = []; LPS.counts = []; LPS.total = 0;
+    const x = measureCv.getContext('2d');
+    pages.forEach((p, i) => {
+      let n = 1;
+      if (hasBlocks(p.lesson)) { const res = LP.paginate(p.lesson.blocks, x, { PW: PW, PH: PH, s: TS, FONT: FONT }); LPS.map.set(String(p.lesson.id), res); n = res.leaves.length; }
+      LPS.offsets[i] = LPS.total; LPS.counts[i] = n; LPS.total += n;
+    });
+    texCache.purge();
+    return true;
+  }
+  const chapterShort = t => { t = cleanTxt(t || ''); const i = t.indexOf(':'); return i > 0 ? t.slice(0, i).trim() : t; };
+  function pagerData(payload, leafWanted) {
+    if (!payload || !hasBlocks(payload.lesson) || !pagerLayout()) return null;
+    const L = payload.lesson, res = LPS.map.get(String(L.id)); if (!res || !res.leaves.length) return null;
+    const n = res.leaves.length, li = leafWanted === 'last' ? n - 1 : clamp(leafWanted | 0, 0, n - 1), idx = payload.pageIndex || 0;
+    return {
+      pager: true, lessonId: String(L.id), leaf: li, leaves: n, res: res, anchor: res.leaves[li].blocks[0], pageIndex: idx,
+      pageNo: (LPS.offsets[idx] || 0) + li + 1, total: LPS.total, key: LPS.key + '|' + L.id + '|' + li,
+      header: { lesson: cleanTxt(L.title || ''), chapter: chapterShort(payload.chapterTitle) }
+    };
+  }
+  /* إعادة بناء بيانات الصفحة المعروضة بعد إعادة التخطيط: تبقى القارئة عند الكتلة نفسها (لا عند رقم الورقة) */
+  function rebuildPageData() {
+    if (!pagerOn() || !lastPayload || !lastPageData) return;
+    pagerLayout();
+    const d = lastPageData; let nd = null;
+    if (d.pager) {
+      const res = LPS.map.get(d.lessonId); let li = 0;
+      if (res) { li = res.leaves.findIndex(l => l.blocks.indexOf(d.anchor) >= 0); if (li < 0) li = Math.min(d.leaf, res.leaves.length - 1); }
+      nd = pagerData(lastPayload, li);
+    } else if (hasBlocks(lastPayload.lesson)) nd = pagerData(lastPayload, 0);
+    else { d.page = LPS.offsets[lastPayload.pageIndex || 0] || 0; d.total = LPS.total; nd = d; }
+    if (nd) { lastPageData = nd; emitLeaf(nd); }
+  }
+  function emitLeaf(d) {
+    if (!pagerOn() || !lastPayload) return;
+    const idx = lastPayload.pageIndex || 0;
+    emit('book:leaf', { pageIndex: idx, lessonId: lastPayload.lesson && String(lastPayload.lesson.id), leaf: d && d.pager ? d.leaf : 0, leaves: d && d.pager ? d.leaves : 1, pageNo: d && d.pager ? d.pageNo : (LPS.offsets[idx] || 0) + 1, total: LPS.total, anchor: d && d.pager ? d.anchor : 0 });
+  }
+  function drawPagerPage(cv, d) {
+    const x = cv.getContext('2d');
+    x.setTransform(cv.width / PW, 0, 0, cv.height / PH, 0, 0); x.clearRect(0, 0, PW, PH);
+    paperBase(x, 'right', true);   /* قالب الكتاب الداكن مقفل: الورق الكريمي نفسه في السمتين */
+    const G = LP.geometry(PW, PH, TS), S = LP.styles(TS, FONT);
+    LP.drawLeaf(x, d.res.leaves[d.leaf], { G: G, S: S, P: LP.palette(), FONT: FONT, digits: toArabicDigits, header: d.header, footer: { pageNo: d.pageNo, total: d.total } });
+  }
+  /* نافذة خامات الصفحات (LRU): الصفحة الحالية وجاراتها فقط، بحد أدنى على الجوال. الخامة المطرودة تُتلف
+     ويُصفَّر مقاس لوحتها (width/height = 0) لتحرير ذاكرتها فوراً. الخامات المعروضة أو المستعملة في تقليب جارٍ محمية. */
+  const texCache = (function () {
+    const cap = (coarsePtr || Math.min(window.innerWidth, window.innerHeight) < 600) ? 5 : 7;
+    const byKey = new Map(), keyOf = new Map();
+    const pinned = t => t === rightTex || t === flip.finalTex || t === flip.oldTex || frontMat.map === t;
+    function kill(t) { const cv = t.image; t.dispose(); if (cv && cv.getContext) { cv.width = 0; cv.height = 0; } }
+    function trim() { if (byKey.size <= cap) return; for (const [k, t] of byKey) { if (byKey.size <= cap) break; if (pinned(t)) continue; byKey.delete(k); keyOf.delete(t); kill(t); } }
+    return {
+      cap: cap, size: () => byKey.size, has: t => keyOf.has(t), peek: k => byKey.has(k),
+      get(k, make) { let t = byKey.get(k); if (t) { byKey.delete(k); byKey.set(k, t); return t; } t = make(); byKey.set(k, t); keyOf.set(t, k); trim(); return t; },
+      trim: trim,
+      purge(all) { for (const [k, t] of Array.from(byKey)) { if (!all && pinned(t)) continue; byKey.delete(k); keyOf.delete(t); kill(t); } }
+    };
+  })();
+  function pageTexFor(d) { return (d && d.pager) ? texCache.get(d.key, () => makePageTexture(d)) : makePageTexture(d); }
+  /* بديل dispose المباشر: خامة من النافذة تبقى فيها (تُطرد لاحقاً بالترتيب)، وغيرها يُتلف فوراً كما كان */
+  function release(t) { if (!t) return; if (texCache.has(t)) texCache.trim(); else t.dispose(); }
+  /* توليد الصفحات المجاورة مسبقاً في أوقات الخمول (صفحة واحدة لكل دفعة) ورفعها للـ GPU قبل الحاجة إليها */
+  const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 700 }) : setTimeout(fn, 80));
+  let prefetchJobs = [], prefetchBusy = false;
+  function schedulePrefetch() {
+    if (!pagerOn() || !lastPageData || !lastPayload) return;
+    const jobs = [], d = lastPageData, pages = pagerPages(), idx = lastPayload.pageIndex || 0;
+    const add = (payload, leaf) => { const nd = pagerData(payload, leaf); if (nd && !texCache.peek(nd.key)) jobs.push(nd); };
+    const pl = i => pages[i] ? { lesson: pages[i].lesson, chapterTitle: pages[i].chapterTitle, pageIndex: i } : null;
+    if (d.pager && d.leaf + 1 < d.leaves) add(lastPayload, d.leaf + 1); else if (pl(idx + 1)) add(pl(idx + 1), 0);
+    if (d.pager && d.leaf > 0) add(lastPayload, d.leaf - 1); else if (pl(idx - 1)) add(pl(idx - 1), 'last');
+    prefetchJobs = jobs.slice(0, Math.max(0, texCache.cap - 3));
+    if (!prefetchBusy && prefetchJobs.length) { prefetchBusy = true; idle(runPrefetch); }
+  }
+  function runPrefetch() {
+    if (destroyed || !prefetchJobs.length) { prefetchBusy = false; return; }
+    if (flip.active || dv.active || peek.active) { setTimeout(() => idle(runPrefetch), 240); return; }
+    const d = prefetchJobs.shift();
+    if (d.key.indexOf(LPS.key + '|') === 0 && !texCache.peek(d.key)) { const t = texCache.get(d.key, () => makePageTexture(d)); if (renderer.initTexture) renderer.initTexture(t); }
+    if (prefetchJobs.length) idle(runPrefetch); else prefetchBusy = false;
+  }
+  /* فحص التطوير ?debug=layout: يقسم كل دروس المقرر عند مقاييس خط الهاتف والمكتب ويعدّ أي تجاوز (يجب أن يكون صفراً) */
+  function layoutAudit(scales) {
+    const pages = pagerPages().filter(p => hasBlocks(p.lesson)), x = measureCv.getContext('2d'), out = [];
+    (scales || [1, 1.25, 1.5, 1.8]).forEach(sc => pages.forEach(p => {
+      const a = LP.audit(p.lesson.blocks, x, { PW: PW, PH: PH, s: sc, FONT: FONT });
+      out.push({ lesson: String(p.lesson.id), scale: sc, leaves: a.leaves, issues: a.issues.length, splits: a.splits, first: a.issues[0] || null });
+    }));
+    return out;
+  }
+
   rightTex.dispose(); rightTex = makePageTexture(null); setRightMap(rightTex); drawLeftPage('');
 
   /* مرساة المجسم: يقف مباشرة على الورقة اليسرى (بلا منصة) مع ظل تلامس وظل اتجاهي حقيقي */
@@ -3579,13 +3695,15 @@ function initStage(root, BK) {
   let pageSeq = 0, themeDirty = false, pendingStack = null;
   const invEase = e => e < 0.5 ? Math.cbrt(e / 4) : 1 - Math.cbrt(2 * (1 - e)) / 2;
   function poseFlip(e, d, amp) { poseSheet(d > 0 ? PI * e : PI * (1 - e), d > 0 ? -1 : 1, e, amp); }
-  function landNext() { if (flip.dir < 0 && flip.finalTex && rightTex !== flip.finalTex) { const old = rightTex; rightTex = flip.finalTex; setRightMap(rightTex); if (old) old.dispose(); } }
+  function landNext() { if (flip.dir < 0 && flip.finalTex && rightTex !== flip.finalTex) { const old = rightTex; rightTex = flip.finalTex; setRightMap(rightTex); if (old) release(old); } }
   function finishFlip() {
     if (!flip.active) return;
     if (flip.onMid) { const f = flip.onMid; flip.onMid = null; f(); }
     flip.active = false; sheet.visible = false;
-    if (flip.dir < 0) landNext(); else if (flip.oldTex && flip.oldTex !== rightTex) flip.oldTex.dispose();
+    const oldT = flip.dir < 0 ? null : flip.oldTex;
+    if (flip.dir < 0) landNext();
     frontMat.opacity = 1; backMat.opacity = 1; sheetVigMat.opacity = vigK; flip.finalTex = null; flip.oldTex = null;
+    if (oldT && oldT !== rightTex) release(oldT);
     if (pendingStack) { hL = pendingStack[0]; hR = pendingStack[1]; pendingStack = null; applyStack(true); }
     if (themeDirty || typeDirty) { themeDirty = false; if (!dv.active) redrawPages(); else typeDirty = true; }
     poke();
@@ -3611,12 +3729,12 @@ function initStage(root, BK) {
   }
   function turnTo(data, dir, texOverride, onMid) {
     finishFlip();
-    const tex = texOverride || makePageTexture(data);
+    const tex = texOverride || pageTexFor(data);
     rightKind = texOverride ? 'divider' : 'lesson';
     const fromPeek = peek.active && !!dir && isFinite(dir) && ((dir > 0) === (peek.dir > 0));
     const e0 = fromPeek ? clamp(peek.p, 0, 0.95) : 0, a0 = fromPeek ? peek.amp : 0;
     clearPeek(); if (!fromPeek) lead.w = 1;
-    if (!dir || !isFinite(dir) || dir === 0) { const old = rightTex; rightTex = tex; setRightMap(tex); if (old) old.dispose(); if (onMid) onMid(); return; }
+    if (!dir || !isFinite(dir) || dir === 0) { const old = rightTex; rightTex = tex; setRightMap(tex); if (old && old !== tex) release(old); if (onMid) onMid(); return; }
     flip.onMid = onMid || null;
     flip.dir = dir > 0 ? -1 : 1; flip.t = e0 > 0 ? invEase(e0) : 0; flip.active = true; sheet.visible = true; flip.finalTex = tex;
     if (flip.dir > 0) { flip.oldTex = rightTex; setSheetFront(flip.oldTex); rightTex = tex; setRightMap(tex); }
@@ -4015,10 +4133,16 @@ function initStage(root, BK) {
   }
   sub('lesson:change', payload => {
     payload = payload || {};
-    const data = lessonData(payload), seq = ++pageSeq; lastPageData = data;
+    lastPayload = payload;
+    let data = lessonData(payload); const seq = ++pageSeq;
+    /* مقرر بصفحات متعددة: الدرس ذو الكتل يُعرض ورقةً ورقة (leaf: 0 = الافتتاحية، 'last' = آخر ورقة عند الرجوع) */
+    const pd = pagerData(payload, payload.leaf);
+    if (pd) data = pd; else if (pagerLayout()) { data.page = LPS.offsets[payload.pageIndex || 0] || 0; data.total = LPS.total; }
+    lastPageData = data;
     const lessonId = (payload.lesson && (payload.lesson.id || payload.lesson.title)) + '|' + payload.pageIndex;
     const chapter = String(payload.chapterTitle || data.chapter || '');
-    const stk = stackFor(payload.pageIndex || 0, payload.totalPages || 1);
+    const stk = pd ? stackFor(pd.pageNo - 1, pd.total) : stackFor(payload.pageIndex || 0, payload.totalPages || 1);
+    emitLeaf(data);
     const chapterChanged = lastChapter !== null && chapter !== lastChapter; lastChapter = chapter;
     const dir = firstPage ? 0 : (payload.dir || 0);
     const same = lastLessonKey === lessonId; lastLessonKey = lessonId;
@@ -4041,7 +4165,37 @@ function initStage(root, BK) {
     else turnTo(data, same ? 0 : dir);
     if (flip.active) pendingStack = stk; else { hL = stk[0]; hR = stk[1]; applyStack(true); }
     syncModels(payload);
+    schedulePrefetch();
     void seq;
+  });
+  /* التنقل داخل الدرس: الورقة التالية/السابقة (book:leaf-step) أو ورقة محددة (book:leaf-goto، مثل العودة للافتتاحية) */
+  function goLeaf(target) {
+    const d0 = lastPageData; if (!d0 || !d0.pager || !lastPayload) return;
+    const li = clamp(target, 0, d0.leaves - 1); if (li === d0.leaf) return;
+    const data = pagerData(lastPayload, li); if (!data) return;
+    const dirv = li > d0.leaf ? 1 : -1;
+    lastPageData = data; poke();
+    if (insp && insp.on) insp.exit(true);
+    abortDivider();
+    const stk = stackFor(data.pageNo - 1, data.total);
+    if (bk.mode === 'closing') { bk.pending = () => turnTo(data, 0); }
+    else if (bk.mode !== 'open') turnTo(data, 0);
+    else if (reduceMotion) crossfade(() => turnTo(data, 0));
+    else turnTo(data, dirv);
+    if (flip.active) pendingStack = stk; else { hL = stk[0]; hR = stk[1]; applyStack(true); }
+    emitLeaf(data);
+    schedulePrefetch();
+  }
+  sub('book:leaf-step', p => { const d0 = lastPageData; if (d0 && d0.pager) goLeaf(d0.leaf + ((p && p.dir) > 0 ? 1 : -1)); });
+  sub('book:leaf-goto', p => goLeaf(p && p.leaf === 'last' ? 1e9 : ((p && p.leaf) | 0)));
+  /* وصل محتوى فصل جديد (كتل الدروس): يعاد التخطيط والترقيم، وتُحدَّث الصفحة المعروضة دون تقليب */
+  sub('content:ready', () => {
+    if (!pagerOn()) return;
+    LPS.key = '';
+    if (!lastPayload) return;
+    if (DEBUG.indexOf('layout') >= 0) setTimeout(runLayoutDebug, 400);
+    if (flip.active || dv.active) { typeDirty = true; return; }
+    redrawPages(); schedulePrefetch();
   });
   /* تبديل المقرر: غلاف وكعب وألوان المقرر الجديد (مع إتلاف خرائط السابق)، وأول درس منه يُعرض دون تقليب أو فاصل */
   sub('course:change', p => {
@@ -4053,7 +4207,8 @@ function initStage(root, BK) {
     swapCoverMaps(coverMat, false); swapCoverMaps(spineMat, true);
     drawHeadband(); headTex.needsUpdate = true; headMat.sheen.setHex(cov.headbandSheen);
     spineFill.material.color.setHex(cov.spineLining); leather.color.setHex(cov.leatherTint[curTheme]);
-    firstPage = true; lastLessonKey = null; lastChapter = null; lastPageData = null;
+    firstPage = true; lastLessonKey = null; lastChapter = null; lastPageData = null; lastPayload = null; LPS.key = ''; prefetchJobs = [];
+    texCache.purge();
     mountModels('');   /* لا يبقى مجسم المقرر السابق (يُتلف) */
     if (!flip.active) redrawPages(); else themeDirty = true;
     poke();
@@ -4085,7 +4240,7 @@ function initStage(root, BK) {
   /* إغلاق الكتاب وفتحه (زر «إغلاق الكتاب» يظهر مكان «السابق» في الصفحة الأولى فقط) */
   sub('book:command', payload => {
     const a = payload && payload.action; poke();
-    if (a === 'close') { if (curPage === 0) closeBook(); }
+    if (a === 'close') { if (curPage === 0 && !(lastPageData && lastPageData.pager && lastPageData.leaf > 0)) closeBook(); }
     else if (a === 'open') { if (bk.mode === 'waiting') startOpening(); }
   });
   sub('stage:snapshot', payload => {
@@ -4099,6 +4254,21 @@ function initStage(root, BK) {
   sub('theme:change', payload => applyTheme((payload && payload.theme) || themeOf(), false));
   sub('audio:mute', payload => setMuted(payload && typeof payload.muted === 'boolean' ? payload.muted : !sfx.muted));
 
+  /* صفحات المقرر متعدد الصفحات تُقاس بالخط الحقيقي: نحمّل كل وزن مستعمل صراحةً ثم يعاد التخطيط مرة واحدة */
+  if (LP && document.fonts && document.fonts.load) {
+    Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(w + ' 32px Cairo', 'أبجد Abc 123').catch(() => null))).then(() => {
+      if (destroyed) return;
+      LPS.fontsSeq++;
+      if (pagerOn() && lastPayload) { if (flip.active || dv.active) typeDirty = true; else redrawPages(); }
+      if (DEBUG.indexOf('layout') >= 0 && pagerOn()) setTimeout(runLayoutDebug, 400);
+    });
+  }
+  function runLayoutDebug() {
+    const res = layoutAudit(); window.__bioLayoutAudit = res;
+    const bad = res.filter(r => r.issues);
+    console.info('[layout] ' + res.length + ' lesson×scale checks, overflow issues: ' + bad.reduce((a, r) => a + r.issues, 0) + ', oversized splits: ' + res.reduce((a, r) => a + r.splits, 0));
+    if (bad.length) console.table(bad.map(r => ({ lesson: r.lesson, scale: r.scale, issues: r.issues, first: JSON.stringify(r.first) })));
+  }
   /* الخط العربي: لا نعتمد على رسم أولي بخط بديل — نعيد رسم كل خامات النص حين يكتمل تحميل الخط */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
     if (destroyed) return;
@@ -4112,7 +4282,7 @@ function initStage(root, BK) {
    * ------------------------------------------------------------- */
   let bgSys = null;
   const clock = new THREE.Clock(); let rotV = 0, raf = 0, destroyed = false, coveredFor = 0, portalEl = null, introDone = false, introAge = 99, calmK = 1;
-  let sceneBusy = true, refitAcc = 0, idleFrames = 0, lastBookMode = '';
+  let sceneBusy = true, refitAcc = 0, idleFrames = 0, lastBookMode = '', coverPurged = false;
   const drawMain = () => { if (bgSys) bgSys.render(); else renderer.render(scene, camera); };
   /* الأداء: لا رسم أثناء تغطية البوابة الرئيسية للمسرح بالكامل */
   function stageCovered() {
@@ -4131,7 +4301,7 @@ function initStage(root, BK) {
     if (document.hidden) { raf = 0; return; }
     raf = requestAnimationFrame(frame);
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (stageCovered()) { coveredFor += dt; if (coveredFor > 0.6) return; } else coveredFor = 0;
+    if (stageCovered()) { coveredFor += dt; if (coveredFor > 0.6) { if (!coverPurged) { coverPurged = true; prefetchJobs = []; texCache.purge(); } return; } } else { coveredFor = 0; coverPurged = false; }
     /* المساحة الحرة قد تتغير دون تغيير المقاس (تصغير اللوحة/إخفاؤها/وضع العرض): فحص خفيف ~٣ مرات في الثانية */
     refitAcc += dt; if (refitAcc > 0.33) { refitAcc = 0; refit(false); }
     /* الرسم عند الطلب: فقط حين تكون «خلفية الفصل الحية» متوقفة (أو غير متاحة) والمشهد ساكن منذ ١٫٥ ث.
@@ -4232,6 +4402,14 @@ function initStage(root, BK) {
     onPartTap: obj => { const o = partOf(obj); if (o) { const k = o.userData.key; setActivePart(state.activePart === k ? 'all' : k); emit('model:part-click', { key: k, activePart: state.activePart }); } }
   }) : { on: false, active: false, k: 0, animating: () => false, enter() { }, exit() { }, update: () => false, render: f => f(), syncHud() { }, down: () => false, move: () => false, up: () => false, wheel: () => false, dispose() { } };
 
+  /* عدّاد الذاكرة للتطوير ?debug=mem: خامات/هندسات الـ GPU ونافذة الصفحات */
+  let memEl = null, memTimer = 0;
+  if (DEBUG.indexOf('mem') >= 0) {
+    memEl = document.createElement('div');
+    memEl.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,0.72);color:#9fe8c4;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;direction:ltr;pointer-events:none;white-space:pre';
+    document.body.appendChild(memEl);
+    memTimer = setInterval(() => { const m = renderer.info.memory, d = lastPageData; memEl.textContent = 'textures ' + m.textures + '  geometries ' + m.geometries + '\npage cache ' + texCache.size() + '/' + texCache.cap + '  TS ' + TS.toFixed(2) + '  RES ' + RES + (d && d.pager ? '\nleaf ' + (d.leaf + 1) + '/' + d.leaves + '  page ' + d.pageNo + '/' + d.total : ''); }, 500);
+  }
   resize();
   frame();
   window.BioStage3D.destroy = function () {
@@ -4241,6 +4419,7 @@ function initStage(root, BK) {
     if (themeObs) themeObs.disconnect(); sfxDetach(); if (peek.timer) clearTimeout(peek.timer);
     if (sfx.ctx && sfx.ctx.close) { try { sfx.ctx.close(); } catch (_) { } }
     disposeModel(state.model);
+    texCache.purge(true); if (memEl && memEl.parentNode) { clearInterval(memTimer); memEl.parentNode.removeChild(memEl); }
     /* منع تسرّب الذاكرة: إتلاف كل الهندسات والخامات والخرائط في المشهد */
     const seen = new Set();
     scene.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); }
@@ -4254,7 +4433,9 @@ function initStage(root, BK) {
   window.BioStage3D.inspect = { enter: () => insp.enter(), exit: () => insp.exit(), isOn: () => insp.on };
   window.BioStage3D.book = { close: closeBook, open: () => { if (bk.mode === 'waiting') startOpening(); }, mode: () => bk.mode };
   /* قياسات للتحقق (حجم المتن الظاهر بالبكسل، الميل، دقة الخامة، عدادات GPU) */
-  window.BioStage3D.metrics = () => Object.assign({}, metrics, { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, idleFrames: idleFrames, labels: callouts.length, labelMode: state.model ? state.model.reg.labelMode : '' });
+  window.BioStage3D.metrics = () => Object.assign({}, metrics, { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, calls: renderer.info.render.calls, idleFrames: idleFrames, labels: callouts.length, labelMode: state.model ? state.model.reg.labelMode : '',
+    pageCache: texCache.size(), pageCacheCap: texCache.cap, pager: lastPageData && lastPageData.pager ? { lesson: lastPageData.lessonId, leaf: lastPageData.leaf, leaves: lastPageData.leaves, pageNo: lastPageData.pageNo, total: lastPageData.total } : null });
+  window.BioStage3D.layoutAudit = scales => layoutAudit(scales);
   window.BioStage3D.debug = { callouts: () => callouts.map(c => ({ key: c.key, sx: c.sx, sy: c.sy, x: c.dx, y: c.dy, w: c.w, h: c.h, side: c.side, occ: c.occ })), split: () => coSplit, freeRect: () => freeRect, dv: () => ({ active: dv.active, phase: dv.phase, left: dv.left }), flip: () => flip.active };
   window.BioStage3D.sound = { setMuted: setMuted, toggleMute: () => setMuted(!sfx.muted), isMuted: () => sfx.muted };
 }
