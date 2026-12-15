@@ -1,0 +1,738 @@
+{
+ "course": "bio2-1",
+ "chapter": "ch9",
+ "schema": "bio-blocks/2",
+ "source": "كتاب الطالب الأحياء ٢-١، طبعة 1448هـ",
+ "lessons": {
+  "9-1": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 236,
+     "number": "9-1",
+     "title": "كيف تحصل المخلوقات الحية على الطاقة؟",
+     "titleEn": "How Organisms Obtain Energy?",
+     "mainIdea": {
+      "text": "تستخدم جميع المخلوقات الحية الطاقة للقيام بوظائفها الحيوية.",
+      "sourcePage": 236
+     },
+     "objectives": [
+      {
+       "text": "تلخص قانوني الديناميكا الحرارية.",
+       "sourcePage": 236
+      },
+      {
+       "text": "تقارن بين المخلوقات ذاتية التغذي وغير ذاتية التغذي.",
+       "sourcePage": 236
+      },
+      {
+       "text": "تصف آلية عمل جزيء الطاقة ATP في الخلية.",
+       "sourcePage": 236
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "الطاقة",
+       "termEn": "energy",
+       "definition": "المقدرة على أداء شغل.",
+       "sourcePage": 271,
+       "source": "glossary"
+      },
+      {
+       "term": "الديناميكا الحرارية",
+       "termEn": "thermodynamics",
+       "definition": "دراسة تدفق الطاقة وتحولها في الكون.",
+       "sourcePage": 270,
+       "source": "glossary"
+      },
+      {
+       "term": "عملية الأيض",
+       "termEn": "metabolism",
+       "definition": "جميع التفاعلات الكيميائية التي تحدث داخل جسم المخلوق الحي.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "التنفس الخلوي",
+       "termEn": "cellular respiration",
+       "definition": "مسار هدم، يتم فيه تحليل الجزيئات العضوية لإطلاق الطاقة اللازمة للخلية.",
+       "sourcePage": 268,
+       "source": "glossary"
+      },
+      {
+       "term": "أدينوسين ثلاثي الفوسفات ATP",
+       "termEn": "adenosine triphosphate",
+       "definition": "جزيء حيوي يزود خلايا الجسم بالطاقة الكيميائية.",
+       "sourcePage": 271,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 236,
+     "model3d": ""
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "تحولات الطاقة",
+     "sourcePage": 236,
+     "textEn": "Energy Transformations"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 236,
+     "items": [
+      {
+       "lead": "قوانين الديناميكا الحرارية:",
+       "text": "الأول حفظ الطاقة.",
+       "sourcePage": 236
+      },
+      {
+       "text": "الثاني: فقدان في الطاقة عند تحولها.",
+       "sourcePage": 237
+      },
+      {
+       "text": "السلسلة الغذائية مثال واضح على القانون الثاني.",
+       "sourcePage": 237
+      },
+      {
+       "lead": "ذاتية التغذي وغير ذاتية التغذي:",
+       "text": "حسب مصدر الطاقة.",
+       "sourcePage": 237
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "مصدر الطاقة",
+     "headers": [
+      "المخلوق",
+      "مصدر طاقته"
+     ],
+     "rows": [
+      [
+       "ذاتي التغذي كيميائيا",
+       "مواد غير عضوية"
+      ],
+      [
+       "ذاتي التغذي ضوئيا",
+       "الضوء (النباتات)"
+      ],
+      [
+       "غير ذاتي التغذي",
+       "ابتلاع الطعام وهضمه"
+      ]
+     ],
+     "sourcePage": 237
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "عملية الأيض",
+     "sourcePage": 238,
+     "textEn": "Metabolism"
+    },
+    {
+     "type": "table",
+     "title": "مسارات الأيض",
+     "headers": [
+      "المسار",
+      "ما يحدث",
+      "مثال"
+     ],
+     "rows": [
+      [
+       "الهدم",
+       "تحليل يحرر الطاقة",
+       "التنفس الخلوي"
+      ],
+      [
+       "البناء",
+       "بناء يستخدم الطاقة",
+       "البناء الضوئي"
+      ]
+     ],
+     "sourcePage": 238
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 239,
+     "items": [
+      {
+       "text": "نواتج كل عملية مواد متفاعلة للأخرى.",
+       "sourcePage": 239
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "ATP: وحدة الطاقة الخلوية",
+     "sourcePage": 239,
+     "textEn": "ATP: The Unit of Cellular Energy"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 239,
+     "items": [
+      {
+       "lead": "تركيب جزيء الطاقة:",
+       "text": "أدينين وسكر رايبوز وثلاث فوسفات.",
+       "sourcePage": 239
+      },
+      {
+       "lead": "وظيفة جزيء الطاقة:",
+       "text": "يحرر الطاقة فيتكون ADP وفوسفات حرة.",
+       "sourcePage": 240
+      },
+      {
+       "text": "معظم تفاعلات الطاقة تتضمن ATP و ADP.",
+       "sourcePage": 240
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "تخزن الخلايا الطاقة وتحررها بتفاعلات الهدم والبناء.",
+       "sourcePage": 240
+      },
+      {
+       "text": "الطاقة المتحررة من تحلل جزيء ATP تدعم الأنشطة الخلوية.",
+       "sourcePage": 240
+      },
+      {
+       "text": "تصنع بعض المخلوقات الحية غذاءها بنفسها، في حين يحصل بعضها الآخر على الطاقة من الغذاء الذي يتناوله.",
+       "sourcePage": 240
+      },
+      {
+       "text": "تسيطر قوانين الديناميكا الحرارية على انتقال الطاقة وتحولها من شكل إلى آخر في المخلوقات الحية.",
+       "sourcePage": 240
+      }
+     ],
+     "sourcePage": 240
+    }
+   ]
+  },
+  "9-2": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 241,
+     "number": "9-2",
+     "title": "البناء الضوئي",
+     "titleEn": "Photosynthesis",
+     "mainIdea": {
+      "text": "تتحول الطاقة الضوئية بعد امتصاصها إلى طاقة كيميائية في أثناء عملية البناء الضوئي.",
+      "sourcePage": 241
+     },
+     "objectives": [
+      {
+       "text": "تلخص مرحلتي عملية البناء الضوئي.",
+       "sourcePage": 241
+      },
+      {
+       "text": "توضح وظيفة البلاستيدة الخضراء في أثناء التفاعلات الضوئية.",
+       "sourcePage": 241
+      },
+      {
+       "text": "تصف عملية نقل الإلكترونات وترسمها.",
+       "sourcePage": 241
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "الثايلاكويد",
+       "termEn": "thylakoid",
+       "definition": "يوجد في داخل البلاستيدات الخضراء، وهو أحد الأغشية المكدسة والمسطحة والمحتوية على الصبغات.",
+       "sourcePage": 268,
+       "source": "glossary"
+      },
+      {
+       "term": "الغرانا",
+       "termEn": "grana",
+       "definition": "مجموعة من الأغشية المسطحة تشبه الكيس تترتب في رزم متراصة.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "الحشوة (اللحمة)",
+       "termEn": "stroma",
+       "definition": "سائل يملأ الفراغات المحيطة بالغرانا.",
+       "sourcePage": 242,
+       "source": "margin"
+      },
+      {
+       "term": "الصبغة",
+       "termEn": "pigment",
+       "definition": "جزيء ملون يمتص الضوء، مثل الكلوروفيل والكاروتين.",
+       "sourcePage": 271,
+       "source": "glossary"
+      },
+      {
+       "term": "حلقة كالفن",
+       "termEn": "Calvin cycle",
+       "definition": "تفاعلات لاضوئية تحدث في أثناء المرحلة الثانية من البناء الضوئي.",
+       "sourcePage": 269,
+       "source": "glossary"
+      },
+      {
+       "term": "إنزيم روبيسكو",
+       "termEn": "rubisco",
+       "definition": "إنزيم يحول ثاني أكسيد الكربون غير العضوي إلى مركبات عضوية خلال المرحلة الأخيرة من حلقة كالفن.",
+       "sourcePage": 267,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 241,
+     "model3d": ""
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "عملية البناء الضوئي",
+     "sourcePage": 241,
+     "textEn": "Photosynthesis"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 241,
+     "items": [
+      {
+       "lead": "المعادلة:",
+       "text": "(6CO2+6H2O→C6H12O6+6O2)",
+       "sourcePage": 241
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "مرحلتا البناء الضوئي",
+     "headers": [
+      "المرحلة",
+      "المكان",
+      "الناتج"
+     ],
+     "rows": [
+      [
+       "التفاعلات الضوئية",
+       "الثايلاكويدات",
+       "ATP و NADPH"
+      ],
+      [
+       "حلقة كالفن",
+       "الحشوة",
+       "الجلوكوز"
+      ]
+     ],
+     "sourcePage": 241
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "المرحلة الأولى: التفاعلات الضوئية",
+     "sourcePage": 242,
+     "textEn": "Phase one: Light Reactions"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 242,
+     "items": [
+      {
+       "lead": "البلاستيدات الخضراء:",
+       "text": "تمتص الطاقة الضوئية.",
+       "sourcePage": 242
+      },
+      {
+       "lead": "الأصباغ:",
+       "text": "أهمها الكلوروفيل، ويعكس الضوء الأخضر.",
+       "sourcePage": 242
+      },
+      {
+       "lead": "نقل الإلكترون:",
+       "text": "الضوء يحفز النظام الضوئي II.",
+       "sourcePage": 244
+      },
+      {
+       "text": "ثم النظام الضوئي I، فيتكون NADPH.",
+       "sourcePage": 244
+      },
+      {
+       "lead": "الأسموزية الكيميائية:",
+       "text": "تكون ATP مع تدرج التركيز.",
+       "sourcePage": 244
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "المرحلة الثانية: حلقة كالفن",
+     "sourcePage": 246,
+     "textEn": "Phase two: Calvin Cycle"
+    },
+    {
+     "type": "table",
+     "title": "خطوات حلقة كالفن",
+     "headers": [
+      "الخطوة",
+      "ما يحدث"
+     ],
+     "rows": [
+      [
+       "الأولى",
+       "تثبيت الكربون: يتحد CO2 بسكر خماسي"
+      ],
+      [
+       "الثانية",
+       "طاقة ATP و NADPH تكون G3P"
+      ],
+      [
+       "الثالثة",
+       "يخرج جزيئا G3P لإنتاج الجلوكوز"
+      ],
+      [
+       "النهائية",
+       "روبيسكو يعيد تكوين السكر الخماسي"
+      ]
+     ],
+     "sourcePage": 246
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "مسارات بديلة",
+     "sourcePage": 247,
+     "textEn": "Alternative Pathways"
+    },
+    {
+     "type": "table",
+     "title": "المسارات البديلة",
+     "headers": [
+      "النباتات",
+      "ما يميزها"
+     ],
+     "rows": [
+      [
+       "نباتات C4",
+       "مركبات رباعية الكربون"
+      ],
+      [
+       "أيض الحمض العشبي",
+       "يدخل CO2 ليلا فقط"
+      ]
+     ],
+     "sourcePage": 247
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "تمر عملية البناء الضوئي بمرحلتين تضم تفاعلات ضوئية وحلقة كالفن.",
+       "sourcePage": 248
+      },
+      {
+       "text": "تحتوي النباتات على بلاستيدات خضراء وأصباغ تمتص الضوء، وتحول الطاقة الضوئية إلى طاقة كيميائية.",
+       "sourcePage": 248
+      },
+      {
+       "text": "في حلقة كالفن تستخدم الطاقة الكيميائية المخزنة في جزيئات ATP و NADPH لإنتاج الكربوهيدرات ومنها الجلوكوز.",
+       "sourcePage": 248
+      }
+     ],
+     "sourcePage": 248
+    }
+   ]
+  },
+  "9-3": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 249,
+     "number": "9-3",
+     "title": "التنفس الخلوي",
+     "titleEn": "Cellular Respiration",
+     "mainIdea": {
+      "text": "تحصل المخلوقات الحية على الطاقة بتحليل الجزيئات العضوية في أثناء عملية التنفس الخلوي.",
+      "sourcePage": 249
+     },
+     "objectives": [
+      {
+       "text": "تلخص مراحل التنفس الخلوي.",
+       "sourcePage": 249
+      },
+      {
+       "text": "تحدد دور نواقل الإلكترونات في كل مرحلة من مراحل التنفس الخلوي.",
+       "sourcePage": 249
+      },
+      {
+       "text": "تقارن بين التخمر الكحولي والتخمر اللبني.",
+       "sourcePage": 249
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "عملية لاهوائية",
+       "termEn": "anaerobic process",
+       "definition": "عملية أيضية لا تتطلب وجود الأكسجين.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "التنفس الهوائي",
+       "termEn": "aerobic respiration",
+       "definition": "عملية أيضية يتم فيها تحليل البيروفيت.",
+       "sourcePage": 268,
+       "source": "glossary"
+      },
+      {
+       "term": "عملية هوائية",
+       "termEn": "aerobic process",
+       "definition": "عملية أيضية تتطلب وجود الأكسجين.",
+       "sourcePage": 272,
+       "source": "glossary"
+      },
+      {
+       "term": "التحلل السكري",
+       "termEn": "glycolysis",
+       "definition": "عملية لاهوائية، وهي المرحلة الأولى من عملية التنفس الخلوي.",
+       "sourcePage": 268,
+       "source": "glossary"
+      },
+      {
+       "term": "حلقة كربس",
+       "termEn": "Krebs cycle",
+       "definition": "سلسلة من التفاعلات، يتم فيها تحطيم البيروفيت إلى ثاني أكسيد الكربون.",
+       "sourcePage": 269,
+       "source": "glossary"
+      },
+      {
+       "term": "التخمر",
+       "termEn": "fermentation",
+       "definition": "المسار اللاهوائي الذي يتبع عملية التحلل السكري.",
+       "sourcePage": 253,
+       "source": "margin"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 249,
+     "model3d": ""
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "التنفس الخلوي",
+     "sourcePage": 249,
+     "textEn": "Cellular Respiration"
+    },
+    {
+     "type": "table",
+     "title": "معادلة التنفس الخلوي",
+     "headers": [
+      "المتفاعلات",
+      "النواتج"
+     ],
+     "rows": [
+      [
+       "C6H12O6+6O2",
+       "6CO2+6H2O وطاقة"
+      ]
+     ],
+     "sourcePage": 249
+    },
+    {
+     "type": "table",
+     "title": "مراحل التنفس الخلوي",
+     "headers": [
+      "المرحلة",
+      "العملية",
+      "المكان"
+     ],
+     "rows": [
+      [
+       "التحلل السكري",
+       "لاهوائية",
+       "السيتوبلازم"
+      ],
+      [
+       "حلقة كربس",
+       "هوائية",
+       "الميتوكندريا"
+      ],
+      [
+       "نقل الإلكترون",
+       "هوائية",
+       "غشاء الميتوكندريا"
+      ]
+     ],
+     "sourcePage": 249
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "التحلل السكري",
+     "sourcePage": 250,
+     "textEn": "Glycolysis"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 250,
+     "items": [
+      {
+       "text": "يتحلل الجلوكوز إلى مركبين ثلاثيي الكربون.",
+       "sourcePage": 250
+      },
+      {
+       "text": "ثم يتكون جزيئا بيروفيت وأربعة جزيئات ATP.",
+       "sourcePage": 250
+      },
+      {
+       "text": "الناتج: جزيئا ATP وجزيئا NADH.",
+       "sourcePage": 250
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "حلقة كربس",
+     "sourcePage": 251,
+     "textEn": "Krebs Cycle"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 251,
+     "items": [
+      {
+       "lead": "خطوات حلقة كربس:",
+       "text": "يتكون حمض الستريك.",
+       "sourcePage": 251
+      },
+      {
+       "text": "يتحلل فينتج CO2 و ATP و NADH و FADH2.",
+       "sourcePage": 251
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "سلسلة نقل الإلكترون",
+     "sourcePage": 252,
+     "textEn": "Electron Transport"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 252,
+     "items": [
+      {
+       "lead": "أولا:",
+       "text": "تنتقل الإلكترونات من بروتين إلى آخر.",
+       "sourcePage": 252
+      },
+      {
+       "lead": "ثانيا:",
+       "text": "تضخ أيونات الهيدروجين عبر الغشاء.",
+       "sourcePage": 252
+      },
+      {
+       "lead": "ثالثا:",
+       "text": "تعود عبر إنزيم بناء ATP.",
+       "sourcePage": 252
+      },
+      {
+       "text": "الأكسجين هو المستقبل النهائي للإلكترون.",
+       "sourcePage": 252
+      },
+      {
+       "text": "كل NADH ينتج 3 ATP، وكل FADH2 ينتج 2 ATP.",
+       "sourcePage": 252
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "التنفس اللاهوائي",
+     "sourcePage": 253,
+     "textEn": "Anaerobic Respiration"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 253,
+     "items": [
+      {
+       "text": "التخمر في السيتوبلازم، وينتج قليلا من ATP.",
+       "sourcePage": 253
+      }
+     ]
+    },
+    {
+     "type": "table",
+     "title": "نوعا التخمر",
+     "headers": [
+      "النوع",
+      "يتحول البيروفيت إلى"
+     ],
+     "rows": [
+      [
+       "تخمر حمض اللاكتيك",
+       "حمض اللاكتيك"
+      ],
+      [
+       "التخمر الكحولي",
+       "الكحول الإيثيلي و CO2"
+      ]
+     ],
+     "sourcePage": 253
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "عمليتا البناء الضوئي والتنفس الخلوي",
+     "sourcePage": 254,
+     "textEn": "Photosynthesis and Cellular Respiration"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 255,
+     "items": [
+      {
+       "text": "نواتج كل منهما مواد متفاعلة للأخرى.",
+       "sourcePage": 255
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "تضم مراحل التنفس الخلوي التحلل السكري وحلقة كربس ونقل الإلكترون.",
+       "sourcePage": 255
+      },
+      {
+       "text": "NADH و FADH2 نواقل إلكترونات مهمة جدا في عملية التنفس الخلوي.",
+       "sourcePage": 255
+      },
+      {
+       "text": "تقوم الخلايا بعملية التحلل السكري بواسطة التخمر عند عدم توافر الأكسجين.",
+       "sourcePage": 255
+      }
+     ],
+     "sourcePage": 255
+    }
+   ]
+  }
+ }
+}
