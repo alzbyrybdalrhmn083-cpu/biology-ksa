@@ -164,9 +164,9 @@
       let lines = wrap(M, S.box.font, block.text, inner), lineSt = S.box;
       let full = pad + headH + lines.length * lineSt.lh + pad;
       const avail = G.BOTTOM - G.TOP;
-      /* بطاقة التعريف لا تُقسم أبداً: إن تجاوزت صفحة كاملة يُصغَّر خط متنها بخطوات صغيرة حتى تتسع */
+      /* البطاقة لا تُقسم: إن تجاوزت صفحة كاملة يُصغَّر خط متنها بخطوات صغيرة (حتى ٧٥٪) حتى تتسع */
       const cardMax = avail - S.h1.lh * 2 - r(40 * s);   /* تتسع مع عنوان فوقها فلا يبقى العنوان وحيداً */
-      for (let k = 0.95; t === 'definitionCard' && full > cardMax && k > 0.7; k -= 0.05) {
+      for (let k = 0.95; full > (t === 'definitionCard' ? cardMax : avail) && k > 0.7; k -= 0.05) {
         const px = r(27 * s * k), font = '500 ' + px + 'px ' + opts.FONT;
         lineSt = { font: font, size: px, lh: r(px * 1.72) };
         lines = wrap(M, font, block.text, inner);
@@ -177,10 +177,10 @@
         return U;
       }
       /* مثال/تعليق أطول من صفحة كاملة: يُقسم بين الأسطر فقط ويُكتب «تابع» في رأس الجزء التالي */
-      const per = Math.max(2, Math.floor((avail - pad * 2 - headH) / S.box.lh));
+      const per = Math.max(2, Math.floor((avail - pad * 2 - headH) / lineSt.lh));
       for (let i = 0, k = 0; i < lines.length; i += per, k++) {
         const part = lines.slice(i, i + per);
-        U.push({ kind: 'card', variant: t, h: pad + headH + part.length * S.box.lh + pad, gap: k ? 0 : gapBox, glue: 0, b: b, src: src, head: k ? head + ' (تابع)' : head, headSt: headSt, headEn: headEn, enInline: enInline, enLines: enLines, headH: headH, lines: part, pad: pad, bar: bar, cont: k > 0, split: true });
+        U.push({ kind: 'card', variant: t, h: pad + headH + part.length * lineSt.lh + pad, gap: k ? 0 : gapBox, glue: 0, b: b, src: src, head: k ? head + ' (تابع)' : head, headSt: headSt, headEn: headEn, enInline: enInline, enLines: enLines, headH: headH, lines: part, lineSt: lineSt === S.box ? null : lineSt, pad: pad, bar: bar, cont: k > 0, split: true });
       }
       return U;
     }

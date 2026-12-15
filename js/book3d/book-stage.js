@@ -4265,6 +4265,7 @@ function initStage(root, BK) {
   }
   function runLayoutDebug() {
     const res = layoutAudit(); window.__bioLayoutAudit = res;
+    if (!res.length) return;   /* لم يصل محتوى بعد: يُعاد التدقيق عند content:ready */
     const bad = res.filter(r => r.issues);
     console.info('[layout] ' + res.length + ' lesson×scale checks, overflow issues: ' + bad.reduce((a, r) => a + r.issues, 0) + ', oversized splits: ' + res.reduce((a, r) => a + r.splits, 0));
     if (bad.length) console.table(bad.map(r => ({ lesson: r.lesson, scale: r.scale, issues: r.issues, first: JSON.stringify(r.first) })));
