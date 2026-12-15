@@ -27,10 +27,12 @@ require(path.join(ROOT, 'js/courses/bio1.js'));
 require(path.join(ROOT, 'js/courses/bio2-1.js'));
 const bio1 = C.get('bio1'), bio21 = C.get('bio2-1');
 check('bio1 does not enable the pager', !(bio1.book && bio1.book.pager) && !(bio1.book && bio1.book.content));
-check('bio2-1 enables the pager with per-chapter content files', bio21.book.pager === true && Object.keys(bio21.book.content).join() === 'ch1,ch2');
+check('bio2-1 enables the pager with per-chapter content files (ch1, ch2, then later chapters in order)', bio21.book.pager === true && /^ch1,ch2(,ch\d)*$/.test(Object.keys(bio21.book.content).join()));
 
 const TYPES = new Set(['opener', 'heading', 'bullets', 'definition', 'paragraph', 'table', 'example', 'keyPoints', 'modelSlot']);
-const LESSONS = ['1-1', '1-2', '2-1', '2-2'];
+const LESSONS = [];   /* كل دروس الفصول التي لها ملف محتوى، بالترتيب */
+/* صفحة دليل مراجعة الفصل: «نقاط مهمة» قد تؤخذ منها، فهي مسموحة لكل دروس الفصل */
+const REVIEW = { ch1: 59, ch2: 59, ch3: 88, ch4: 117, ch5: 142, ch6: 165, ch7: 190, ch8: 225, ch9: 258 };
 const isPage = n => Number.isInteger(n) && n > 0;
 const lessonsById = {};
 
@@ -42,8 +44,8 @@ Object.entries(bio21.book.content).forEach(([chId, file]) => {
     const e = doc.lessons[L.id];
     check(L.id + ': has blocks', e && Array.isArray(e.blocks) && e.blocks.length > 5);
     if (!e) return;
-    const bl = e.blocks, from = L.pages.from, to = 59;
-    lessonsById[L.id] = bl;
+    const bl = e.blocks, from = L.pages.from, to = REVIEW[chId] || L.pages.to;
+    lessonsById[L.id] = bl; LESSONS.push(L.id);
     const inLesson = n => isPage(n) && n >= from && n <= Math.max(L.pages.to, to);
     const bad = bl.filter(b => !TYPES.has(b.type) || !isPage(b.sourcePage));
     check(L.id + ': every block has a known type and an integer sourcePage', !bad.length, JSON.stringify(bad[0]));
@@ -67,7 +69,7 @@ Object.entries(bio21.book.content).forEach(([chId, file]) => {
     check(L.id + ': no tashkeel, PUA or review markers left', !/[ً-ْ-]/.test(txt) && txt.indexOf('⟦') < 0);
   });
 });
-check('all four lessons have content', LESSONS.every(id => lessonsById[id]));
+check('chapters 1–2 lessons have content', ['1-1', '1-2', '2-1', '2-2'].every(id => lessonsById[id]));
 
 /* -------- التقسيم: ٢–٤ صفحات لكل درس بحجمي الهاتف والحاسوب --------
    المقياس هنا تقريبي (عرض حرف Cairo المتوسط لكل وزن، مقاس من المتصفح)؛ القياس بالخط الحقيقي في ?debug=layout.
@@ -107,8 +109,9 @@ PROFILES.forEach(pf => {
     const tags = res.leaves.flatMap(l => l.items).filter(it => it.u.kind === 'heading' && it.u.level === 1);
     check(pf.name + ' ' + id + ': every section heading shows its page tag', tags.length && tags.every(it => /^ص \d+(–\d+)?$/.test(it.u.tag)));
   });
-  console.log('  ' + pf.name + ' pages: ' + counts.join(' ') + ' total ' + totals[pf.name]);
-  if (totals[pf.name] < 12 || totals[pf.name] > 18) console.warn('⚠ ' + pf.name + ': chapters 1–2 total ' + totals[pf.name] + ' is outside 12–18');
+  const ch12 = counts.filter(c => /^[12]-/.test(c)).reduce((t, c) => t + +c.split(':')[1], 0);
+  console.log('  ' + pf.name + ' pages: ' + counts.join(' ') + ' total ' + totals[pf.name] + ' (chapters 1–2: ' + ch12 + ')');
+  if (ch12 < 12 || ch12 > 18) console.warn('⚠ ' + pf.name + ': chapters 1–2 total ' + ch12 + ' is outside 12–18');
 });
 check('page counts are identical on phone and laptop (shared layout)', totals.phone === totals.laptop);
 
