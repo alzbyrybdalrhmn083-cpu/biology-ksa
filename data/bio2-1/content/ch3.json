@@ -1,0 +1,500 @@
+{
+  "course": "bio2-1",
+  "chapter": "ch3",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء ٢-١، طبعة 1448هـ",
+  "lessons": {
+    "3-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 68,
+          "number": "3-1",
+          "title": "الزواحف",
+          "titleEn": "Reptiles",
+          "mainIdea": {
+            "text": "خلق الله سبحانه وتعالى للزواحف تكيفات مكنتها من العيش على اليابسة.",
+            "sourcePage": 68
+          },
+          "objectives": [
+            {
+              "text": "توضح الخصائص التي تمكن البيضة الرهلية (الأمنيونية) من التكيف للعيش على اليابسة.",
+              "sourcePage": 68
+            },
+            {
+              "text": "تلخص خصائص الزواحف.",
+              "sourcePage": 68
+            },
+            {
+              "text": "تميز بين رتب الزواحف.",
+              "sourcePage": 68
+            }
+          ],
+          "vocabulary": [
+            {
+              "term": "الغشاء الرهلي (الأمنيون)",
+              "termEn": "amnion",
+              "definition": "غشاء يحيط بالجنين مباشرة، مملوء بسائل رهلي يحمي الجنين خلال فترات نموه.",
+              "sourcePage": 272,
+              "source": "glossary"
+            },
+            {
+              "term": "البيضة الرهلية (الأمنيونية)",
+              "termEn": "amniotic egg",
+              "definition": "بيضة توفر بيئة كاملة لنمو الجنين؛ فبالإضافة إلى كيس المح الذي يغذي الجنين هناك أغشية داخلية، وكذلك قشرة خارجية للحماية.",
+              "sourcePage": 267,
+              "source": "glossary"
+            },
+            {
+              "term": "الطاقة ATP (أدينوسين ثلاثي الفوسفات)",
+              "termEn": "adenosine triphosphate",
+              "definition": "جزيء حيوي يزود خلايا الجسم بالطاقة الكيميائية.",
+              "sourcePage": 271,
+              "source": "glossary"
+            },
+            {
+              "term": "عضو جاكوبسون",
+              "termEn": "jacobson's organ",
+              "definition": "تركيب يشبه الكيس، يحس برائحة المواد، ويوجد على قاع التجويف الفمي للأفاعي.",
+              "sourcePage": 272,
+              "source": "glossary"
+            },
+            {
+              "term": "درع الظهر",
+              "termEn": "carapace",
+              "definition": "الجزء الظهري من صدفة السلحفاة.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "درع البطن",
+              "termEn": "plastron",
+              "definition": "الجزء البطني لدرع السلحفاة.",
+              "sourcePage": 270,
+              "source": "glossary"
+            }
+          ]
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 68,
+          "model3d": ""
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "خصائص الزواحف",
+          "sourcePage": 68,
+          "textEn": "Characteristics of Reptiles"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 69,
+          "items": [
+            {
+              "lead": "البيوض الرهلية (الأمنيونية):",
+              "text": "قشرة واقية وأغشية داخلية.",
+              "sourcePage": 69
+            },
+            {
+              "lead": "الجلد الجاف والحرشفي:",
+              "text": "يمنع فقدان السوائل.",
+              "sourcePage": 69
+            },
+            {
+              "lead": "التنفس:",
+              "text": "رئات سطحها أكبر من رئات البرمائيات.",
+              "sourcePage": 69
+            },
+            {
+              "lead": "الدوران:",
+              "text": "بطين واحد بحاجز غير كامل.",
+              "sourcePage": 70
+            },
+            {
+              "lead": "التغذية والهضم:",
+              "text": "معظمها من آكلات اللحوم.",
+              "sourcePage": 70
+            },
+            {
+              "lead": "الإخراج:",
+              "text": "يتكون حمض البوليك.",
+              "sourcePage": 71
+            },
+            {
+              "lead": "الدماغ والحواس:",
+              "text": "البصر هو الحاسة الرئيسة.",
+              "sourcePage": 71
+            },
+            {
+              "lead": "تنظيم درجة الحرارة:",
+              "text": "تنظم حرارتها سلوكيا.",
+              "sourcePage": 71
+            },
+            {
+              "lead": "الحركة:",
+              "text": "أطراف التمساح تحمل أوزانا أكبر.",
+              "sourcePage": 71
+            },
+            {
+              "lead": "التكاثر:",
+              "text": "إخصاب داخلي وبيوض بقشرة جلدية.",
+              "sourcePage": 72
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "تنوع الزواحف",
+          "sourcePage": 72,
+          "textEn": "Diversity of Reptiles"
+        },
+        {
+          "type": "table",
+          "title": "رتب الزواحف",
+          "headers": [
+            "الرتبة",
+            "تضم"
+          ],
+          "rows": [
+            [
+              "الحرشفيات",
+              "السحالي والأفاعي"
+            ],
+            [
+              "السلحفيات",
+              "السلاحف"
+            ],
+            [
+              "التمساحيات",
+              "التماسيح والقواطير"
+            ],
+            [
+              "خطمية الرأس",
+              "التواتارا"
+            ]
+          ],
+          "sourcePage": 72
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 73,
+          "items": [
+            {
+              "text": "للسلاحف درع ظهري ودرع بطني.",
+              "sourcePage": 73
+            },
+            {
+              "lead": "الديناصورات:",
+              "text": "تقسم بعظام الورك إلى مجموعتين.",
+              "sourcePage": 74
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "بيئة الزواحف",
+          "sourcePage": 75,
+          "textEn": "Ecology of Reptiles"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 75,
+          "items": [
+            {
+              "text": "تؤدي دورا مهما في السلاسل الغذائية.",
+              "sourcePage": 75
+            },
+            {
+              "lead": "فقدان الموطن البيئي:",
+              "text": "تناقصت أعداد القواطير.",
+              "sourcePage": 76
+            },
+            {
+              "lead": "إدخال أنواع خارجية جديدة:",
+              "text": "النمس في جامايكا.",
+              "sourcePage": 76
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "title": "نقاط مهمة",
+          "points": [
+            {
+              "text": "تكيف بيض الزواحف للنمو والعيش على اليابسة.",
+              "sourcePage": 76
+            },
+            {
+              "text": "تقسم الزواحف إلى أربع رتب، هي: الحرشفيات، والتمساحيات، والسلحفيات، وخطمية الرأس.",
+              "sourcePage": 76
+            },
+            {
+              "text": "الزواحف مخلوقات أمنيونية. والعديد من الزواحف ـ ومنها الديناصورات ـ انقرضت.",
+              "sourcePage": 76
+            }
+          ],
+          "sourcePage": 76
+        }
+      ]
+    },
+    "3-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 77,
+          "number": "3-2",
+          "title": "الطيور",
+          "titleEn": "Birds",
+          "mainIdea": {
+            "text": "وهب الخالق جل وعلا للطيور ريشا وأجنحة وعظاما خفيفة الوزن وتكيفات أخرى تسمح لها بالطيران.",
+            "sourcePage": 77
+          },
+          "objectives": [
+            {
+              "text": "تلخص خصائص الطيور.",
+              "sourcePage": 77
+            },
+            {
+              "text": "تربط بين تكيفات الطيور وقدرتها على الطيران.",
+              "sourcePage": 77
+            },
+            {
+              "text": "تصف الرتب المختلفة للطيور.",
+              "sourcePage": 77
+            }
+          ],
+          "vocabulary": [
+            {
+              "term": "ثابتة درجة الحرارة",
+              "termEn": "endothermic",
+              "definition": "حيوان يمكن أن ينظم حرارة جسمه داخليا عن طريق عمليات الأيض.",
+              "sourcePage": 268,
+              "source": "glossary"
+            },
+            {
+              "term": "الريش",
+              "termEn": "feather",
+              "definition": "نمو متخصص لجلد الطيور يستعمل للطيران والعزل.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "الريش المحيطي (الكفافي)",
+              "termEn": "contour feather",
+              "definition": "ريش ذو قصبات يغطي جسم الطائر وأجنحته وذيله، ويحدد شكل الجسم.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "الغدة الزيتية",
+              "termEn": "oil gland",
+              "definition": "غدة تفرز الزيت، توجد بالقرب من قاعدة ذيل الطائر.",
+              "sourcePage": 272,
+              "source": "glossary"
+            },
+            {
+              "term": "الريش الزغبي",
+              "termEn": "down feather",
+              "definition": "ريش طري تحت ريش الطائر المحيطي، وظيفته العزل عن طريق حجز الهواء.",
+              "sourcePage": 270,
+              "source": "glossary"
+            },
+            {
+              "term": "عظم القص",
+              "termEn": "sternum",
+              "definition": "عظمة صدر كبيرة تتصل بها العضلات التي تستخدم في تحليق الطيور وطيرانها.",
+              "sourcePage": 272,
+              "source": "glossary"
+            },
+            {
+              "term": "كيس الهواء",
+              "termEn": "air sac",
+              "definition": "في الطيور، تركيب خلفي وأمامي يستخدم في التنفس، يسبب جريانا للهواء المؤكسج فقط خلال الرئتين.",
+              "sourcePage": 273,
+              "source": "glossary"
+            },
+            {
+              "term": "الحضانة",
+              "termEn": "incubation",
+              "definition": "تعني إبقاء الظروف ملائمة لفقس الصغار، وترقد الطيور على البيض لحضنه.",
+              "sourcePage": 269,
+              "source": "glossary"
+            }
+          ]
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 77,
+          "model3d": ""
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "خصائص الطيور",
+          "sourcePage": 77,
+          "textEn": "Characteristics of Birds"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 77,
+          "items": [
+            {
+              "lead": "ثابتة درجة الحرارة:",
+              "text": "تولد حرارتها داخليا.",
+              "sourcePage": 77
+            },
+            {
+              "lead": "الريش:",
+              "text": "وظيفتاه الطيران والعزل.",
+              "sourcePage": 78
+            },
+            {
+              "lead": "العظام الخفيفة الوزن:",
+              "text": "فيها تجاويف هوائية.",
+              "sourcePage": 79
+            },
+            {
+              "lead": "التنفس:",
+              "text": "الهواء يدور في اتجاه واحد فقط.",
+              "sourcePage": 79
+            },
+            {
+              "lead": "الدوران:",
+              "text": "قلب بأربع حجرات.",
+              "sourcePage": 79
+            },
+            {
+              "lead": "التغذية والهضم:",
+              "text": "تخزن الحوصلة الغذاء.",
+              "sourcePage": 80
+            },
+            {
+              "lead": "الإخراج:",
+              "text": "ليس لها مثانة بولية، وهذا تكيف للطيران.",
+              "sourcePage": 80
+            },
+            {
+              "lead": "الدماغ والحواس:",
+              "text": "مخيخ كبير وبصر حاد.",
+              "sourcePage": 82
+            },
+            {
+              "lead": "التكاثر:",
+              "text": "إخصاب داخلي، وبيضة بقشرة صلبة.",
+              "sourcePage": 82
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "تنوع الطيور",
+          "sourcePage": 83,
+          "textEn": "Diversity of Birds"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 83,
+          "items": [
+            {
+              "text": "تقسم إلى 27 رتبة تقريبا.",
+              "sourcePage": 83
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "الجدول 3-1 تنوع رتب الطيور",
+          "headers": [
+            "الرتبة",
+            "أفراد الرتبة"
+          ],
+          "rows": [
+            [
+              "العصافير",
+              "السماني، الغراب، الدوري"
+            ],
+            [
+              "النقاريات",
+              "نقار الخشب، الطوقان"
+            ],
+            [
+              "اللقالق",
+              "الفلامنجو، البلشون، اللقالق"
+            ],
+            [
+              "النوئيات",
+              "القطرس، المازور"
+            ],
+            [
+              "البطريقيات",
+              "البطريق"
+            ],
+            [
+              "البوميات",
+              "البوم"
+            ],
+            [
+              "النعاميات",
+              "النعام، الإيمو، الكيوي"
+            ],
+            [
+              "الأوزيات",
+              "الإوز، البط، البجع"
+            ]
+          ],
+          "sourcePage": 83
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "بيئة الطيور",
+          "sourcePage": 83,
+          "textEn": "Ecology of Birds"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 83,
+          "items": [
+            {
+              "text": "مفترسات وفرائس في السلاسل الغذائية.",
+              "sourcePage": 83
+            },
+            {
+              "lead": "تدمير الموطن البيئي:",
+              "text": "تدمر مواطنها بالمبيدات.",
+              "sourcePage": 85
+            },
+            {
+              "lead": "التجارة غير القانونية:",
+              "text": "اختفت بها طيور نادرة.",
+              "sourcePage": 85
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "title": "نقاط مهمة",
+          "points": [
+            {
+              "text": "للطيور خصائص تجعلها متكيفة جيدا للطيران.",
+              "sourcePage": 85
+            },
+            {
+              "text": "يمكن للطيور أن تولد حرارة جسمها داخليا.",
+              "sourcePage": 85
+            },
+            {
+              "text": "للطيور عظام خفيفة الوزن.",
+              "sourcePage": 85
+            }
+          ],
+          "sourcePage": 85
+        }
+      ]
+    }
+  }
+}
