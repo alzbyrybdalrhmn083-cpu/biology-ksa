@@ -50,7 +50,7 @@ Object.entries(bio21.book.content).forEach(([chId, file]) => {
     const bad = bl.filter(b => !TYPES.has(b.type) || !isPage(b.sourcePage));
     check(L.id + ': every block has a known type and an integer sourcePage', !bad.length, JSON.stringify(bad[0]));
     check(L.id + ': block pages lie inside the lesson', bl.every(b => inLesson(b.sourcePage)), bl.filter(b => !inLesson(b.sourcePage)).map(b => b.type + '@' + b.sourcePage).join(','));
-    check(L.id + ': opener first, modelSlot reserved, keyPoints last', bl[0].type === 'opener' && bl.some(b => b.type === 'modelSlot' && b.model3d === '') && bl[bl.length - 1].type === 'keyPoints');
+    check(L.id + ': opener first, modelSlot reserved, keyPoints last', bl[0].type === 'opener' && bl.some(b => b.type === 'modelSlot' && (b.model3d === '' || /^b21_\d_\d$/.test(b.model3d))) && bl[bl.length - 1].type === 'keyPoints');
     let mono = true; for (let i = 3; i < bl.length - 1; i++) if (bl[i].sourcePage < bl[i - 1].sourcePage && bl[i - 1].type !== 'modelSlot') mono = false;
     check(L.id + ': blocks follow the book page order', mono);
     const op = bl[0];
