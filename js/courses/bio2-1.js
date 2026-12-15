@@ -41,7 +41,15 @@
     book: {
       brand: "الأحياء ٢-١ • المنصة التفاعلية",
       welcomeChapter: "الأحياء ٢-١",
-      docTitle: "الأحياء ٢-١"
+      docTitle: "الأحياء ٢-١",
+      /* دروس متعددة الصفحات (اختياري لكل مقرر؛ «أحياء ١» لا يفعّله): الدرس الذي له blocks يُقسم إلى صفحات
+         بالقياس الفعلي (js/book3d/lesson-pager.js). المحتوى ملف لكل فصل يُحمَّل عند الحاجة فقط.
+         المخطط وقواعد المحتوى: docs/bio21-content-schema.md */
+      pager: true,
+      content: {
+        ch1: "data/bio2-1/content/ch1.json",
+        ch2: "data/bio2-1/content/ch2.json"
+      }
     },
 
     /* الفصول: motif = لوحة الفاصل، world = الخلفية الحية (يُعاد استخدام لوحات المحرك الموجودة)،
