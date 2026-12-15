@@ -10,6 +10,7 @@
   const BASE = 'js/models/bio21/';
   /* الفصل ← مفاتيح دروسه (درس واحد = مجسم واحد) */
   const CHAPTERS = {
+    1: ['b21_1_1', 'b21_1_2']
   };
   S.lazy = S.lazy || {};
   Object.keys(CHAPTERS).forEach(ch => CHAPTERS[ch].forEach(k => { S.lazy[k] = [BASE + 'kit.js', BASE + 'ch' + ch + '.js']; }));

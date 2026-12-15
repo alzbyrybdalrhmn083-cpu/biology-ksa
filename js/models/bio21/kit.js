@@ -3,7 +3,7 @@
  * النظام المشترك لمجسمات «أحياء ٢-١» (يُحمَّل كسولاً مع أول مجسم يُطلب، لا في الحزمة الأولى)
  *
  * العقد: BioModels21.define(key, meta, build)
- *   meta  = { name, chapter, lesson, sourcePage, alt, views? }
+ *   meta  = { name, chapter, lesson, sourcePage, alt, explode? }   — explode: مخطط التفكيك (order/axis/gap/fixed/out)
  *   build = (K, B) => { ... }   — K: أدوات المجموعة، B: باني «أحياء ١» (B.part / B.root / B.upd)
  *   داخل build:
  *     const p = K.part(B, 'key', 'الاسم كما في الكتاب', صفحة, 'شرح قصير من الكتاب', [اتجاه], مسافة)
@@ -195,11 +195,17 @@
   const META = {};
   function define(key, meta, build) {
     META[key] = meta;
+    /* مخطط التفكيك (اختياري): meta.explode = { order, axis, gap, fixed, out } بصيغة سجل المجسمات نفسها */
+    const REG = window.BioModelRegistry;
+    if (meta.explode && REG && REG.SPEC) REG.SPEC[key] = Object.assign({}, REG.SPEC[key], { explode: meta.explode });
     S.models[key] = {
       name: meta.name,
       build: B => {
         build(api, B);
         B.root.userData.bio21 = { key: key, meta: meta };
+        /* الأغلفة الخارجية (قائمة xray) لا تخفي بطاقات الأعضاء التي تحتها: البطاقة تبقى ظاهرة ونقطتها على العضو */
+        const xr = (B.root.userData.views && B.root.userData.views.xray) || [];
+        B.parts.forEach(p => { if (xr.indexOf(p.userData.key) >= 0) p.traverse(o => { if (o.isMesh) o.userData.noOcclude = true; }); });
         KT.labelsOnTop(B);
       }
     };

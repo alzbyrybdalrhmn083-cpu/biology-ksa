@@ -3549,7 +3549,7 @@ function initStage(root, BK) {
         const c = callouts[coOccIdx = (coOccIdx + 1) % callouts.length];
         _cv.set(c.wx, c.wy, c.wz); const dist = _cv.distanceTo(camera.position);
         _ray2.set(camera.position, _cv.sub(camera.position).normalize()); _ray2.far = dist - 0.02;
-        const hit = _ray2.intersectObject(m.root, true).find(hh => hh.object.isMesh && hh.object.visible && !(hh.object.userData && (hh.object.userData.calloutLine || hh.object.userData.exGuide)) && hh.object.material && hh.object.material.opacity > 0.5);
+        const hit = _ray2.intersectObject(m.root, true).find(hh => hh.object.isMesh && hh.object.visible && !(hh.object.userData && (hh.object.userData.calloutLine || hh.object.userData.exGuide || hh.object.userData.noOcclude)) && hh.object.material && hh.object.material.opacity > 0.5);
         const occ = !!(hit && partOf(hit.object) !== c.part);
         if (occ !== c.occ) { c.occ = occ; c.el.classList.toggle('is-hidden', occ); c.line.classList.toggle('is-hidden', occ); c.dot.style.opacity = occ ? '0.4' : '1'; }
       }
