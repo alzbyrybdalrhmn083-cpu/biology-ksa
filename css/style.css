@@ -257,6 +257,21 @@ ul { margin: 0; padding: 0; }
 .ui-part-info h4 { color: var(--ui-green); margin-bottom: 4px; font-size: 1rem; }
 .ui-part-info p { white-space: pre-line; }
 .ui-part-info .ui-hint { color: var(--ui-muted); }
+/* أوضاع عرض مجسمات «أحياء ٢-١» (js/book3d/model-views.js) — لا تظهر مع مجسمات «أحياء ١» */
+.mv-bar { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mv-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.mv-row .ui-btn { flex: 1 1 0; min-width: 0; min-height: 44px; font-size: .86rem; }
+.mv-btn[aria-pressed="true"] { background: var(--ui-accent); color: #031018; border-color: transparent; }
+.mv-steps { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--ui-border); background: var(--ui-accent-soft); }
+.mv-steps[hidden] { display: none; }
+.mv-step-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mv-step-nav .ui-btn { min-height: 40px; padding-inline: 12px; font-size: .84rem; }
+.mv-count { font-weight: 700; font-size: .86rem; color: var(--ui-sky); }
+.mv-caption { margin-top: 8px; font-size: .9rem; line-height: 1.7; }
+.mv-alt { font-size: .8rem; line-height: 1.6; color: var(--ui-muted); }
+.mv-loading { min-height: 44px; justify-content: center; align-items: center; border-radius: 14px; border: 1px dashed var(--ui-border); color: var(--ui-muted); font-size: .86rem; animation: mvPulse 1.4s ease-in-out infinite; }
+@keyframes mvPulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .mv-loading { animation: none; } }
 
 /* ---------- تبويب الاختبار ---------- */
 .ui-quiz-head {

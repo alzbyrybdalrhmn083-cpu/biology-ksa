@@ -2392,6 +2392,11 @@ def('wing_homology', 'ذراع الإنسان وجناح الخفاش وجناح
  * 3) واجهة تصدير للاختبار + تنفيذ التهيئة
  * ------------------------------------------------------------------- */
 window.BioStage3D = { models: MODELS, Builder: Builder, version: '1.3.0' };
+/* أدوات بناء المجسمات لملفات المجسمات الخارجية التي تُحمَّل عند الطلب (مثل js/models/bio21/) — نفس مساعدات مجسمات «أحياء ١» */
+window.BioStage3D.kit = { V3: V3, toV: toV, PI: PI, FONT: FONT, rng: rng, fib: fib, toArabicDigits: toArabicDigits, mat: mat, add: add, sph: sph, cyl: cyl, tor: tor, box: box, cone: cone,
+  tube: tube, link: link, limb: limb, caps: caps, ringMesh: ringMesh, label: label, tagLabel: tagLabel, callout: callout, labelsOnTop: labelsOnTop, helixPts: helixPts };
+/* مفاتيح مجسمات تُحمَّل كسولاً: المفتاح ← قائمة ملفات سكربت (تُحمَّل بالترتيب مرة واحدة) */
+window.BioStage3D.lazy = window.BioStage3D.lazy || {};
 if (window.__BIO_STAGE_NO_RENDER__) return;
 
 function waitFor(test, timeout, cb) {
@@ -3544,7 +3549,7 @@ function initStage(root, BK) {
         const c = callouts[coOccIdx = (coOccIdx + 1) % callouts.length];
         _cv.set(c.wx, c.wy, c.wz); const dist = _cv.distanceTo(camera.position);
         _ray2.set(camera.position, _cv.sub(camera.position).normalize()); _ray2.far = dist - 0.02;
-        const hit = _ray2.intersectObject(m.root, true).find(hh => hh.object.isMesh && hh.object.visible && !(hh.object.userData && (hh.object.userData.calloutLine || hh.object.userData.exGuide)) && hh.object.material && hh.object.material.opacity > 0.5);
+        const hit = _ray2.intersectObject(m.root, true).find(hh => hh.object.isMesh && hh.object.visible && !(hh.object.userData && (hh.object.userData.calloutLine || hh.object.userData.exGuide || hh.object.userData.noOcclude)) && hh.object.material && hh.object.material.opacity > 0.5);
         const occ = !!(hit && partOf(hit.object) !== c.part);
         if (occ !== c.occ) { c.occ = occ; c.el.classList.toggle('is-hidden', occ); c.line.classList.toggle('is-hidden', occ); c.dot.style.opacity = occ ? '0.4' : '1'; }
       }
@@ -4131,9 +4136,31 @@ function initStage(root, BK) {
   const sub = (n, f) => { const r = BK.on(n, f); if (typeof r === 'function') offs.push(r); };
   let lastLessonKey = null, firstPage = true;
   let lastChapter = null;
+  /* تحميل كسول لملفات المجسمات (سكربت لكل ملف، مرة واحدة) */
+  const lazyLoads = {};
+  function loadScriptOnce(url) {
+    if (!lazyLoads[url]) lazyLoads[url] = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = url; sc.async = false; sc.onload = res; sc.onerror = () => { delete lazyLoads[url]; rej(new Error('load ' + url)); }; document.head.appendChild(sc); });
+    return lazyLoads[url];
+  }
+  function lessonSpec(lesson) {
+    if (!lesson) return '';
+    let spec = lesson.model3d || lesson.model3D || lesson.model;
+    /* مقرر متعدد الصفحات: مفتاح المجسم في خانة modelSlot داخل كتل الدرس */
+    if (!spec && Array.isArray(lesson.blocks)) { const ms = lesson.blocks.find(b => b && b.type === 'modelSlot' && b.model3d); if (ms) spec = ms.model3d; }
+    return Array.isArray(spec) ? spec.join(',') : String(spec || '');
+  }
   function syncModels(payload) {
-    const spec = payload.lesson && (payload.lesson.model3d || payload.lesson.model3D || payload.lesson.model);
-    const specStr = Array.isArray(spec) ? spec.join(',') : String(spec || '');
+    const specStr = lessonSpec(payload.lesson);
+    const LZ = window.BioStage3D.lazy || {};
+    const pend = specStr.split(',').map(s => s.trim()).filter(k => k && !known(k) && LZ[k]);
+    if (pend.length) {
+      if (state.model) mountModels('');
+      emit('model:loading', { keys: pend });
+      Promise.all(pend.map(k => (Array.isArray(LZ[k]) ? LZ[k] : [LZ[k]]).reduce((pr, u) => pr.then(() => loadScriptOnce(u)), Promise.resolve())))
+        .then(() => { if (!destroyed && lastPayload === payload) syncModels(payload); })
+        .catch(e => console.error('[book-stage] تعذر تحميل المجسم', pend.join(','), e));
+      return;
+    }
     const cur = state.modelList.map(o => o.key).join(',');
     if (specStr.split(',').map(s => s.trim()).filter(known).join(',') === cur && state.model) { emit('model:parts-ready', partsPayload()); }
     else mountModels(specStr);
@@ -4206,6 +4233,7 @@ function initStage(root, BK) {
     if (!pagerOn()) return;
     LPS.key = '';
     if (!lastPayload) return;
+    if (lessonSpec(lastPayload.lesson) && !state.model) syncModels(lastPayload);
     if (DEBUG.indexOf('layout') >= 0) setTimeout(runLayoutDebug, 400);
     if (flip.active || dv.active) { typeDirty = true; return; }
     redrawPages(); schedulePrefetch();
@@ -4399,8 +4427,8 @@ function initStage(root, BK) {
     camera: camera, renderer: renderer, scene: scene, root: root, pivot: pivot, look: look, font: FONT, reduceMotion: reduceMotion,
     lights: { hemi: hemi, key: key, fill: fill, rim: rim },
     getModel: () => state.model, getExplode: () => state.model && state.model.ex,
-    modelRadius: () => { const m = state.model; if (!m) return 1; return (m.ex ? m.ex.radius() : m.size.length() / 2) * m.fit.scale.x; },
-    modelCenter: out => { const m = state.model; if (!m) return out.set(0, 0, 0); if (m.ex) m.ex.center(out); else m.restBox.getCenter(out); return out.add(m.root.position).multiplyScalar(m.fit.scale.x); },
+    modelRadius: () => { const m = state.model; if (!m) return 1; if (m.root.userData.focusRadius) return m.root.userData.focusRadius * m.fit.scale.x; return (m.ex ? m.ex.radius() : m.size.length() / 2) * m.fit.scale.x; },
+    modelCenter: out => { const m = state.model; if (!m) return out.set(0, 0, 0); const fc = m.root.userData.focusCenter; if (fc) { out.copy(fc); return out.multiplyScalar(m.fit.scale.x); } if (m.ex) m.ex.center(out); else m.restBox.getCenter(out); return out.add(m.root.position).multiplyScalar(m.fit.scale.x); },
     freeRect: () => freeRect, labelsOn: () => labelsOn, poke: poke,
     /* مساحة تُحجز على كل جانب لعمود البطاقات الخارجية حتى لا يزاحمها المجسم في الشاشات الضيقة */
     labelReserve: () => { const m = state.model; if (!labelsOn || !m || m.reg.labelMode !== 'leader' || !callouts.length) return 0; let aw = 0; callouts.forEach(c => { aw += c.w || 96; }); return aw / callouts.length + 34; },
@@ -4443,6 +4471,10 @@ function initStage(root, BK) {
     renderer.dispose(); if (dom.parentNode) dom.parentNode.removeChild(dom);
   };
   window.BioStage3D.state = state;
+  /* لوحدات العرض الإضافية (js/book3d/model-views.js): الرسم عند الطلب والقص بمستويات */
+  window.BioStage3D.renderer = renderer;
+  window.BioStage3D.poke = poke;
+  window.BioStage3D.isReducedMotion = () => reduceMotion;
   window.BioStage3D.inspect = { enter: () => insp.enter(), exit: () => insp.exit(), isOn: () => insp.on };
   window.BioStage3D.book = { close: closeBook, open: () => { if (bk.mode === 'waiting') startOpening(); }, mode: () => bk.mode };
   /* قياسات للتحقق (حجم المتن الظاهر بالبكسل، الميل، دقة الخامة، عدادات GPU) */
