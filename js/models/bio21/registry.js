@@ -12,7 +12,8 @@
   const CHAPTERS = {
     1: ['b21_1_1', 'b21_1_2'],
     2: ['b21_2_1', 'b21_2_2'],
-    3: ['b21_3_1', 'b21_3_2']
+    3: ['b21_3_1', 'b21_3_2'],
+    4: ['b21_4_1', 'b21_4_2']
   };
   S.lazy = S.lazy || {};
   Object.keys(CHAPTERS).forEach(ch => CHAPTERS[ch].forEach(k => { S.lazy[k] = [BASE + 'kit.js', BASE + 'ch' + ch + '.js']; }));
