@@ -62,7 +62,10 @@ check('bio2-1 title and subtitle as on the official book', b21.title === 'الأ
 check('bio2-1 uses Arabic-Indic digits like «أحياء ١»', /[٠-٩]/.test(b21.title) && !/[0-9]/.test(b21.title));
 check('bio2-1 cover is a local file', /^assets\/covers\//.test(b21.cover.imageUrl) && fs.existsSync(path.join(ROOT, b21.cover.imageUrl)));
 check('bio2-1 is live with its own manifest', !b21.preparing && b21.data.manifestUrl === 'data/bio2-1/manifest.json' && fs.existsSync(path.join(ROOT, b21.data.manifestUrl)));
-check('bio2-1 has no chapter images yet (no 404 requests)', b21.assets.chapterImages === '');
+check('bio2-1 cover is the official PNG, like «أحياء ١»', b21.cover.imageUrl === 'assets/covers/bio2-1.png');
+check('bio2-1 chapter images exist for every card (ch1–ch9 + ref, no 404 requests)', b21.assets.chapterImages === 'assets/chapters/bio2-1/' &&
+  ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'ch7', 'ch8', 'ch9', 'ref'].every(k => fs.existsSync(path.join(ROOT, b21.assets.chapterImages + k + '.png'))));
+check('bio2-1 glossary chapter has a motif/world', C.chapterMeta('ref').motif === 9);
 check('bio2-1 maps all 9 chapters to existing motifs/worlds', [1,2,3,4,5,6,7,8,9].every(n => { const m = C.chapterMeta('ch' + n); return m.motif >= 1 && m.motif <= 9 && m.world >= 1 && m.world <= 9; }));
 check('bio2-1 storage is namespaced', C.storageKey('last', 'bio2-1') === 'bioksa:bio2-1:last');
 check('cannot activate an unknown course', C.setActive('nope') === false && C.activeId() === 'bio1');
@@ -118,11 +121,22 @@ global.BioDataLoader.load(true).then(D => {
     const AR = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع'];
     const ind = s => s.replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     check('bio2-1 loader read the active course', D.getCourseId() === 'bio2-1');
-    const chs = D.getChapters();
-    check('bio2-1 has 9 chapters titled as in the TOC', chs.length === 9 && chs.every((c, i) => c.id === toc.chapters[i].id && c.title === 'الفصل ' + AR[i] + ': ' + toc.chapters[i].title), chs.map(c => c.title).join('|'));
+    const allChs = D.getChapters(), chs = allChs.slice(0, 9);
+    check('bio2-1 has 9 chapters titled as in the TOC, then the glossary', allChs.length === 10 && allChs[9].id === 'ref' && allChs[9].title === 'مسرد المصطلحات' && chs.every((c, i) => c.id === toc.chapters[i].id && c.title === 'الفصل ' + AR[i] + ': ' + toc.chapters[i].title), chs.map(c => c.title).join('|'));
     const want = [].concat(...toc.chapters.map(c => c.lessons));
-    const pages = D.getPages();
-    check('bio2-1 has the 20 lessons of the TOC', pages.length === 20 && want.length === 20, pages.length);
+    const allPages = D.getPages(), pages = allPages.slice(0, 20), gloss = allPages.slice(20);
+    check('bio2-1 has the 20 lessons of the TOC, then the glossary lessons', pages.length === 20 && want.length === 20 && gloss.length >= 1 && gloss.every(p => p.chapterId === 'ref'), allPages.length);
+    /* المسرد: ١٠ مصطلحات كحد أقصى، كل تعريف حرفي من صندوق المفردات (مصدره المسرد) ومعه صفحته ٢٦٧–٢٧٥ */
+    const vocab = {};
+    for (let n = 1; n <= 9; n++) Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/bio2-1/content/ch' + n + '.json'), 'utf8')).lessons)
+      .forEach(l => l.blocks[0].vocabulary.forEach(v => { vocab[v.term] = v; }));
+    const gTerms = [].concat(...gloss.map(p => p.lesson.sources.terms.map(t => Object.assign({ def: p.lesson.terms[t.term] }, t))));
+    check('glossary: at most 10 terms, each verbatim from the book glossary with its page', gTerms.length >= 1 && gTerms.length <= 10 && gTerms.every(t => {
+      const v = vocab[t.term]; return v && v.source === 'glossary' && t.sourcePage === v.sourcePage && t.sourcePage >= 267 && t.sourcePage <= 275 && t.def === v.definition + ' (المسرد: ص ' + v.sourcePage + ')';
+    }), gTerms.map(t => t.term).join('|'));
+    check('glossary lessons show their terms on the page, in the reader and as review cards (term → definition map, like «أحياء ١»)', gloss.every(p =>
+      p.view.terms.length === Object.keys(p.lesson.terms).length && p.lesson.keyPoints.join() === Object.keys(p.lesson.terms).join() &&
+      p.lesson.sources.terms.map(t => t.term).join() === Object.keys(p.lesson.terms).join() && p.view.modelKey === ''));
     check('lesson ids and titles match the TOC', pages.every((p, i) => p.lesson.id === want[i][0] && p.view.title === ind(want[i][0]) + ' ' + want[i][1]));
     check('lesson start pages match the TOC', pages.every((p, i) => p.lesson.pages.from === want[i][2] && p.lesson.sources.mainIdea === want[i][2]));
     check('key concepts come from each chapter review page', pages.every(p => p.lesson.sources.keyConcepts === toc.chapters[p.chapterIndex].review));
