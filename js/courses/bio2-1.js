@@ -25,9 +25,10 @@
        والذهبي الدافئ مشترك مع «أحياء ١» ليبقى الكتابان من عائلة واحدة */
     theme: { spineColor: "#1E4E79", accentColor: "#B87425", backColor: "#eef2f5" },
 
-    /* الغلاف: SVG محلي إجرائي (النصوص محوّلة إلى مسارات بخط Cairo) + نقش ذهبي على جلد أزرق في الكتاب 3D */
+    /* الغلاف: صورة الغلاف الرسمي (طبعة 1448 - 2026) مقصوصة على خط القص بنسبة غلاف «أحياء ١» (593×765 ≈ 0.775)
+       + نقش ذهبي على جلد أزرق في الكتاب 3D */
     cover: {
-      imageUrl: "assets/covers/bio2-1.svg",
+      imageUrl: "assets/covers/bio2-1.png",
       title: "الأحياء ٢-١",
       spineTitle: "الأحياء ٢-١",
       emblem: "life-energy",
@@ -70,12 +71,14 @@
       ch6: { motif: 4, world: 2, caption: "Plant Structure and Function" },
       ch7: { motif: 7, world: 2, caption: "Reproduction in Flowering Plants" },
       ch8: { motif: 1, world: 1, caption: "Cell Structure & Functions" },
-      ch9: { motif: 4, world: 1, caption: "Cellular Energy" }
+      ch9: { motif: 4, world: 1, caption: "Cellular Energy" },
+      ref: { motif: 9, world: 1, caption: "Glossary" }
     },
     chapterDefaults: { motif: 1, world: 1, caption: "" },
 
-    /* لا صور فصول بعد: تعرض البوابة البديل المرسوم مباشرة دون طلبات 404 */
-    assets: { chapterImages: "" },
+    /* صور بطاقات الفصول: صفحات افتتاح الفصول الرسمية مقصوصة على خط القص (ch1.png … ch9.png)،
+       وref.png لبطاقة «مسرد المصطلحات» (ص 266: الشريط الأخضر وكلمة «المصطلحات» بلا الفراغ الأبيض بينهما) */
+    assets: { chapterImages: "assets/chapters/bio2-1/" },
     data: { manifestUrl: "data/bio2-1/manifest.json" }
   });
 })(window);
