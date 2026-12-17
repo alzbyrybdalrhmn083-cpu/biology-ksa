@@ -18,6 +18,14 @@
       coverUrl: 'assets/covers/bio1.png',
       driveId: '1zp_ymYYpcLS_2F7m0Lc1mL7RJMX-TDDX',
       sizeLabel: '69 ميجابايت'
+    },
+    {
+      id: 'bio2-1',
+      title: 'الأحياء ٢-١',
+      subtitle: 'كتاب الطالب · السنة الثانية · التعليم الثانوي · نظام المسارات',
+      coverUrl: 'assets/covers/bio2-1.png',
+      driveId: '1RfZjtLGhlGCb__REK4Abe3ru0k_13CVe',
+      sizeLabel: '50.3 ميجابايت'
     }
   ];
 
