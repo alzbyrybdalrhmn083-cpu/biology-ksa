@@ -49,7 +49,10 @@
         ch2: "data/bio1/content/ch2.json",
         ch3: "data/bio1/content/ch3.json",
         ch4: "data/bio1/content/ch4.json",
-        ch5: "data/bio1/content/ch5.json"
+        ch5: "data/bio1/content/ch5.json",
+        ch6: "data/bio1/content/ch6.json",
+        ch7: "data/bio1/content/ch7.json",
+        ch8: "data/bio1/content/ch8.json"
       }
     },
 

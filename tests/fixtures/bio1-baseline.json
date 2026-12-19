@@ -82,8 +82,7 @@
    "lessons": [
     "6-1",
     "6-2",
-    "6-3",
-    "6-rev"
+    "6-3"
    ]
   },
   {
@@ -93,8 +92,7 @@
     "7-1",
     "7-2",
     "7-3",
-    "7-4",
-    "7-rev"
+    "7-4"
    ]
   },
   {
@@ -103,8 +101,7 @@
    "lessons": [
     "8-1",
     "8-2",
-    "8-3",
-    "8-rev"
+    "8-3"
    ]
   },
   {
@@ -236,15 +233,6 @@
    "sections": 4
   },
   {
-   "id": "6-rev",
-   "chapterId": "ch6",
-   "title": "مراجعة الفصل ٦ والإثراء والاختبار المقنن",
-   "modelKey": "animal_phylogeny,symmetry_types",
-   "quiz": 4,
-   "terms": 3,
-   "sections": 3
-  },
-  {
    "id": "7-1",
    "chapterId": "ch7",
    "title": "٧-١ الديدان المفلطحة",
@@ -281,15 +269,6 @@
    "sections": 4
   },
   {
-   "id": "7-rev",
-   "chapterId": "ch7",
-   "title": "مراجعة الفصل ٧ والإثراء والاختبار المقنن",
-   "modelKey": "worm_compare,earthworm_3d",
-   "quiz": 4,
-   "terms": 1,
-   "sections": 3
-  },
-  {
    "id": "8-1",
    "chapterId": "ch8",
    "title": "٨-١ خصائص المفصليات",
@@ -315,15 +294,6 @@
    "quiz": 4,
    "terms": 4,
    "sections": 4
-  },
-  {
-   "id": "8-rev",
-   "chapterId": "ch8",
-   "title": "مراجعة الفصل ٨ والإثراء والاختبار المقنن",
-   "modelKey": "arthropod_classes,metamorphosis,arthropod_resp",
-   "quiz": 4,
-   "terms": 1,
-   "sections": 3
   },
   {
    "id": "ref-1",
