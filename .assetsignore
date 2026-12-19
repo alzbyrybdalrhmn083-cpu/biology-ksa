@@ -7,3 +7,11 @@ wrangler.jsonc
 .wrangler
 node_modules
 tests
+
+# أدوات Claude Code وخريطة Graphify ليست ملفات موقع
+.claude
+.mcp.json
+.gitignore
+.graphifyignore
+graphify-out
+CLAUDE.md

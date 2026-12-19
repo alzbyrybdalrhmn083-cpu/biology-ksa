@@ -1,0 +1,12 @@
+assets/
+legacy/
+data/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+.wrangler/
+node_modules/
+graphify-out/
