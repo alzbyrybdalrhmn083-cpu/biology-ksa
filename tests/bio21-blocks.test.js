@@ -6,7 +6,7 @@
  * - مجموع الفصلين ١ و٢ بين ١٢ و١٨ صفحة (تحذير فقط)
  * - المقاسات تحقق حدود القراءة: متن ≥ 12px على هاتف 360px و≥ 14px على حاسوب 1366px، وتسميات ≥ 10.5px
  * - ألوان القالب تحقق WCAG AA
- * - «أحياء ١» لم يفعّل تعدد الصفحات */
+ * - «أحياء ١»: تعدد الصفحات مفعّل لملفات محتواه فقط (data/bio1/content)، ومفاتيح المجسمات في خاناتها مطابقة لبيانات الدرس */
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +26,7 @@ const C = require(path.join(ROOT, 'js/courses/registry.js'));
 require(path.join(ROOT, 'js/courses/bio1.js'));
 require(path.join(ROOT, 'js/courses/bio2-1.js'));
 const bio1 = C.get('bio1'), bio21 = C.get('bio2-1');
-check('bio1 does not enable the pager', !(bio1.book && bio1.book.pager) && !(bio1.book && bio1.book.content));
+check('bio1 enables the pager with its own per-chapter content files', bio1.book.pager === true && /^ch1(,ch\d)*$/.test(Object.keys(bio1.book.content).join()) && Object.values(bio1.book.content).every(f => f.indexOf('data/bio1/content/') === 0));
 check('bio2-1 enables the pager with per-chapter content files (ch1, ch2, then later chapters in order)', bio21.book.pager === true && /^ch1,ch2(,ch\d)*$/.test(Object.keys(bio21.book.content).join()));
 
 const TYPES = new Set(['opener', 'heading', 'bullets', 'definition', 'paragraph', 'table', 'example', 'keyPoints', 'modelSlot']);
@@ -118,6 +118,51 @@ PROFILES.forEach(pf => {
   if (ch12 < 12 || ch12 > 18) console.warn('⚠ ' + pf.name + ': chapters 1–2 total ' + ch12 + ' is outside 12–18');
 });
 check('page counts are identical on phone and laptop (shared layout)', totals.phone === totals.laptop);
+
+/* -------- «أحياء ١»: ملفات المحتوى (data/bio1/content) --------
+   بيانات الدرس في «أحياء ١» بلا حقل pages ولا قائمة مفردات، فنتحقق من المخطط نفسه ومن التقسيم،
+   ومن أن خانة المجسم تحمل مفاتيح المجسمات نفسها في بيانات الدرس (المجسمات لا تتغير) */
+const MARK1 = /⟦للمراجعة:[ \u00a0]ص[ \u00a0][0-9٠-٩]+⟧/g;   /* أحياء ١: أرقام لاتينية أو عربية */
+Object.entries(bio1.book.content).forEach(([chId, file]) => {
+  check('bio1 ' + chId + ': content file exists', fs.existsSync(path.join(ROOT, file)), file);
+  const doc = read(file), meta = read('data/bio1/' + chId + '.json');
+  check('bio1 ' + chId + ': schema id and course', doc.schema === 'bio-blocks/2' && doc.course === 'bio1' && doc.chapter === chId);
+  check('bio1 ' + chId + ': every content lesson exists in the chapter data', Object.keys(doc.lessons).every(id => meta.lessons.some(L => L.id === id)));
+  Object.entries(doc.lessons).forEach(([id, e]) => {
+    const bl = e.blocks, L = meta.lessons.find(x => x.id === id) || {};
+    check('bio1 ' + id + ': has blocks', Array.isArray(bl) && bl.length > 5);
+    const bad = bl.filter(b => !TYPES.has(b.type) || !isPage(b.sourcePage));
+    check('bio1 ' + id + ': every block has a known type and an integer sourcePage', !bad.length, JSON.stringify(bad[0]));
+    const ms = bl.find(b => b.type === 'modelSlot');
+    check('bio1 ' + id + ': opener first, keyPoints last, modelSlot keys equal the lesson model3d', bl[0].type === 'opener' && bl[bl.length - 1].type === 'keyPoints' && ms && ms.model3d === (L.model3d || ''), ms && ms.model3d + ' vs ' + L.model3d);
+    let mono = true; for (let i = 3; i < bl.length - 1; i++) if (bl[i].sourcePage < bl[i - 1].sourcePage && bl[i - 1].type !== 'modelSlot') mono = false;
+    check('bio1 ' + id + ': blocks follow the book page order', mono);
+    const op = bl[0];
+    check('bio1 ' + id + ': opener has AR/EN titles, main idea, objectives', op.title && op.titleEn && op.mainIdea && op.mainIdea.text && isPage(op.mainIdea.sourcePage) && op.objectives.length && op.objectives.every(o => o.text && isPage(o.sourcePage)));
+    check('bio1 ' + id + ': vocabulary entries have a term, definition, page and source', op.vocabulary.length && op.vocabulary.every(v => v.term && v.definition && isPage(v.sourcePage) && (v.source === 'glossary' || v.source === 'margin')));
+    const kp = bl[bl.length - 1];
+    check('bio1 ' + id + ': 3–6 key points, each with a page', kp.points.length >= 3 && kp.points.length <= 6 && kp.points.every(p => p.text && isPage(p.sourcePage)));
+    check('bio1 ' + id + ': section headings present', bl.filter(b => b.type === 'heading' && b.level === 1).length >= 2);
+    const bul = bl.filter(b => b.type === 'bullets');
+    check('bio1 ' + id + ': every bullet carries its book page', bul.length && bul.every(b => b.items.length && b.items.every(it => it.text && isPage(it.sourcePage))));
+    check('bio1 ' + id + ': no long verbatim paragraphs', !bl.some(b => b.type === 'paragraph'));
+    bul.forEach(b => b.items.forEach(it => { const n = ((it.lead || '') + it.text).length; if (n > 140) console.warn('⚠ bio1 ' + id + ': bullet «' + (it.lead || '') + '» is ' + n + ' chars (> 140)'); }));
+    bl.filter(b => b.type === 'table').forEach(t => check('bio1 ' + id + ': table «' + t.title + '» rows match headers', t.rows.length && t.rows.every(r => r.length === t.headers.length)));
+    const txt = JSON.stringify(bl), marks = txt.match(MARK1) || [];
+    if (marks.length) console.log('  review markers in bio1 ' + id + ': ' + marks.join(' '));
+    check('bio1 ' + id + ': no tashkeel, PUA or malformed review markers', !/[\u064B-\u0652\uE000-\uF8FF]/.test(txt.replace(MARK1, '')) && txt.replace(MARK1, '').indexOf('⟦') < 0);
+    PROFILES.forEach(pf => {
+      const res = LP.paginate(bl, fakeCtx(), { PW, PH, FONT });
+      const a = LP.audit(bl, fakeCtx(), { PW, PH, FONT, scale: pf.scale });
+      const n = res.leaves.length;
+      /* سقف المخطط ٤ صفحات؛ هدف «أحياء ١» ٣ صفحات (تحذير فوقه) */
+      check('bio1 ' + pf.name + ' ' + id + ': 2–4 pages (' + n + ')', n >= 2 && n <= 4);
+      if (n > 3) console.warn('⚠ bio1 ' + pf.name + ' ' + id + ': ' + n + ' pages (target ≤ 3)');
+      check('bio1 ' + pf.name + ' ' + id + ': nothing outside the text area, no overlap, no line wider than its box', a.issues.length === 0, JSON.stringify(a.issues[0]));
+      check('bio1 ' + pf.name + ' ' + id + ': no heading left alone at the bottom of a page', !res.leaves.some(l => { const last = l.items[l.items.length - 1]; return last && last.u.kind === 'heading'; }));
+    });
+  });
+});
 
 /* -------- حدود القراءة (بكسل CSS) --------
    الصفحة (1024 وحدة) تظهر بعرض 284px على هاتف 360px و394px على حاسوب 1366px في العرض الافتراضي (مقاس من المتصفح) */

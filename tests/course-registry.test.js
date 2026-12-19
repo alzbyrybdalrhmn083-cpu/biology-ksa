@@ -108,7 +108,7 @@ require(path.join(ROOT, 'js/core/data-loader.js'));
 global.BioDataLoader.load(true).then(D => {
   const pages = D.getPages().map(p => ({ id: String(p.lesson.id), chapterId: p.chapterId, title: p.view.title, modelKey: p.view.modelKey, quiz: p.view.quiz.length, terms: p.view.terms.length, sections: p.view.sections.length }));
   check('loader read the active course', D.getCourseId() === 'bio1');
-  check('31 lessons as in the baseline', pages.length === base.pages.length, pages.length);
+  check('30 lessons as in the baseline (1-rev removed on request)', pages.length === base.pages.length, pages.length);
   const mism = pages.filter((p, i) => JSON.stringify(p) !== JSON.stringify(base.pages[i]));
   check('every lesson (id, chapter, title, models, quiz, terms, sections) matches the baseline', mism.length === 0, JSON.stringify(mism[0] || ''));
   const ch = D.getChapters().map(c => c.id + ':' + c.title);

@@ -40,7 +40,13 @@
     book: {
       brand: "أحياء ١ • المنصة التفاعلية",
       welcomeChapter: "أحياء ١",
-      docTitle: "أحياء ١"
+      docTitle: "أحياء ١",
+      /* دروس متعددة الصفحات (js/book3d/lesson-pager.js) بالطريقة نفسها في bio2-1.js: الدرس الذي له blocks
+         يُقسم إلى صفحات، وبقية الدروس تبقى صفحة واحدة كما هي. المخطط: docs/bio21-content-schema.md */
+      pager: true,
+      content: {
+        ch1: "data/bio1/content/ch1.json"
+      }
     },
 
     /* الفصول: motif = لوحة فاصل الفصل (js/book3d/divider-ornaments.js)،
