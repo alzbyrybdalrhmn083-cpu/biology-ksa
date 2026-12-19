@@ -1,0 +1,356 @@
+{
+ "course": "bio1",
+ "chapter": "ch5",
+ "schema": "bio-blocks/2",
+ "source": "كتاب الطالب الأحياء 1، طبعة 1448هـ",
+ "lessons": {
+  "5-1": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 122,
+     "number": "5-1",
+     "title": "مدخل إلى الفطريات",
+     "titleEn": "Introduction to Fungi",
+     "mainIdea": {
+      "text": "الفطريات مخلوقات حية وحيدة الخلية أو عديدة الخلايا، حقيقية النوى، غير ذاتية التغذي، تتغذى رميا أو تطفليا أو تكافليا.",
+      "sourcePage": 120
+     },
+     "objectives": [
+      {
+       "text": "⟦للمراجعة: ص 122⟧",
+       "sourcePage": 122
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "الخيوط الفطرية",
+       "termEn": "hypha",
+       "definition": "وحدات التركيب الرئيسة للفطر العديد الخلايا، وتكون خيطية الشكل.",
+       "sourcePage": 270,
+       "source": "glossary"
+      },
+      {
+       "term": "الجسم الثمري",
+       "termEn": "fruiting body",
+       "definition": "تركيب تكاثري ينتج أبواغا في الفطريات.",
+       "sourcePage": 269,
+       "source": "glossary"
+      },
+      {
+       "term": "الحاجز",
+       "termEn": "septum",
+       "definition": "جدار مستعرض يقسم الخيوط الفطرية إلى خلايا.",
+       "sourcePage": 270,
+       "source": "glossary"
+      },
+      {
+       "term": "الممص",
+       "termEn": "haustorium",
+       "definition": "خيط فطري في الفطريات التطفلية ينمو في أنسجة العائل ليمتص الغذاء.",
+       "sourcePage": 276,
+       "source": "glossary"
+      },
+      {
+       "term": "البوغ",
+       "termEn": "spore",
+       "definition": "خلية تكاثرية أحادية العدد الكروموسومي ذات جدار سميك، تكون مخلوقا جديدا دون اندماج الجاميتات.",
+       "sourcePage": 267,
+       "source": "glossary"
+      },
+      {
+       "term": "حافظة الأبواغ",
+       "termEn": "sporangium",
+       "definition": "كيس يحوي أبواغا ويحميها ويمنع جفافها.",
+       "sourcePage": 270,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 122,
+     "model3d": "mushroom,hyphae_types,yeast_budding"
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "تركيب الفطريات",
+     "sourcePage": 123,
+     "textEn": "Structure of Fungi"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 123,
+     "items": [
+      {
+       "lead": "الجدار الخلوي:",
+       "text": "من الكايتين لا السيليلوز.",
+       "sourcePage": 123
+      },
+      {
+       "lead": "الغزل الفطري:",
+       "text": "شبكة من الخيوط الفطرية تحت الأرض، وفوقها الجسم الثمري.",
+       "sourcePage": 123
+      },
+      {
+       "lead": "الحواجز:",
+       "text": "الخيوط غير المجزأة مدمج خلوي.",
+       "sourcePage": 124
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "التغذي في الفطريات",
+     "sourcePage": 124,
+     "textEn": "Nutrition in Fungi"
+    },
+    {
+     "type": "table",
+     "title": "الجدول 5-1 طرائق التغذي في الفطريات",
+     "headers": [
+      "النوع",
+      "الآلية",
+      "مثال"
+     ],
+     "rows": [
+      [
+       "الرمية",
+       "تتغذى على الميت",
+       "المشروم"
+      ],
+      [
+       "التطفلية",
+       "تمتص من عائل حي",
+       "صدأ القمح"
+      ],
+      [
+       "تبادل المنفعة",
+       "ماء ومعادن مقابل السكر",
+       "الصويا"
+      ]
+     ],
+     "sourcePage": 124
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "التكاثر والتكيف للبقاء",
+     "sourcePage": 126,
+     "textEn": "Reproduction and Adaptation"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 126,
+     "items": [
+      {
+       "lead": "التكاثر:",
+       "text": "لاجنسيا بالتبرعم أو التجزؤ أو الأبواغ، ومعظمها جنسيا ⟦للمراجعة: ص 125⟧.",
+       "sourcePage": 127
+      },
+      {
+       "lead": "التكيف للبقاء:",
+       "text": "أبواغ كثيرة خفيفة مقاومة للماء تنقلها الرياح، تحميها حافظة الأبواغ.",
+       "sourcePage": 126
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "تهضم الفطريات طعامها خارجيا ثم تمتصه.",
+       "sourcePage": 124
+      },
+      {
+       "text": "تكون الخيوط الفطرية الغزل الفطري.",
+       "sourcePage": 127
+      },
+      {
+       "text": "تتغذى رميا أو تطفليا أو تكافليا.",
+       "sourcePage": 127
+      }
+     ],
+     "sourcePage": 127
+    }
+   ]
+  },
+  "5-2": {
+   "blocks": [
+    {
+     "type": "opener",
+     "sourcePage": 128,
+     "number": "5-2",
+     "title": "تنوع الفطريات وبيئتها",
+     "titleEn": "Diversity of Fungi and its Ecology",
+     "mainIdea": {
+      "text": "تصنف الفطريات إلى أربع شعب رئيسة، وتمثل الأشنات والفطريات الجذرية علاقات تكافلية مهمة بين الفطريات والمخلوقات الأخرى.",
+      "sourcePage": 128
+     },
+     "objectives": [
+      {
+       "text": "تحدد الشعب الأربع الرئيسة للفطريات وخصائصها وأنماط تكاثرها.",
+       "sourcePage": 128
+      },
+      {
+       "text": "تحدد خصائص الأشنات وعلاقات الفطريات الجذرية.",
+       "sourcePage": 128
+      },
+      {
+       "text": "تذكر فوائد الفطريات ومضارها للإنسان.",
+       "sourcePage": 128
+      }
+     ],
+     "vocabulary": [
+      {
+       "term": "الساق الهوائية",
+       "termEn": "stolon",
+       "definition": "نوع من الخيوط الفطرية يكونه الفطر الذي يمتد فوق سطح الطعام.",
+       "sourcePage": 271,
+       "source": "glossary"
+      },
+      {
+       "term": "الخلية المشيجية",
+       "termEn": "gametangium",
+       "definition": "تركيب تكاثري في طرف الخيط الفطري يحتوي نواة أحادية الكروموسومات.",
+       "sourcePage": 270,
+       "source": "glossary"
+      },
+      {
+       "term": "حامل الكونيديا",
+       "termEn": "conidiophore",
+       "definition": "خيوط فطرية منتجة للأبواغ في الفطريات الكيسية.",
+       "sourcePage": 270,
+       "source": "glossary"
+      },
+      {
+       "term": "الثمرة الدعامية",
+       "termEn": "basidiocarp",
+       "definition": "جسم ثمري في الفطريات الدعامية.",
+       "sourcePage": 269,
+       "source": "glossary"
+      },
+      {
+       "term": "الأشنات",
+       "termEn": "lichen",
+       "definition": "فطريات كيسية تعيش مع طحالب خضراء أو بكتيريا خضراء مزرقة في علاقة تكافلية.",
+       "sourcePage": 266,
+       "source": "glossary"
+      },
+      {
+       "term": "المعالجة الحيوية",
+       "termEn": "Bioremediation",
+       "definition": "من المجالات العلمية الجديدة لتنظيف البيئة من الملوثات التي تهدد الأنظمة البيئية.",
+       "sourcePage": 276,
+       "source": "glossary"
+      }
+     ]
+    },
+    {
+     "type": "modelSlot",
+     "sourcePage": 128,
+     "model3d": "fungi_phyla,bread_mold,lichen,mycorrhizae"
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "شعب الفطريات",
+     "sourcePage": 128,
+     "textEn": "Classification of Fungi"
+    },
+    {
+     "type": "table",
+     "title": "الجدول 5-2 تصنيف شعب الفطريات",
+     "headers": [
+      "الشعبة",
+      "الخصائص",
+      "مثال"
+     ],
+     "rows": [
+      [
+       "اللزجة المختلطة",
+       "أبواغ سوطية",
+       "عفن الماء"
+      ],
+      [
+       "الاقترانية",
+       "ساق هوائية",
+       "عفن الخبز"
+      ],
+      [
+       "الكيسية",
+       "أبواغ داخل كيس",
+       "الخميرة"
+      ],
+      [
+       "الدعامية",
+       "أبواغ دعامية",
+       "المشروم"
+      ],
+      [
+       "الناقصة",
+       "بلا تكاثر جنسي",
+       "البنسيليوم"
+      ]
+     ],
+     "sourcePage": 132
+    },
+    {
+     "type": "heading",
+     "level": 1,
+     "text": "التكافل وأثر الفطريات",
+     "sourcePage": 132,
+     "textEn": "Symbiosis and Human Impact"
+    },
+    {
+     "type": "bullets",
+     "sourcePage": 134,
+     "items": [
+      {
+       "lead": "الأشنات:",
+       "text": "فطر مع طحلب أو بكتيريا خضراء مزرقة، ومؤشر حيوي لتلوث الهواء.",
+       "sourcePage": 134
+      },
+      {
+       "lead": "الفطريات الجذرية:",
+       "text": "تزيد امتصاص الجذور للماء والمعادن مقابل الكربوهيدرات.",
+       "sourcePage": 135
+      },
+      {
+       "lead": "الفوائد:",
+       "text": "البنسلين، والخميرة والمشروم، والمعالجة الحيوية للملوثات.",
+       "sourcePage": 136
+      },
+      {
+       "lead": "الأضرار:",
+       "text": "صدأ القمح والبياض الزغبي، والقدم الرياضي وعدوى الخميرة.",
+       "sourcePage": 137
+      }
+     ]
+    },
+    {
+     "type": "keyPoints",
+     "title": "نقاط مهمة",
+     "points": [
+      {
+       "text": "الشعب الرئيسة: المختلطة والاقترانية والكيسية والدعامية.",
+       "sourcePage": 138
+      },
+      {
+       "text": "الأشنات مؤشر حيوي لنقاء الهواء.",
+       "sourcePage": 138
+      },
+      {
+       "text": "للفطريات فوائد طبية وغذائية، وبعضها ممرض.",
+       "sourcePage": 138
+      }
+     ],
+     "sourcePage": 138
+    }
+   ]
+  }
+ }
+}

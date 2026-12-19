@@ -65,8 +65,7 @@
    "title": "الفصل الرابع: الطلائعيات",
    "lessons": [
     "4-1",
-    "4-2",
-    "4-rev"
+    "4-2"
    ]
   },
   {
@@ -74,8 +73,7 @@
    "title": "الفصل الخامس: الفطريات",
    "lessons": [
     "5-1",
-    "5-2",
-    "5-rev"
+    "5-2"
    ]
   },
   {
@@ -193,15 +191,6 @@
    "sections": 6
   },
   {
-   "id": "4-rev",
-   "chapterId": "ch4",
-   "title": "مراجعة الفصل ٤ والإثراء والاختبار المقنن",
-   "modelKey": "algae_generations,malaria_cycle,euglena",
-   "quiz": 4,
-   "terms": 2,
-   "sections": 2
-  },
-  {
    "id": "5-1",
    "chapterId": "ch5",
    "title": "٥-١ مدخل إلى الفطريات",
@@ -218,15 +207,6 @@
    "quiz": 6,
    "terms": 12,
    "sections": 4
-  },
-  {
-   "id": "5-rev",
-   "chapterId": "ch5",
-   "title": "مراجعة الفصل ٥ والإثراء والاختبار المقنن",
-   "modelKey": "fairy_ring,basidio_cycle",
-   "quiz": 4,
-   "terms": 3,
-   "sections": 2
   },
   {
    "id": "6-1",
