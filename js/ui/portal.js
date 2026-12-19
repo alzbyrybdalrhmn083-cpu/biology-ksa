@@ -587,6 +587,18 @@
         font-size: 17px;
         color: #1d1503;
         background: linear-gradient(135deg, #f6e3ab, #c9a24a);
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .prtl-avatar img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: 50% 20%;
       }
       .prtl-teacher > span:last-child {
         display: flex;
@@ -1638,7 +1650,7 @@
               </div>
 
               <div class="prtl-teacher" id="prtlTeacherBadge" role="button" tabindex="0">
-                <span class="prtl-avatar">و</span>
+                <span class="prtl-avatar">و<img src="assets/images/teacher-portrait.webp" alt="الأستاذ وليد أمير العبدلي" width="46" height="46" decoding="async"></span>
                 <span><small>إعداد وتصميم</small><b>الأستاذ وليد أمير العبدلي</b></span>
               </div>
             </div>
