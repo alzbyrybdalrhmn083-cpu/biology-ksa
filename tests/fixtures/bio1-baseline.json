@@ -41,8 +41,7 @@
    "title": "الفصل الأول: دراسة الحياة",
    "lessons": [
     "1-1",
-    "1-2",
-    "1-rev"
+    "1-2"
    ]
   },
   {
@@ -140,15 +139,6 @@
    "quiz": 6,
    "terms": 19,
    "sections": 5
-  },
-  {
-   "id": "1-rev",
-   "chapterId": "ch1",
-   "title": "مراجعة الفصل ١ والإثراء والاختبار المقنن",
-   "modelKey": "life_levels,scientific_method,cell",
-   "quiz": 4,
-   "terms": 2,
-   "sections": 2
   },
   {
    "id": "2-1",

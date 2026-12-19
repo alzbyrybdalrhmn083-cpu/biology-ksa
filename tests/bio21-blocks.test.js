@@ -122,7 +122,7 @@ check('page counts are identical on phone and laptop (shared layout)', totals.ph
 /* -------- «أحياء ١»: ملفات المحتوى (data/bio1/content) --------
    بيانات الدرس في «أحياء ١» بلا حقل pages ولا قائمة مفردات، فنتحقق من المخطط نفسه ومن التقسيم،
    ومن أن خانة المجسم تحمل مفاتيح المجسمات نفسها في بيانات الدرس (المجسمات لا تتغير) */
-const MARK1 = /⟦للمراجعة:[ \u00a0]ص[ \u00a0][٠-٩]+⟧/g;
+const MARK1 = /⟦للمراجعة:[ \u00a0]ص[ \u00a0][0-9٠-٩]+⟧/g;   /* أحياء ١: أرقام لاتينية أو عربية */
 Object.entries(bio1.book.content).forEach(([chId, file]) => {
   check('bio1 ' + chId + ': content file exists', fs.existsSync(path.join(ROOT, file)), file);
   const doc = read(file), meta = read('data/bio1/' + chId + '.json');
@@ -155,9 +155,9 @@ Object.entries(bio1.book.content).forEach(([chId, file]) => {
       const res = LP.paginate(bl, fakeCtx(), { PW, PH, FONT });
       const a = LP.audit(bl, fakeCtx(), { PW, PH, FONT, scale: pf.scale });
       const n = res.leaves.length;
-      /* «أحياء ١» يحتفظ بقائمة مفرداته كاملة بتعريفاتها الحرفية، فسقفه ٦ صفحات (تحذير فوق ٤) */
-      check('bio1 ' + pf.name + ' ' + id + ': 2–6 pages (' + n + ')', n >= 2 && n <= 6);
-      if (n > 4) console.warn('⚠ bio1 ' + pf.name + ' ' + id + ': ' + n + ' pages (> 4)');
+      /* سقف المخطط ٤ صفحات؛ هدف «أحياء ١» ٣ صفحات (تحذير فوقه) */
+      check('bio1 ' + pf.name + ' ' + id + ': 2–4 pages (' + n + ')', n >= 2 && n <= 4);
+      if (n > 3) console.warn('⚠ bio1 ' + pf.name + ' ' + id + ': ' + n + ' pages (target ≤ 3)');
       check('bio1 ' + pf.name + ' ' + id + ': nothing outside the text area, no overlap, no line wider than its box', a.issues.length === 0, JSON.stringify(a.issues[0]));
       check('bio1 ' + pf.name + ' ' + id + ': no heading left alone at the bottom of a page', !res.leaves.some(l => { const last = l.items[l.items.length - 1]; return last && last.u.kind === 'heading'; }));
     });
