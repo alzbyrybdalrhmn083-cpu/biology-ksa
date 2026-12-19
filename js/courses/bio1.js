@@ -45,7 +45,9 @@
          يُقسم إلى صفحات، وبقية الدروس تبقى صفحة واحدة كما هي. المخطط: docs/bio21-content-schema.md */
       pager: true,
       content: {
-        ch1: "data/bio1/content/ch1.json"
+        ch1: "data/bio1/content/ch1.json",
+        ch2: "data/bio1/content/ch2.json",
+        ch3: "data/bio1/content/ch3.json"
       }
     },
 
