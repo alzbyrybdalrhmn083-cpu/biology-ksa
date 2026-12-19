@@ -26,7 +26,7 @@ const C = require(path.join(ROOT, 'js/courses/registry.js'));
 require(path.join(ROOT, 'js/courses/bio1.js'));
 require(path.join(ROOT, 'js/courses/bio2-1.js'));
 const bio1 = C.get('bio1'), bio21 = C.get('bio2-1');
-check('bio1 enables the pager with its own per-chapter content files', bio1.book.pager === true && /^ch1(,ch\d)*$/.test(Object.keys(bio1.book.content).join()) && Object.values(bio1.book.content).every(f => f.indexOf('data/bio1/content/') === 0));
+check('bio1 enables the pager with its own per-chapter content files', bio1.book.pager === true && /^ch1(,ch\d)*(,ref)?$/.test(Object.keys(bio1.book.content).join()) && Object.values(bio1.book.content).every(f => f.indexOf('data/bio1/content/') === 0));
 check('bio2-1 enables the pager with per-chapter content files (ch1, ch2, then later chapters in order)', bio21.book.pager === true && /^ch1,ch2(,ch\d)*$/.test(Object.keys(bio21.book.content).join()));
 
 const TYPES = new Set(['opener', 'heading', 'bullets', 'definition', 'paragraph', 'table', 'example', 'keyPoints', 'modelSlot']);
