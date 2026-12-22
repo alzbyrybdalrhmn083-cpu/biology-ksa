@@ -1,17 +1,17 @@
-# Graph Report - biology-ksa  (2026-12-19)
+# Graph Report - biology-ksa  (2026-12-22)
 
 ## Corpus Check
-- 76 files · ~203,038 words
+- 79 files · ~204,256 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .jsonc 1)
 
 ## Summary
-- 973 nodes · 1842 edges · 62 communities (49 shown, 13 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 222 edges (avg confidence: 0.85)
+- 994 nodes · 1957 edges · 57 communities (46 shown, 11 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 222 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ff484e5f`
+- Built from commit: `e550ec66`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -39,20 +39,17 @@
 - attach
 - drawLeftPage
 - frame
-- ChapterEnvironment.js
+- bio22-scaffold.test.js
 - ch6.js
-- MicrobeWorld
 - redrawPages
 - model-views.js
 - ch9.js
 - course-registry.test.js
-- ChapterEnvironmentManager.js
 - explode-controller.js
 - ch2.js
 - bio21-models.test.js
 - ch5.js
 - قواعد منصة biology-ksa
-- ASPECT_NOMINAL
 - tap
 - ch7.js
 - startClosing
@@ -61,11 +58,7 @@
 - bridge.js
 - mount
 - ch4.js
-- ch2-tree-of-life.js
-- ch5-fungi.js
 - low
-- ch6-animals.js
-- ch7-worms-mollusks.js
 - ebooks-tab.js
 - context7
 - worker.js
@@ -92,13 +85,13 @@
   docs/models-3d-guide.md → js/models/bio21/kit.js
 - `setCut()` --indirect_call--> `partKey()`  [INFERRED]
   js/book3d/model-views.js → js/ui/shell.js
-- `DNAWorld` --inherits--> `ChapterEnvironment`  [EXTRACTED]
-  js/background/worlds/ch1-dna.js → js/background/ChapterEnvironment.js
+- `surf()` --indirect_call--> `N()`  [INFERRED]
+  js/models/bio21/ch1.js → js/models/bio21/ch2.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (62 total, 13 thin omitted)
+## Communities (57 total, 11 thin omitted)
 
 ### Community 0 - "BackgroundSystem.js"
 Cohesion: 0.05
@@ -129,8 +122,8 @@ Cohesion: 0.17
 Nodes (29): activeCourse(), asArr(), build(), cleanMarks(), contentChapters(), contentMap(), escHTML(), fetchJSON() (+21 more)
 
 ### Community 7 - "bio21-blocks.test.js"
-Cohesion: 0.07
-Nodes (21): bio1, bio21, C, CAIRO, CSS, fs, G, LESSONS (+13 more)
+Cohesion: 0.06
+Nodes (25): bio1, bio21, bio22, C, CAIRO, CSS, fs, G (+17 more)
 
 ### Community 8 - "sim-legacy.js"
 Cohesion: 0.07
@@ -145,8 +138,8 @@ Cohesion: 0.16
 Nodes (25): audit(), blockPages(), blockUnits(), design(), dot(), drawItem(), drawLeaf(), geometry() (+17 more)
 
 ### Community 11 - "ChapterEnvironment"
-Cohesion: 0.11
-Nodes (3): ChapterEnvironment, easeInOutCubic(), rng()
+Cohesion: 0.06
+Nodes (26): ASPECT_NOMINAL, ChapterEnvironment, easeInOutCubic(), materialFactory, rng(), TAN_HALF_FOV, idle(), WORLD_MODULES (+18 more)
 
 ### Community 12 - "book-stage.js"
 Cohesion: 0.14
@@ -192,17 +185,13 @@ Nodes (15): drawDividerLeft(), drawDividerRight(), drawLeftPage(), drawLessonPag
 Cohesion: 0.15
 Nodes (15): frame(), onVisibility(), setHint(), sfxPaper(), stageCovered(), startOpening(), startRiffle(), startWaiting() (+7 more)
 
-### Community 23 - "ChapterEnvironment.js"
-Cohesion: 0.24
-Nodes (8): materialFactory, TAN_HALF_FOV, disposeDeep(), TEX_KEYS, FRAGMENT_HELPERS_GLSL, NOISE_GLSL, SHARED_UNIFORMS_GLSL, VERTEX_HELPERS_GLSL
+### Community 23 - "bio22-scaffold.test.js"
+Cohesion: 0.15
+Nodes (12): chs, fs, html, man, path, read(), ref, ROOT (+4 more)
 
 ### Community 24 - "ch6.js"
 Cohesion: 0.18
 Nodes (5): cellOutline(), edge(), sboxGeo(), sboxPt(), sboxR()
-
-### Community 25 - "MicrobeWorld"
-Cohesion: 0.27
-Nodes (4): capsule(), merge(), MicrobeWorld, tailStrip()
 
 ### Community 26 - "redrawPages"
 Cohesion: 0.28
@@ -219,10 +208,6 @@ Nodes (5): arrowGeo(), chainGeo(), co2Geo(), merge(), tubeGeo()
 ### Community 29 - "course-registry.test.js"
 Cohesion: 0.15
 Nodes (9): b21, base, bio1, { C }, fs, issue, list, path (+1 more)
-
-### Community 30 - "ChapterEnvironmentManager.js"
-Cohesion: 0.18
-Nodes (4): idle(), WORLD_MODULES, DNAWorld, ArthropodWorld
 
 ### Community 31 - "explode-controller.js"
 Cohesion: 0.33
@@ -243,10 +228,6 @@ Nodes (5): leafGeo(), merge(), rhizoidGeo(), shoot(), tubeGeo()
 ### Community 35 - "قواعد منصة biology-ksa"
 Cohesion: 0.22
 Nodes (8): 1. المخطط: `bio-blocks/2`, 2. سقف الصفحات: 3 صفحات كحد أقصى لكل درس, 3. ما يُستبعد من الكتاب, 4. الشكل الكتابي, 5. معرفات المجسمات `model3d`, التحقق بعد كل تعديل, قواعد منصة biology-ksa, ممنوع
-
-### Community 36 - "ASPECT_NOMINAL"
-Cohesion: 0.22
-Nodes (3): ASPECT_NOMINAL, ProtistWorld, EchinodermWorld
 
 ### Community 37 - "tap"
 Cohesion: 0.25
@@ -285,8 +266,8 @@ Cohesion: 0.50
 Nodes (5): low, lum(), over(), ratio(), rgb()
 
 ### Community 52 - "ebooks-tab.js"
-Cohesion: 0.83
-Nodes (3): bookCard(), injectStyles(), renderEbooks()
+Cohesion: 0.70
+Nodes (4): bookCard(), courseCard(), injectStyles(), renderEbooks()
 
 ### Community 53 - "context7"
 Cohesion: 0.50
@@ -298,14 +279,14 @@ Nodes (3): fetch(), handleVisits(), json()
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `npx`, `@upstash/context7-mcp`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 256 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 258 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `initStage()` connect `initStage` to `book-stage.js`, `poke`, `goLeaf`, `drawLeftPage`, `frame`, `redrawPages`, `tap`, `startClosing`, `canvasTex`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `initStage()` (e.g. with `onVisibility()` and `resize()`) actually correct?**
   _`initStage()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `npx`, `@upstash/context7-mcp` to the rest of the system?**
@@ -313,7 +294,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `BackgroundSystem.js` be split into smaller, more focused modules?**
   _Cohesion score 0.05442428730099963 - nodes in this community are weakly interconnected._
 - **Why does `دليل المجسمات ثلاثية الأبعاد (3D Models)` connect `kit.js` to `poke`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `bind()` (e.g. with `boot()` and `next()`) actually correct?**
   _`bind()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `shell.js` be split into smaller, more focused modules?**

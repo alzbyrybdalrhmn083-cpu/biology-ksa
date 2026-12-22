@@ -1,0 +1,57 @@
+{
+  "id": "ch2",
+  "title": "الفصل الثاني: الجهاز العصبي",
+  "titleEn": "Nervous System",
+  "bigIdea": "",
+  "pages": {
+    "from": 34,
+    "to": 59
+  },
+  "sources": {
+    "title": 34
+  },
+  "lessons": [
+    {
+      "id": "2-1",
+      "title": "2-1 تركيب الجهاز العصبي",
+      "titleEn": "Structure of the Nervous System",
+      "pages": {
+        "from": 36,
+        "to": 41
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "2-2",
+      "title": "2-2 تنظيم الجهاز العصبي",
+      "titleEn": "Organization of the Nervous System",
+      "pages": {
+        "from": 42,
+        "to": 47
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "2-3",
+      "title": "2-3 تأثير العقاقير",
+      "titleEn": "The Effects of Drugs",
+      "pages": {
+        "from": 48,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

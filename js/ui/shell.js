@@ -275,7 +275,7 @@
 
     el["model-title"].textContent = has
       ? ((p && p.view.modelTitle) || "المجسم ثلاثي الأبعاد")
-      : "لا يوجد مجسم لهذا الدرس";
+      : (S.model.soon ? "المجسم قيد الإعداد" : "لا يوجد مجسم لهذا الدرس");
 
     $$("[data-model-action]").forEach(function (b) {
       var a = b.dataset.modelAction;
@@ -998,7 +998,8 @@
         modelKey: d.modelKey != null ? d.modelKey : null,
         modelKeys: Array.isArray(d.modelKeys) ? d.modelKeys : [],
         parts: Array.isArray(d.parts) ? d.parts : [],
-        activePart: d.activePart != null ? d.activePart : null
+        activePart: d.activePart != null ? d.activePart : null,
+        soon: !!d.soon
       };
       renderModel();
     });

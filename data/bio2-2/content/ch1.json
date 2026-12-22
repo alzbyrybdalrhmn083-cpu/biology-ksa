@@ -1,0 +1,162 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch1",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "1-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 12,
+          "number": "1-1",
+          "title": "الجهاز الهيكلي",
+          "titleEn": "The Skeletal System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 12
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 12
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 12,
+          "model3d": "b22_1_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 12
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 12,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 12
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 12
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 12,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 12
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 12,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 12
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 12
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 12
+            }
+          ]
+        }
+      ]
+    },
+    "1-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 19,
+          "number": "1-2",
+          "title": "الجهاز العضلي",
+          "titleEn": "The Muscular System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 19
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 19
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 19,
+          "model3d": "b22_1_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 19
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 19,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 19
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 19
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 19,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 19
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 19,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 19
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 19
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 19
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

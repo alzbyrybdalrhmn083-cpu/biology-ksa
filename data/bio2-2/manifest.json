@@ -1,0 +1,21 @@
+{
+  "id": "bio2-2",
+  "title": "الأحياء 2-2",
+  "edition": "طبعة 1448هـ — 2026م (نظام المسارات)",
+  "source": "كتاب الطالب — الأحياء 2-2، التعليم الثانوي نظام المسارات، السنة الثانية. هيكل فقط: المحتوى قيد الإعداد؛ أرقام الصفحات من فهرس الكتاب، ونهاية آخر درس في كل فصل غير محددة (null) حتى يضاف محتواه.",
+  "fullBookUrl": "",
+  "chapterFiles": [
+    "data/bio2-2/ch1.json",
+    "data/bio2-2/ch2.json",
+    "data/bio2-2/ch3.json",
+    "data/bio2-2/ch4.json",
+    "data/bio2-2/ch5.json",
+    "data/bio2-2/ch6.json",
+    "data/bio2-2/ch7.json",
+    "data/bio2-2/ch8.json",
+    "data/bio2-2/ch9.json",
+    "data/bio2-2/ch10.json",
+    "data/bio2-2/ref.json"
+  ],
+  "downloads": []
+}

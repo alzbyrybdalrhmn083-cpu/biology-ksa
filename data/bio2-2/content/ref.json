@@ -1,0 +1,85 @@
+{
+  "course": "bio2-2",
+  "chapter": "ref",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "ref-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 302,
+          "number": "ref-1",
+          "title": "الهياكل العظمية",
+          "titleEn": "Skeletons",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 302
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 302
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 302,
+          "model3d": ""
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 302
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 302,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 302
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 302
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 302,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 302
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 302,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 302
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 302
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 302
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch6",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "6-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 154,
+          "number": "6-1",
+          "title": "جهاز المناعة",
+          "titleEn": "The Immune System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 154
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 154
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 154,
+          "model3d": "b22_6_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 154
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 154,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 154
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 154
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 154,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 154
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 154,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 154
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 154
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 154
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,239 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch7",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "7-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 172,
+          "number": "7-1",
+          "title": "النمو الخلوي",
+          "titleEn": "Cellular Growth",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 172
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 172
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 172,
+          "model3d": "b22_7_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 172
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 172,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 172
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 172
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 172,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 172
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 172,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 172
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 172
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 172
+            }
+          ]
+        }
+      ]
+    },
+    "7-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 177,
+          "number": "7-2",
+          "title": "الانقسام المتساوي وانقسام السيتوبلازم",
+          "titleEn": "Mitosis and Cytokinesis",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 177
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 177
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 177,
+          "model3d": "b22_7_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 177
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 177,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 177
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 177
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 177,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 177
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 177,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 177
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 177
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 177
+            }
+          ]
+        }
+      ]
+    },
+    "7-3": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 183,
+          "number": "7-3",
+          "title": "تنظيم دورة الخلية",
+          "titleEn": "Cell Cycle Regulation",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 183
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 183
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 183,
+          "model3d": "b22_7_3"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 183
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 183,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 183
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 183
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 183,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 183
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 183,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 183
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 183
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 183
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
