@@ -1,0 +1,57 @@
+{
+  "id": "ch4",
+  "title": "الفصل الرابع: جهازا الهضم والغدد الصم",
+  "titleEn": "Digestive and Endocrine Systems",
+  "bigIdea": "",
+  "pages": {
+    "from": 92,
+    "to": 127
+  },
+  "sources": {
+    "title": 92
+  },
+  "lessons": [
+    {
+      "id": "4-1",
+      "title": "4-1 الجهاز الهضمي",
+      "titleEn": "The Digestive System",
+      "pages": {
+        "from": 94,
+        "to": 100
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "4-2",
+      "title": "4-2 التغذية",
+      "titleEn": "Nutrition",
+      "pages": {
+        "from": 101,
+        "to": 107
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "4-3",
+      "title": "4-3 جهاز الغدد الصم",
+      "titleEn": "The Endocrine System",
+      "pages": {
+        "from": 108,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

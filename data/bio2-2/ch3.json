@@ -1,0 +1,57 @@
+{
+  "id": "ch3",
+  "title": "الفصل الثالث: أجهزة الدوران والتنفس والإخراج",
+  "titleEn": "Circulatory, Respiratory, and Excretory Systems",
+  "bigIdea": "",
+  "pages": {
+    "from": 60,
+    "to": 91
+  },
+  "sources": {
+    "title": 60
+  },
+  "lessons": [
+    {
+      "id": "3-1",
+      "title": "3-1 جهاز الدوران",
+      "titleEn": "Circulatory System",
+      "pages": {
+        "from": 62,
+        "to": 71
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "3-2",
+      "title": "3-2 الجهاز التنفسي",
+      "titleEn": "Respiratory System",
+      "pages": {
+        "from": 72,
+        "to": 76
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "3-3",
+      "title": "3-3 الجهاز الإخراجي",
+      "titleEn": "Excretory System",
+      "pages": {
+        "from": 77,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

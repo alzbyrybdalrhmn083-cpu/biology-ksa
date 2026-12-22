@@ -1,0 +1,71 @@
+{
+  "id": "ch10",
+  "title": "الفصل العاشر: الوراثة الجزيئية",
+  "titleEn": "Molecular Genetics",
+  "bigIdea": "",
+  "pages": {
+    "from": 264,
+    "to": 301
+  },
+  "sources": {
+    "title": 264
+  },
+  "lessons": [
+    {
+      "id": "10-1",
+      "title": "10-1 المادة الوراثية: DNA",
+      "titleEn": "DNA: The Genetic Material",
+      "pages": {
+        "from": 266,
+        "to": 273
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "10-2",
+      "title": "10-2 تضاعف DNA",
+      "titleEn": "Replication of DNA",
+      "pages": {
+        "from": 274,
+        "to": 276
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "10-3",
+      "title": "10-3 DNA وRNA والبروتين",
+      "titleEn": "DNA, RNA, and Protein",
+      "pages": {
+        "from": 277,
+        "to": 282
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "10-4",
+      "title": "10-4 التنظيم الجيني والطفرة",
+      "titleEn": "Gene Regulation and Mutation",
+      "pages": {
+        "from": 283,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

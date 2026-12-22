@@ -1,0 +1,239 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch4",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "4-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 94,
+          "number": "4-1",
+          "title": "الجهاز الهضمي",
+          "titleEn": "The Digestive System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 94
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 94
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 94,
+          "model3d": "b22_4_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 94
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 94,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 94
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 94
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 94,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 94
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 94,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 94
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 94
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 94
+            }
+          ]
+        }
+      ]
+    },
+    "4-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 101,
+          "number": "4-2",
+          "title": "التغذية",
+          "titleEn": "Nutrition",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 101
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 101
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 101,
+          "model3d": "b22_4_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 101
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 101,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 101
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 101
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 101,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 101
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 101,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 101
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 101
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 101
+            }
+          ]
+        }
+      ]
+    },
+    "4-3": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 108,
+          "number": "4-3",
+          "title": "جهاز الغدد الصم",
+          "titleEn": "The Endocrine System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 108
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 108
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 108,
+          "model3d": "b22_4_3"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 108
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 108,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 108
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 108
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 108,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 108
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 108,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 108
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 108
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 108
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

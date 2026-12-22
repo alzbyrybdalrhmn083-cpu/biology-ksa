@@ -26,6 +26,13 @@
       coverUrl: 'assets/covers/bio2-1.png',
       driveId: '1RfZjtLGhlGCb__REK4Abe3ru0k_13CVe',
       sizeLabel: '50.3 ميجابايت'
+    },
+    {
+      /* لا يوجد ملف PDF على Drive بعد: البطاقة تفتح الكتاب التفاعلي، وإضافة driveId وsizeLabel تعيد أزرار الملف */
+      id: 'bio2-2',
+      title: 'الأحياء 2-2',
+      subtitle: 'كتاب الطالب · السنة الثانية · التعليم الثانوي · نظام المسارات',
+      coverUrl: 'assets/covers/bio2-2.png'
     }
   ];
 
@@ -87,7 +94,26 @@
     document.head.appendChild(style);
   }
 
+  function courseCard(b) {
+    return `
+      <article class="ebk-card" data-ebook-course="${b.id}">
+        <div class="ebk-main">
+          <div class="ebk-cover"><img src="${b.coverUrl}" alt="غلاف ${b.title}" loading="lazy"></div>
+          <div class="ebk-info">
+            <h3>${b.title}</h3>
+            <p class="ebk-sub">${b.subtitle}</p>
+            <p class="ebk-meta">متاح · الكتاب التفاعلي</p>
+            <div class="ebk-actions">
+              <button type="button" class="prtl-btn prtl-btn-primary sm" data-ebk-course-open>${ICONS.open}<span>فتح الكتاب التفاعلي</span></button>
+            </div>
+            <p class="ebk-note">نسخة PDF قيد الإعداد.</p>
+          </div>
+        </div>
+      </article>`;
+  }
+
   function bookCard(b) {
+    if (!b.driveId) return courseCard(b);
     return `
       <article class="ebk-card" data-ebook-id="${b.id}">
         <div class="ebk-main">
@@ -125,6 +151,12 @@
         </div>
         ${EBOOKS.map(bookCard).join('')}
       </div>`;
+
+    container.querySelectorAll('[data-ebook-course]').forEach(card => {
+      card.querySelector('[data-ebk-course-open]').onclick = () => {
+        if (window.BioCourses.setActive(card.dataset.ebookCourse)) window.BioPortal.showChapters();
+      };
+    });
 
     container.querySelectorAll('[data-ebook-id]').forEach(card => {
       const book = EBOOKS.find(x => x.id === card.dataset.ebookId);

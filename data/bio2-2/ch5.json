@@ -1,0 +1,43 @@
+{
+  "id": "ch5",
+  "title": "الفصل الخامس: التكاثر والنمو في الإنسان",
+  "titleEn": "Human Reproduction and Development",
+  "bigIdea": "",
+  "pages": {
+    "from": 128,
+    "to": 151
+  },
+  "sources": {
+    "title": 128
+  },
+  "lessons": [
+    {
+      "id": "5-1",
+      "title": "5-1 جهازا التكاثر في الإنسان",
+      "titleEn": "Reproductive Systems",
+      "pages": {
+        "from": 130,
+        "to": 135
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "5-2",
+      "title": "5-2 مراحل نمو الجنين قبل الولادة",
+      "titleEn": "Human Development Before Birth",
+      "pages": {
+        "from": 136,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

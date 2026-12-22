@@ -1,0 +1,28 @@
+{
+  "id": "ref",
+  "title": "مرجعيات الطالب",
+  "titleEn": "Student Reference",
+  "pages": {
+    "from": 302,
+    "to": null
+  },
+  "sources": {
+    "title": 302
+  },
+  "lessons": [
+    {
+      "id": "ref-1",
+      "title": "الهياكل العظمية",
+      "titleEn": "Skeletons",
+      "pages": {
+        "from": 302,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}
