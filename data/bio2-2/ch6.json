@@ -1,0 +1,29 @@
+{
+  "id": "ch6",
+  "title": "الفصل السادس: جهاز المناعة",
+  "titleEn": "Immune System",
+  "bigIdea": "",
+  "pages": {
+    "from": 152,
+    "to": 169
+  },
+  "sources": {
+    "title": 152
+  },
+  "lessons": [
+    {
+      "id": "6-1",
+      "title": "6-1 جهاز المناعة",
+      "titleEn": "The Immune System",
+      "pages": {
+        "from": 154,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

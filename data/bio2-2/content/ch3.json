@@ -1,0 +1,239 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch3",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "3-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 62,
+          "number": "3-1",
+          "title": "جهاز الدوران",
+          "titleEn": "Circulatory System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 62
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 62
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 62,
+          "model3d": "b22_3_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 62
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 62,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 62
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 62
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 62,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 62
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 62,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 62
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 62
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 62
+            }
+          ]
+        }
+      ]
+    },
+    "3-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 72,
+          "number": "3-2",
+          "title": "الجهاز التنفسي",
+          "titleEn": "Respiratory System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 72
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 72
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 72,
+          "model3d": "b22_3_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 72
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 72,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 72
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 72
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 72,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 72
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 72,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 72
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 72
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 72
+            }
+          ]
+        }
+      ]
+    },
+    "3-3": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 77,
+          "number": "3-3",
+          "title": "الجهاز الإخراجي",
+          "titleEn": "Excretory System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 77
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 77
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 77,
+          "model3d": "b22_3_3"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 77
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 77,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 77
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 77
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 77,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 77
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 77,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 77
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 77
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 77
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

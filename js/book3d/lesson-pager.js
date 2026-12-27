@@ -181,10 +181,12 @@
     };
   }
 
-  /* وسم المصدر المختصر: «ص ١٢–١٤» (صفحات الكتاب فقط؛ صفحات المسرد ≥ 260 لا تدخل في الوسم) */
-  function pageTag(pages, digits) {
+  /* وسم المصدر المختصر: «ص ١٢–١٤» (صفحات الكتاب فقط؛ صفحات المسرد لا تدخل في الوسم).
+     glossaryFrom: أول صفحة مسرد في كتاب المقرر (book.glossaryFrom)، والافتراضي 260 */
+  function pageTag(pages, digits, glossaryFrom) {
+    const end = glossaryFrom || 260;
     const d = digits || (x => String(x));
-    const ps = (pages || []).filter(p => p && p < 260).sort((a, b) => a - b);
+    const ps = (pages || []).filter(p => p && p < end).sort((a, b) => a - b);
     if (!ps.length) return '';
     return 'ص ' + (ps[0] === ps[ps.length - 1] ? d(ps[0]) : d(ps[0]) + '–' + d(ps[ps.length - 1]));
   }
@@ -351,17 +353,17 @@
     return U;   /* modelSlot وغيرها: لا شيء على صفحة القراءة (خانة المجسم في الصفحة اليسرى) */
   }
   /* وسوم المصدر: لكل عنوان قسم (المستوى ١) مدى صفحات الكتاب حتى العنوان التالي، وللافتتاحية مدى الدرس */
-  function sectionTags(blocks, digits) {
+  function sectionTags(blocks, digits, glossaryFrom) {
     const tags = {}, all = [];
     let cur = -1, acc = [];
-    const flush = () => { if (cur >= 0) tags[cur] = pageTag(acc, digits); };
+    const flush = () => { if (cur >= 0) tags[cur] = pageTag(acc, digits, glossaryFrom); };
     blocks.forEach((b, i) => {
       blockPages(b).forEach(p => all.push(p));
       if (b.type === 'heading' && b.level === 1) { flush(); cur = i; acc = []; }
       if (cur >= 0) blockPages(b).forEach(p => acc.push(p));
     });
     flush();
-    tags.opener = pageTag(all, digits);
+    tags.opener = pageTag(all, digits, glossaryFrom);
     return tags;
   }
 
@@ -374,7 +376,7 @@
     const op = blocks.find(b => b.type === 'opener');
     const vocab = {};
     ((op && op.vocabulary) || []).forEach(v => { vocab[v.term] = v; });
-    const uctx = { M: M, S: S, G: G, T: T, vocab: vocab, tags: sectionTags(blocks, digits), objectives: !!opts.objectives };
+    const uctx = { M: M, S: S, G: G, T: T, vocab: vocab, tags: sectionTags(blocks, digits, opts.glossaryFrom), objectives: !!opts.objectives };
     const leaves = [];
     let cur = null, y = 0;
     const newLeaf = () => { cur = { items: [], blocks: [], sources: [] }; leaves.push(cur); y = G.TOP; };

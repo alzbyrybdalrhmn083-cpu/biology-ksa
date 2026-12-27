@@ -11,7 +11,7 @@ function check(name, cond, extra) { if (!cond) { fails++; console.error('✗', n
 
 /* بيئة متصفح دنيا: الرابط قابل للتغيير بين الحالات */
 function loadRegistry(href) {
-  ['js/courses/registry.js', 'js/courses/bio1.js', 'js/courses/bio2-1.js', 'js/courses/upcoming.js', 'js/core/data-loader.js']
+  ['js/courses/registry.js', 'js/courses/bio1.js', 'js/courses/bio2-1.js', 'js/courses/bio2-2.js', 'js/courses/upcoming.js', 'js/core/data-loader.js']
     .forEach(f => { delete require.cache[path.join(ROOT, f)]; });
   const u = new URL(href);
   const emitted = [];
@@ -22,6 +22,7 @@ function loadRegistry(href) {
   const C = require(path.join(ROOT, 'js/courses/registry.js'));
   require(path.join(ROOT, 'js/courses/bio1.js'));
   require(path.join(ROOT, 'js/courses/bio2-1.js'));
+  require(path.join(ROOT, 'js/courses/bio2-2.js'));
   require(path.join(ROOT, 'js/courses/upcoming.js'));
   return { C, emitted };
 }
@@ -52,9 +53,9 @@ check('config is frozen (engine cannot mutate a course)', Object.isFrozen(bio1) 
 
 /* 4) الترتيب وبطاقات «قريباً» */
 const list = C.list().map(c => c.id + ':' + c.available);
-check('registry order and availability', list.join(',') === 'bio1:true,bio2-1:true,bio2-2:false,eco:false', list.join(','));
-check('upcoming courses carry no data and no cover yet', ['bio2-2', 'eco'].every(id => !C.get(id).data && !C.get(id).cover));
-check('cannot activate an unavailable course', C.setActive('bio2-2') === false && C.activeId() === 'bio1');
+check('registry order and availability', list.join(',') === 'bio1:true,bio2-1:true,bio2-2:true,eco:false', list.join(','));
+check('upcoming courses carry no data and no cover yet', ['eco'].every(id => !C.get(id).data && !C.get(id).cover));
+check('cannot activate an unavailable course', C.setActive('eco') === false && C.activeId() === 'bio1');
 
 /* 4ب) «الأحياء ٢-١»: نصوص الكتاب الرسمي، غلاف محلي، حالة «قيد الإعداد» حتى تصل البيانات */
 const b21 = C.get('bio2-1');
@@ -80,9 +81,12 @@ check('unknown ?course yields an Arabic not-found message', issue && issue.statu
 C.clearRequestIssue();
 check('clearing the issue removes ?course but keeps the lesson hash', global.location.search === '' && global.location.hash === '#1-1' && C.requestIssue() === null);
 
-({ C } = loadRegistry('https://example.org/?course=bio2-2'));
+({ C } = loadRegistry('https://example.org/?course=eco'));
 issue = C.requestIssue();
-check('unavailable ?course yields an Arabic "in preparation" message', issue && issue.status === 'unavailable' && issue.title.includes('أحياء ٢-٢') && C.activeId() === 'bio1');
+check('unavailable ?course yields an Arabic "in preparation" message', issue && issue.status === 'unavailable' && issue.title.includes('علم البيئة') && C.activeId() === 'bio1');
+
+({ C } = loadRegistry('https://example.org/?course=bio2-2'));
+check('?course=bio2-2 opens the new course without an issue', C.activeId() === 'bio2-2' && C.requestIssue() === null);
 
 ({ C } = loadRegistry('https://example.org/?course=bio2-1'));
 check('?course=bio2-1 opens the new course without an issue', C.activeId() === 'bio2-1' && C.requestIssue() === null);

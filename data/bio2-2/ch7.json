@@ -1,0 +1,57 @@
+{
+  "id": "ch7",
+  "title": "الفصل السابع: التكاثر الخلوي",
+  "titleEn": "Cellular Reproduction",
+  "bigIdea": "",
+  "pages": {
+    "from": 170,
+    "to": 197
+  },
+  "sources": {
+    "title": 170
+  },
+  "lessons": [
+    {
+      "id": "7-1",
+      "title": "7-1 النمو الخلوي",
+      "titleEn": "Cellular Growth",
+      "pages": {
+        "from": 172,
+        "to": 176
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "7-2",
+      "title": "7-2 الانقسام المتساوي وانقسام السيتوبلازم",
+      "titleEn": "Mitosis and Cytokinesis",
+      "pages": {
+        "from": 177,
+        "to": 182
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "7-3",
+      "title": "7-3 تنظيم دورة الخلية",
+      "titleEn": "Cell Cycle Regulation",
+      "pages": {
+        "from": 183,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

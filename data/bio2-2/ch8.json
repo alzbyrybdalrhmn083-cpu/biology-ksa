@@ -1,0 +1,57 @@
+{
+  "id": "ch8",
+  "title": "الفصل الثامن: التكاثر الجنسي والوراثة",
+  "titleEn": "Sexual Reproduction and Genetics",
+  "bigIdea": "",
+  "pages": {
+    "from": 198,
+    "to": 229
+  },
+  "sources": {
+    "title": 198
+  },
+  "lessons": [
+    {
+      "id": "8-1",
+      "title": "8-1 الانقسام المنصف",
+      "titleEn": "Meiosis",
+      "pages": {
+        "from": 200,
+        "to": 207
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "8-2",
+      "title": "8-2 الوراثة المندلية",
+      "titleEn": "Mendelian Genetics",
+      "pages": {
+        "from": 208,
+        "to": 215
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "8-3",
+      "title": "8-3 ارتباط الجينات وتعدد المجموعات الكروموسومية",
+      "titleEn": "Gene Linkage and Polyploidy",
+      "pages": {
+        "from": 216,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

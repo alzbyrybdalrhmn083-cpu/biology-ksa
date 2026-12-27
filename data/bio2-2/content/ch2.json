@@ -1,0 +1,239 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch2",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "2-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 36,
+          "number": "2-1",
+          "title": "تركيب الجهاز العصبي",
+          "titleEn": "Structure of the Nervous System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 36
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 36
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 36,
+          "model3d": "b22_2_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 36
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 36,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 36
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 36
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 36,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 36
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 36,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 36
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 36
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 36
+            }
+          ]
+        }
+      ]
+    },
+    "2-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 42,
+          "number": "2-2",
+          "title": "تنظيم الجهاز العصبي",
+          "titleEn": "Organization of the Nervous System",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 42
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 42
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 42,
+          "model3d": "b22_2_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 42
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 42,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 42
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 42
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 42,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 42
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 42,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 42
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 42
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 42
+            }
+          ]
+        }
+      ]
+    },
+    "2-3": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 48,
+          "number": "2-3",
+          "title": "تأثير العقاقير",
+          "titleEn": "The Effects of Drugs",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 48
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 48
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 48,
+          "model3d": "b22_2_3"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 48
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 48,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 48
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 48
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 48,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 48
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 48,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 48
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 48
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 48
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

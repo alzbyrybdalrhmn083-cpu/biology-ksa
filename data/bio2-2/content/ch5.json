@@ -1,0 +1,162 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch5",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "5-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 130,
+          "number": "5-1",
+          "title": "جهازا التكاثر في الإنسان",
+          "titleEn": "Reproductive Systems",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 130
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 130
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 130,
+          "model3d": "b22_5_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 130
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 130,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 130
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 130
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 130,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 130
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 130,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 130
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 130
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 130
+            }
+          ]
+        }
+      ]
+    },
+    "5-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 136,
+          "number": "5-2",
+          "title": "مراحل نمو الجنين قبل الولادة",
+          "titleEn": "Human Development Before Birth",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 136
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 136
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 136,
+          "model3d": "b22_5_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 136
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 136,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 136
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 136
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 136,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 136
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 136,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 136
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 136
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 136
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

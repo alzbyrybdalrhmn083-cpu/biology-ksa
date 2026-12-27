@@ -1,0 +1,43 @@
+{
+  "id": "ch1",
+  "title": "الفصل الأول: الجهازان الهيكلي والعضلي",
+  "titleEn": "Skeletal and Muscular Systems",
+  "bigIdea": "",
+  "pages": {
+    "from": 10,
+    "to": 33
+  },
+  "sources": {
+    "title": 10
+  },
+  "lessons": [
+    {
+      "id": "1-1",
+      "title": "1-1 الجهاز الهيكلي",
+      "titleEn": "The Skeletal System",
+      "pages": {
+        "from": 12,
+        "to": 18
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "1-2",
+      "title": "1-2 الجهاز العضلي",
+      "titleEn": "The Muscular System",
+      "pages": {
+        "from": 19,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}

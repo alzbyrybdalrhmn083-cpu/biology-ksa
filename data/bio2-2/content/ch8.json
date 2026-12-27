@@ -1,0 +1,239 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch8",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "8-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 200,
+          "number": "8-1",
+          "title": "الانقسام المنصف",
+          "titleEn": "Meiosis",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 200
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 200
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 200,
+          "model3d": "b22_8_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 200
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 200,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 200
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 200
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 200,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 200
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 200,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 200
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 200
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 200
+            }
+          ]
+        }
+      ]
+    },
+    "8-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 208,
+          "number": "8-2",
+          "title": "الوراثة المندلية",
+          "titleEn": "Mendelian Genetics",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 208
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 208
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 208,
+          "model3d": "b22_8_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 208
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 208,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 208
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 208
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 208,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 208
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 208,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 208
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 208
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 208
+            }
+          ]
+        }
+      ]
+    },
+    "8-3": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 216,
+          "number": "8-3",
+          "title": "ارتباط الجينات وتعدد المجموعات الكروموسومية",
+          "titleEn": "Gene Linkage and Polyploidy",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 216
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 216
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 216,
+          "model3d": "b22_8_3"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 216
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 216,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 216
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 216
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 216,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 216
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 216,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 216
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 216
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 216
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

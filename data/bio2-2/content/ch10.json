@@ -1,0 +1,316 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch10",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "10-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 266,
+          "number": "10-1",
+          "title": "المادة الوراثية: DNA",
+          "titleEn": "DNA: The Genetic Material",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 266
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 266
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 266,
+          "model3d": "b22_10_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 266
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 266,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 266
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 266
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 266,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 266
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 266,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 266
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 266
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 266
+            }
+          ]
+        }
+      ]
+    },
+    "10-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 274,
+          "number": "10-2",
+          "title": "تضاعف DNA",
+          "titleEn": "Replication of DNA",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 274
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 274
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 274,
+          "model3d": "b22_10_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 274
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 274,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 274
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 274
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 274,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 274
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 274,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 274
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 274
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 274
+            }
+          ]
+        }
+      ]
+    },
+    "10-3": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 277,
+          "number": "10-3",
+          "title": "DNA وRNA والبروتين",
+          "titleEn": "DNA, RNA, and Protein",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 277
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 277
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 277,
+          "model3d": "b22_10_3"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 277
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 277,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 277
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 277
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 277,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 277
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 277,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 277
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 277
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 277
+            }
+          ]
+        }
+      ]
+    },
+    "10-4": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 283,
+          "number": "10-4",
+          "title": "التنظيم الجيني والطفرة",
+          "titleEn": "Gene Regulation and Mutation",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 283
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 283
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 283,
+          "model3d": "b22_10_4"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 283
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 283,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 283
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 283
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 283,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 283
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 283,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 283
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 283
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 283
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

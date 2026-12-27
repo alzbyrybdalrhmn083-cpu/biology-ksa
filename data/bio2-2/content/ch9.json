@@ -1,0 +1,239 @@
+{
+  "course": "bio2-2",
+  "chapter": "ch9",
+  "schema": "bio-blocks/2",
+  "source": "كتاب الطالب الأحياء 2-2، طبعة 1448هـ",
+  "lessons": {
+    "9-1": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 232,
+          "number": "9-1",
+          "title": "الأنماط الأساسية لوراثة الإنسان",
+          "titleEn": "Basic Patterns of Human Inheritance",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 232
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 232
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 232,
+          "model3d": "b22_9_1"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 232
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 232,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 232
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 232
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 232,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 232
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 232,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 232
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 232
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 232
+            }
+          ]
+        }
+      ]
+    },
+    "9-2": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 239,
+          "number": "9-2",
+          "title": "الأنماط الوراثية المعقدة",
+          "titleEn": "Complex Patterns of Inheritance",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 239
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 239
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 239,
+          "model3d": "b22_9_2"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 239
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 239,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 239
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 239
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 239,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 239
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 239,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 239
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 239
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 239
+            }
+          ]
+        }
+      ]
+    },
+    "9-3": {
+      "blocks": [
+        {
+          "type": "opener",
+          "sourcePage": 249,
+          "number": "9-3",
+          "title": "الكروموسومات ووراثة الإنسان",
+          "titleEn": "Chromosomes and Human Heredity",
+          "mainIdea": {
+            "text": "قيد الإعداد",
+            "sourcePage": 249
+          },
+          "objectives": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 249
+            }
+          ],
+          "vocabulary": []
+        },
+        {
+          "type": "modelSlot",
+          "sourcePage": 249,
+          "model3d": "b22_9_3"
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 249
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 249,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 249
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "قيد الإعداد",
+          "sourcePage": 249
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 249,
+          "items": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 249
+            }
+          ]
+        },
+        {
+          "type": "keyPoints",
+          "sourcePage": 249,
+          "points": [
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 249
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 249
+            },
+            {
+              "text": "قيد الإعداد",
+              "sourcePage": 249
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

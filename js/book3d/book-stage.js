@@ -2429,7 +2429,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 function initStage(root, BK) {
   const emit = (n, p) => { try { BK.emit(n, p); } catch (e) { console.warn('[book-stage] emit', n, e); } };
   const themeOf = () => (document.documentElement.dataset.theme === 'light') ? 'light' : 'dark';
-  let curTheme = themeOf(), lastPageData = null, lastModelName = '';
+  let curTheme = themeOf(), lastPageData = null, lastModelName = '', modelSoon = false;
   /* ---- المقرر النشط (js/courses): عنوان الغلاف وألوانه وعلامة الصفحات وفواصل الفصول ---- */
   const Courses = window.BioCourses || null;
   let course = Courses ? Courses.active() : null;
@@ -3153,15 +3153,16 @@ function initStage(root, BK) {
     }
     drawLessonPage(cv, { chapter: bookText('welcomeChapter'), title: 'مرحباً بك في الكتاب التفاعلي', main: 'اختر درساً من القائمة لتظهر هنا الفكرة الرئيسة وأبرز النقاط، ويظهر المجسم ثلاثي الأبعاد للدرس على منصة العرض.', points: ['اسحب طرف الصفحة للداخل لتقليب الصفحات', 'اسحب وسط المشهد لتدويره وتقريبه بالعجلة', 'انقر على أي جزء من المجسم لفحصه'], tip: '', page: 0, total: 0 });
   }
-  function drawLeftPage(modelName) {
+  function drawLeftPage(modelName, soon) {
     lastModelName = modelName || '';
+    if (soon !== undefined) modelSoon = !!soon; else if (modelName) modelSoon = false;
     if (dv.left) return;   /* صفحة الفاصل معروضة: يُعاد رسم صفحة المجسم عند الهبوط على الدرس */
     const x = leftCv.getContext('2d'); x.setTransform(RES, 0, 0, RES, 0, 0); x.clearRect(0, 0, PW, PH); const P = paperBase(x, 'left');
     const k = Math.min(TS, 1.4), CW = PW - 200;
     x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'top';
     x.fillStyle = P.leftTitle; x.font = '800 ' + Math.round(44 * k) + 'px ' + FONT; x.fillText('المجسم ثلاثي الأبعاد', PW / 2, 64);
-    x.fillStyle = P.leftSub; x.font = '700 ' + Math.round(34 * k) + 'px ' + FONT; x.fillText(wrapText(x, modelName || 'منصة العرض التفاعلية', CW, 1)[0] || '', PW / 2, 64 + Math.round(44 * k * 1.35));
-    x.fillStyle = P.leftHint; x.font = '600 ' + Math.round(26 * k) + 'px ' + FONT; x.fillText(wrapText(x, 'انقر مرتين على المجسم لفحصه وتفكيكه', CW, 1)[0], PW / 2, PH - 70 - Math.round(26 * k * 1.4));
+    x.fillStyle = P.leftSub; x.font = '700 ' + Math.round(34 * k) + 'px ' + FONT; x.fillText(wrapText(x, modelName || (modelSoon ? 'المجسم قيد الإعداد' : 'منصة العرض التفاعلية'), CW, 1)[0] || '', PW / 2, 64 + Math.round(44 * k * 1.35));
+    if (!modelSoon) { x.fillStyle = P.leftHint; x.font = '600 ' + Math.round(26 * k) + 'px ' + FONT; x.fillText(wrapText(x, 'انقر مرتين على المجسم لفحصه وتفكيكه', CW, 1)[0], PW / 2, PH - 70 - Math.round(26 * k * 1.4)); }
     leftTex.needsUpdate = true;
     drawSheetBack();
   }
@@ -3283,7 +3284,7 @@ function initStage(root, BK) {
     const x = measureCv.getContext('2d');
     pages.forEach((p, i) => {
       let n = 1;
-      if (hasBlocks(p.lesson)) { const res = LP.paginate(p.lesson.blocks, x, { PW: PW, PH: PH, FONT: FONT, digits: toArabicDigits }); LPS.map.set(String(p.lesson.id), res); n = res.leaves.length; }
+      if (hasBlocks(p.lesson)) { const res = LP.paginate(p.lesson.blocks, x, { PW: PW, PH: PH, FONT: FONT, digits: toArabicDigits, glossaryFrom: course.book.glossaryFrom }); LPS.map.set(String(p.lesson.id), res); n = res.leaves.length; }
       LPS.offsets[i] = LPS.total; LPS.counts[i] = n; LPS.total += n;
     });
     texCache.purge();
@@ -3371,7 +3372,7 @@ function initStage(root, BK) {
     const profiles = [{ name: 'phone', scale: 1 }, { name: 'laptop', scale: 1.5 }], out = { profiles: {}, fail: [], warn: [] };
     profiles.forEach(pf => {
       const rows = pages.map(p => {
-        const a = LP.audit(p.lesson.blocks, x, { PW: PW, PH: PH, FONT: FONT, digits: toArabicDigits, scale: pf.scale });
+        const a = LP.audit(p.lesson.blocks, x, { PW: PW, PH: PH, FONT: FONT, digits: toArabicDigits, glossaryFrom: course.book.glossaryFrom, scale: pf.scale });
         const row = { lesson: String(p.lesson.id), pages: a.leaves, issues: a.issues.length, first: a.issues[0] || null };
         if (a.leaves < LESSON_PAGES[0] || a.leaves > LESSON_PAGES[1]) out.fail.push(pf.name + ' ' + row.lesson + ': ' + a.leaves + ' pages');
         if (a.issues.length) out.fail.push(pf.name + ' ' + row.lesson + ': ' + a.issues.length + ' layout issues ' + JSON.stringify(a.issues[0]));
@@ -3643,7 +3644,9 @@ function initStage(root, BK) {
     const keys = (Array.isArray(spec) ? spec : String(spec || '').split(',')).map(s => String(s).trim()).filter(Boolean);
     const valid = keys.filter(known).filter((k, i, a) => a.indexOf(k) === i);
     state.modelList = valid.map(k => ({ key: k, name: MODELS[k].name }));
-    if (!valid.length) { if (insp && insp.on) insp.exit(true); disposeModel(state.model); state.model = null; state.modelKey = ''; state.activePart = 'all'; drawLeftPage(''); emit('model:parts-ready', { modelKey: '', modelKeys: [], parts: [], activePart: 'all' }); emitState(); return; }
+    /* معرف محجوز لمجسم لم يُبنَ بعد (BioStage3D.stubs): حالة «قيد الإعداد» بلا هندسة */
+    const stubs = window.BioStage3D.stubs || {}, soon = !valid.length && keys.some(k => stubs[k]);
+    if (!valid.length) { if (insp && insp.on) insp.exit(true); disposeModel(state.model); state.model = null; state.modelKey = ''; state.activePart = 'all'; drawLeftPage('', soon); emit('model:parts-ready', { modelKey: '', modelKeys: [], parts: [], activePart: 'all', soon: soon }); emitState(); return; }
     showModel(valid[0]);
   }
   /* اختيار جزء: يُبرز بطاقته ويعرض شرحه في اللوحة (بلا توهج ولا شفافية للباقي) */

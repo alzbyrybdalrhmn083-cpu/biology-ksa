@@ -1,0 +1,57 @@
+{
+  "id": "ch9",
+  "title": "الفصل التاسع: الوراثة المعقدة والوراثة البشرية",
+  "titleEn": "Complex Inheritance and Human Heredity",
+  "bigIdea": "",
+  "pages": {
+    "from": 230,
+    "to": 263
+  },
+  "sources": {
+    "title": 230
+  },
+  "lessons": [
+    {
+      "id": "9-1",
+      "title": "9-1 الأنماط الأساسية لوراثة الإنسان",
+      "titleEn": "Basic Patterns of Human Inheritance",
+      "pages": {
+        "from": 232,
+        "to": 238
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "9-2",
+      "title": "9-2 الأنماط الوراثية المعقدة",
+      "titleEn": "Complex Patterns of Inheritance",
+      "pages": {
+        "from": 239,
+        "to": 248
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    },
+    {
+      "id": "9-3",
+      "title": "9-3 الكروموسومات ووراثة الإنسان",
+      "titleEn": "Chromosomes and Human Heredity",
+      "pages": {
+        "from": 249,
+        "to": null
+      },
+      "mainIdea": "",
+      "goals": [],
+      "model3d": "",
+      "modelTitle": "",
+      "sections": []
+    }
+  ]
+}
