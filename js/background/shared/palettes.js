@@ -5,6 +5,7 @@
  * caustic = لون انعكاسات الماء (الفصل 9 وبدرجة أقل الفصل 4).
  * الفاتح: L* 94–97 بصبغة باردة (أزرق/أخضر/لافندر) — ليس رمادياً ولا كريمياً.
  * ========================================================================== */
+import { PALETTES_BIO22, GROUND_BIO22 } from './palettes-bio22.js';
 export const PALETTES = {
   1: {
     dark:  { base0: '#03121A', base1: '#072630', haze: '#2EE6C5', ground: '#06222B', glow: '#28FFBE', caustic: '#9FF3FF' },
@@ -56,6 +57,10 @@ export const GROUND_PARAMS = {
   8: { relief: 0.5,  caustic: 0.0 },
   9: { relief: 0.65, caustic: 1.0 }
 };
+
+/* عوالم «الأحياء 2-2» (21–30): ألوانها ومعاملات أرضيتها في ملفها */
+Object.assign(PALETTES, PALETTES_BIO22);
+Object.assign(GROUND_PARAMS, GROUND_BIO22);
 
 /* تحويلات اللون: sRGB ↔ خطي (للمزج الخطي أثناء الانتقالات) */
 function toLin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }

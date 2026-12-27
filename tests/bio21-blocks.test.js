@@ -73,7 +73,7 @@ SPECS.forEach(SP => Object.entries(SP.course.book.content).forEach(([chId, file]
     bl.filter(b => b.type === 'table').forEach(t => check(lid + ': table «' + t.title + '» rows match headers', t.rows.length && t.rows.every(r => r.length === t.headers.length)));
     const txt = JSON.stringify(bl);
     // علامات «⟦للمراجعة: ص N⟧» مسموحة عمدا: قيم مطبوعة في الكتاب يبدو أنها خطأ، تُصحح لاحقا
-    const MARK = /⟦للمراجعة:[ \u00a0]ص[ \u00a0][٠-٩]+⟧/g;
+    const MARK = /⟦للمراجعة:[ \u00a0]ص[ \u00a0](?:[٠-٩]+|[0-9]+)⟧/g;
     const marks = txt.match(MARK) || [];
     if (marks.length) console.log('  review markers in ' + lid + ': ' + marks.join(' '));
     check(lid + ': no tashkeel, PUA or malformed review markers', !/[ً-ْ-]/.test(txt.replace(MARK, '')) && txt.replace(MARK, '').indexOf('⟦') < 0);

@@ -42,6 +42,8 @@
       docTitle: "الأحياء 2-2",
       /* دروس متعددة الصفحات كما في bio2-1.js. المخطط وقواعد المحتوى: docs/bio21-content-schema.md */
       pager: true,
+      /* سقف صفحات الدرس في تدقيق ?debug=layout */
+      maxPages: 3,
       /* فصول هذا الكتاب تمتد بعد ص 260 (الفصل 10 ومرجعيات الطالب)؛ تحدد أول صفحة مسرد عند إضافة المحتوى */
       glossaryFrom: Infinity,
       content: {
@@ -56,6 +58,9 @@
         ch9: "data/bio2-2/content/ch9.json",
         ch10: "data/bio2-2/content/ch10.json",
         ref: "data/bio2-2/content/ref.json"
+      },
+      /* بنك الأسئلة في تبويب «اختبر فهمك» (js/ui/question-bank.js): ملف لكل فصل مكتمل، يُحمَّل عند الحاجة */
+      bank: {
       }
     },
 

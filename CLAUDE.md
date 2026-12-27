@@ -4,7 +4,7 @@
 
 ## الأساسيات
 - لا `package.json` ولا build. الاختبارات: `node tests/<name>.test.js` (بلا تبعيات).
-- المقررات: `js/courses/` (`bio1` الافتراضي، `bio2-1`، `bio2-2` هيكل بلا محتوى). البيانات: `data/<course>/` (manifest + فصل لكل ملف).
+- المقررات: `js/courses/` (`bio1` الافتراضي، `bio2-1`، `bio2-2` قيد البناء: `docs/bio22-build-spec.md` و`BIO2_2_STATE.json`). البيانات: `data/<course>/` (manifest + فصل لكل ملف).
 - الملفات المحورية: الكتاب ثلاثي الأبعاد `js/book3d/book-stage.js`، الواجهة `js/ui/shell.js`، البوابة `js/ui/portal.js`، الناقل `js/core/bridge.js` (`window.BioKSA`). الخط: Cairo من Google Fonts (400–800).
 
 ## ممنوع كسره

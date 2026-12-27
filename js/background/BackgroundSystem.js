@@ -21,13 +21,17 @@ const LS_KEY = 'ahyaa1.liveChapterBg';
 const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const params = new URLSearchParams(location.search);
 const DEBUG = params.get('bgdebug') === '1';
-const FORCE_WORLD = Math.max(0, Math.min(9, parseInt(params.get('bgworld') || '0', 10) || 0));
+/* العوالم المعرّفة: 1–9 («أحياء ١» و«٢-١») و21–30 (فصول «الأحياء 2-2») */
+const isWorld = n => Object.prototype.hasOwnProperty.call(PALETTES, n);
+const clampWorld = n => isWorld(n) ? n : Math.max(1, Math.min(9, n));
+const BGW = parseInt(params.get('bgworld') || '0', 10) || 0;
+const FORCE_WORLD = BGW > 0 ? clampWorld(BGW) : 0;
 
 /* الفصل ← العالم الحي: من إعداد المقرر النشط (js/courses/<id>.js → chapters[id].world) */
 function chapterToWorld(chapterId) {
   const C = window.BioCourses;
   const n = C ? C.chapterMeta(chapterId).world : 1;
-  return n >= 1 && n <= 9 ? n : 1;
+  return isWorld(n) ? n : 1;
 }
 function lsGet() { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } }
 function lsSet(v) { try { localStorage.setItem(LS_KEY, v); } catch (e) { } }
@@ -264,7 +268,7 @@ class BackgroundSystem {
     return { world: this.manager.activeId(), alive: this.manager.alive(), fading: this.manager.fading.length, enabled: this.enabled, tier: this.tier, level: this.quality.level, fps: this.quality.fps, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs ? i.programs.length : 0, bgCalls: this.dbgBgCalls };
   }
   /* للاختبار/التشخيص: فرض فصل معيّن */
-  setChapter(n) { this._goChapter(Math.max(1, Math.min(9, n | 0)), false); }
+  setChapter(n) { this._goChapter(clampWorld(n | 0), false); }
   _goChapter(ch, silent) {
     if (ch === this.chapter && (this.manager.targetId === ch || !this.enabled || silent)) return; // نفس الفصل: لا إعادة تركيب ولا إعادة ضبط
     this.chapter = ch;

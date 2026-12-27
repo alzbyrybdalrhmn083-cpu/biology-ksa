@@ -1,0 +1,238 @@
+{
+ "course": "bio2-2",
+ "branch": "feat/bio22-full",
+ "spec": "docs/bio22-build-spec.md",
+ "baseline": {
+  "bio21-blocks": 1715,
+  "bio21-models": 117,
+  "bio22-scaffold": 35,
+  "course-registry": 57,
+  "label-layout": 7,
+  "teacher-page": 24
+ },
+ "foundation": "done",
+ "final": "todo",
+ "chapters": {
+  "ch1": {
+   "title": "الجهازان الهيكلي والعضلي",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch2": {
+   "title": "الجهاز العصبي",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch3": {
+   "title": "أجهزة الدوران والتنفس والإخراج",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch4": {
+   "title": "جهازا الهضم والغدد الصم",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch5": {
+   "title": "التكاثر والنمو في الإنسان",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch6": {
+   "title": "جهاز المناعة",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch7": {
+   "title": "التكاثر الخلوي",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch8": {
+   "title": "التكاثر الجنسي والوراثة",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch9": {
+   "title": "الوراثة المعقدة والوراثة البشرية",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  },
+  "ch10": {
+   "title": "الوراثة الجزيئية",
+   "status": {
+    "content": "todo",
+    "bank": "todo",
+    "models": "todo",
+    "labs": "todo",
+    "background": "todo",
+    "gate": "todo"
+   },
+   "workers": {},
+   "pages": {},
+   "models": {},
+   "labs": [],
+   "tests": {},
+   "pending": [],
+   "reviewMarkers": [],
+   "excludedQuestions": [],
+   "bankCount": {},
+   "changes": [],
+   "preview": ""
+  }
+ },
+ "updated": "2026-12-27T23:28:01.731Z"
+}

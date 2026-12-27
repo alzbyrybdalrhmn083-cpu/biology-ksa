@@ -3365,16 +3365,17 @@ function initStage(root, BK) {
     if (prefetchJobs.length) idle(runPrefetch); else prefetchBusy = false;
   }
   /* فحص التطوير ?debug=layout: يقسم كل درس له كتل ويفحصه بدقة خامة الهاتف (1) والحاسوب (1.5):
-     ٢–٤ صفحات لكل درس، لا خروج عن منطقة المتن، لا تقاطع، ولا سطر أعرض من حاويته أو مقطوع */
+     ٢–٤ صفحات لكل درس (أو سقف المقرر book.maxPages)، لا خروج عن منطقة المتن، لا تقاطع، ولا سطر أعرض من حاويته أو مقطوع */
   const LESSON_PAGES = [2, 4], CH12_TARGET = [12, 18];
   function layoutAudit() {
     const pages = pagerPages().filter(p => hasBlocks(p.lesson)), x = measureCv.getContext('2d');
+    const maxPages = course.book.maxPages || LESSON_PAGES[1];
     const profiles = [{ name: 'phone', scale: 1 }, { name: 'laptop', scale: 1.5 }], out = { profiles: {}, fail: [], warn: [] };
     profiles.forEach(pf => {
       const rows = pages.map(p => {
         const a = LP.audit(p.lesson.blocks, x, { PW: PW, PH: PH, FONT: FONT, digits: toArabicDigits, glossaryFrom: course.book.glossaryFrom, scale: pf.scale });
         const row = { lesson: String(p.lesson.id), pages: a.leaves, issues: a.issues.length, first: a.issues[0] || null };
-        if (a.leaves < LESSON_PAGES[0] || a.leaves > LESSON_PAGES[1]) out.fail.push(pf.name + ' ' + row.lesson + ': ' + a.leaves + ' pages');
+        if (a.leaves < LESSON_PAGES[0] || a.leaves > maxPages) out.fail.push(pf.name + ' ' + row.lesson + ': ' + a.leaves + ' pages');
         if (a.issues.length) out.fail.push(pf.name + ' ' + row.lesson + ': ' + a.issues.length + ' layout issues ' + JSON.stringify(a.issues[0]));
         return row;
       });

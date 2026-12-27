@@ -1,0 +1,7 @@
+/* بنك الأسئلة (js/ui/question-bank.js) داخل تبويب «اختبر فهمك» */
+.bank-filter, .bank-self { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.bank-filter .ui-btn { flex: 1 0 auto; padding-inline: 10px; font-size: .82rem; }
+.bank-self { margin: 10px 0 0; }
+.bank-meta { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: .76rem; color: var(--ui-muted); }
+.bank-q { white-space: pre-line; }
+.ui-quiz-head [data-bank-reset] { min-height: 40px; padding: 2px 12px; }
