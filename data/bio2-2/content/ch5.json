@@ -13,16 +13,95 @@
           "title": "جهازا التكاثر في الإنسان",
           "titleEn": "Reproductive Systems",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تنظم الهرمونات جهازي التكاثر وإنتاج الأمشاج.",
             "sourcePage": 130
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تلخص وتناقش تركيب جهازي التناسل الذكري والأنثوي.",
+              "sourcePage": 130
+            },
+            {
+              "text": "توضح كيف تنظم الهرمونات جهازي التناسل الذكري والأنثوي.",
+              "sourcePage": 130
+            },
+            {
+              "text": "تناقش مراحل دورة الحيض.",
               "sourcePage": 130
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الأنابيب المنوية",
+              "termEn": "seminiferous tubules",
+              "definition": "توجد في الخصية وتنتج الحيوانات المنوية.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "البربخ",
+              "termEn": "epididymis",
+              "definition": "يوجد فوق كل خصية، تنقل إليه الحيوانات المنوية ويكتمل فيه نضجها وتخزن فيه.",
+              "sourcePage": 304,
+              "source": "glossary"
+            },
+            {
+              "term": "الوعاء الناقل (الأسهر)",
+              "termEn": "vas deferens",
+              "definition": "قناة تمر فيها الحيوانات المنوية من البربخ إلى الإحليل.",
+              "sourcePage": 312,
+              "source": "glossary"
+            },
+            {
+              "term": "الإحليل",
+              "termEn": "urethra",
+              "definition": "قناة بولية تناسلية مشتركة.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "السائل المنوي",
+              "termEn": "semen",
+              "definition": "يتكون من الحيوانات المنوية ومواد مغذية، وسوائل تفرزها الغدد الجنسية الذكرية.",
+              "sourcePage": 131,
+              "source": "margin"
+            },
+            {
+              "term": "البلوغ",
+              "termEn": "puberty",
+              "definition": "مرحلة نمو يصل فيها الإنسان إلى النضج الجنسي.",
+              "sourcePage": 131,
+              "source": "margin"
+            },
+            {
+              "term": "الخلية البيضية الأولية",
+              "termEn": "oocyte",
+              "definition": "الخلية الأنثوية غير المكتملة النمو.",
+              "sourcePage": 307,
+              "source": "glossary"
+            },
+            {
+              "term": "قناة البيض (قناة فالوب)",
+              "termEn": "oviduct",
+              "definition": "أنبوب ينقل البويضة من المبيض إلى الرحم.",
+              "sourcePage": 310,
+              "source": "glossary"
+            },
+            {
+              "term": "دورة الحيض",
+              "termEn": "menstrual cycle",
+              "definition": "مجموعة من العمليات التي تحدث كل شهر تقريبا، وتساعد في تهيئة جسم الأنثى للحمل.",
+              "sourcePage": 132,
+              "source": "margin"
+            },
+            {
+              "term": "الجسم القطبي",
+              "termEn": "polar body",
+              "definition": "خلية صغيرة تنتج عن انقسام الخلية البيضية عند بداية كل دورة حيض.",
+              "sourcePage": 306,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,52 +111,120 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 130
+          "text": "الجهاز التناسلي الذكري",
+          "sourcePage": 130,
+          "textEn": "Male"
         },
         {
           "type": "bullets",
           "sourcePage": 130,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الخصية:",
+              "text": "في الصفن، بحرارة أقل من 37°C.",
               "sourcePage": 130
+            },
+            {
+              "lead": "المسار:",
+              "text": "الأنابيب، البربخ، الأسهر، الإحليل.",
+              "sourcePage": 131
+            },
+            {
+              "lead": "الغدد:",
+              "text": "نصف السائل من الحوصلة المنوية.",
+              "sourcePage": 131
+            },
+            {
+              "lead": "التستوستيرون:",
+              "text": "لإنتاج الأمشاج وصفات البلوغ.",
+              "sourcePage": 131
+            },
+            {
+              "lead": "FSH:",
+              "text": "للأمشاج، وLH للتستوستيرون.",
+              "sourcePage": 131
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 130
+          "text": "الجهاز التناسلي الأنثوي",
+          "sourcePage": 132,
+          "textEn": "Female"
         },
         {
           "type": "bullets",
-          "sourcePage": 130,
+          "sourcePage": 132,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 130
+              "lead": "المنصف:",
+              "text": "بويضة وأجسام قطبية.",
+              "sourcePage": 133
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "دورة الحيض",
+          "sourcePage": 134,
+          "textEn": "Menstrual Cycle"
+        },
+        {
+          "type": "table",
+          "title": "الأطوار: 23-35 يوما",
+          "headers": [
+            "الوجه",
+            "الطمث",
+            "الحوصلة",
+            "الأصفر"
+          ],
+          "rows": [
+            [
+              "الأيام",
+              "1-5",
+              "6-14",
+              "15-28"
+            ],
+            [
+              "يحدث",
+              "انسلاخ",
+              "إباضة",
+              "تكونه"
+            ]
+          ],
+          "sourcePage": 134
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 134,
+          "items": [
+            {
+              "lead": "مع الإخصاب:",
+              "text": "يبقى البروجستيرون مرتفعا.",
+              "sourcePage": 135
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 130,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 130
+              "text": "تنظم الهرمونات بالتغذية الراجعة السلبية.",
+              "sourcePage": 135
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 130
+              "text": "ينتج الذكر ملايين الحيوانات المنوية يوميا.",
+              "sourcePage": 135
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 130
+              "text": "يختلف عدد الأمشاج بين الذكر والأنثى.",
+              "sourcePage": 135
             }
-          ]
+          ],
+          "sourcePage": 135
         }
       ]
     },
@@ -90,16 +237,46 @@
           "title": "مراحل نمو الجنين قبل الولادة",
           "titleEn": "Human Development Before Birth",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "ينمو الإنسان من خلية مخصبة إلى مليارات الخلايا المتخصصة.",
             "sourcePage": 136
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تناقش التغيرات التي تحدث في الأسبوع الأول بعد الإخصاب.",
+              "sourcePage": 136
+            },
+            {
+              "text": "تصف التغيرات الرئيسة التي تحدث في المراحل الثلاث لتكوين الجنين.",
+              "sourcePage": 136
+            },
+            {
+              "text": "توضح تغير مستويات الهرمونات خلال الحمل.",
               "sourcePage": 136
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "التوتة (الموريولا)",
+              "termEn": "morula",
+              "definition": "كرة مصمتة من الخلايا.",
+              "sourcePage": 137,
+              "source": "margin"
+            },
+            {
+              "term": "الكبسولة البلاستولية",
+              "termEn": "blastocyst",
+              "definition": "تنمو الخلية المخصبة في اليوم الخامس لتصبح كرة مجوفة ثم تنغرس في بطانة الرحم في اليوم السادس.",
+              "sourcePage": 310,
+              "source": "glossary"
+            },
+            {
+              "term": "السائل الرهلي (الأمنيوني)",
+              "termEn": "amniotic fluid",
+              "definition": "سائل يوجد داخل الكيس الرهلي يحمي الجنين من الصدمات ويعزله عن باقي أجزاء جسم الأم.",
+              "sourcePage": 307,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,52 +286,182 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 136
+          "text": "الإخصاب",
+          "sourcePage": 136,
+          "textEn": "Fertilization"
         },
         {
           "type": "bullets",
           "sourcePage": 136,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "المكان:",
+              "text": "قناة البيض، واللاقحة 46 كروموسوما.",
               "sourcePage": 136
+            },
+            {
+              "lead": "الجسم القمعي:",
+              "text": "إنزيماته تضعف غشاء البويضة.",
+              "sourcePage": 137
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 136
+          "text": "الأسبوع الأول",
+          "sourcePage": 137,
+          "textEn": "Early Development"
         },
         {
           "type": "bullets",
-          "sourcePage": 136,
+          "sourcePage": 137,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 136
+              "lead": "الأيام:",
+              "text": "3 توتة، 5 كبسولة، 6 انغراس.",
+              "sourcePage": 137
+            },
+            {
+              "lead": "التوأم:",
+              "text": "بانقسام الكتلة الخلوية الداخلية.",
+              "sourcePage": 137
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الأغشية الجنينية والمشيمة",
+          "sourcePage": 138,
+          "textEn": "Placenta"
+        },
+        {
+          "type": "table",
+          "title": "أدوار الأغشية",
+          "headers": [
+            "الرهلي",
+            "الكوريون",
+            "كيس المح",
+            "الممبار"
+          ],
+          "rows": [
+            [
+              "سائل واق",
+              "المشيمة",
+              "خلايا دم",
+              "المشيمة"
+            ]
+          ],
+          "sourcePage": 138
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 138,
+          "items": [
+            {
+              "lead": "المشيمة:",
+              "text": "غذاء وأكسجين، وتزيل الفضلات.",
+              "sourcePage": 138
+            },
+            {
+              "lead": "تكتمل:",
+              "text": "في الأسبوع العاشر من الحمل.",
+              "sourcePage": 138
+            },
+            {
+              "lead": "الدم:",
+              "text": "خلاياه لا تنتقل بينهما.",
+              "sourcePage": 138
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الهرمونات خلال الحمل",
+          "sourcePage": 139
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 139,
+          "items": [
+            {
+              "lead": "hCG:",
+              "text": "يحفظ الجسم الأصفر فلا تحدث دورة.",
+              "sourcePage": 139
+            },
+            {
+              "lead": "بعد 2-3 أشهر:",
+              "text": "تفرز المشيمة هرموناتها.",
+              "sourcePage": 139
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "مراحل الحمل الثلاث",
+          "sourcePage": 140,
+          "textEn": "Trimesters"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 140,
+          "items": [
+            {
+              "lead": "الأولى:",
+              "text": "تتكون الأعضاء وتضرها العقاقير.",
+              "sourcePage": 140
+            },
+            {
+              "lead": "الثانية:",
+              "text": "مرحلة النمو، وفيها الركل.",
+              "sourcePage": 141
+            },
+            {
+              "lead": "الثالثة:",
+              "text": "نمو سريع وتراكم دهون.",
+              "sourcePage": 141
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "تشخيص الاختلالات",
+          "sourcePage": 142,
+          "textEn": "Diagnosis"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 142,
+          "items": [
+            {
+              "lead": "الطرائق:",
+              "text": "الموجات والسائل الرهلي والخملات.",
+              "sourcePage": 142
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 136,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 136
+              "text": "للجنين أربعة أغشية جنينية.",
+              "sourcePage": 143
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 136
+              "text": "تنظم المشيمة تبادل المواد.",
+              "sourcePage": 143
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 136
+              "text": "يمكن تشخيص بعض الحالات قبل الولادة.",
+              "sourcePage": 143
             }
-          ]
+          ],
+          "sourcePage": 143
         }
       ]
     }

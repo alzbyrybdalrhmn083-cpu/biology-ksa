@@ -383,6 +383,7 @@
     var p = curPage();
     var root = el["quiz-root"];
     if (!p) { root.innerHTML = ""; return; }
+    if (window.BioBank && window.BioBank.render(root, p, course())) return;   /* مقرر له بنك أسئلة (book.bank) */
     var qs = p.view.quiz;
     if (!qs.length) {
       root.innerHTML = '<div class="ui-empty">لا توجد أسئلة تقويم لهذا الدرس.</div>';
@@ -441,6 +442,7 @@
   function onQuizClick(e) {
     var p = curPage();
     if (!p) return;
+    if (window.BioBank && window.BioBank.click(e)) return;
     if (e.target.closest("[data-quiz-reset]")) {
       delete S.quiz[p.view.id];
       renderQuiz();

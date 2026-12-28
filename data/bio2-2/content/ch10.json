@@ -13,16 +13,39 @@
           "title": "المادة الوراثية: DNA",
           "titleEn": "DNA: The Genetic Material",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تطلب اكتشاف DNA بوصفه شفرة وراثية إجراء العديد من التجارب.",
             "sourcePage": 266
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تلخص التجارب التي أدت إلى اكتشاف DNA بوصفه مادة الوراثة.",
+              "sourcePage": 266
+            },
+            {
+              "text": "ترسم التركيب الأساسي لجزيء DNA.",
+              "sourcePage": 266
+            },
+            {
+              "text": "تصف التركيب الأساسي للكروموسوم في المخلوقات الحية حقيقية النوى.",
               "sourcePage": 266
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الجزيء الحلزوني المزدوج",
+              "termEn": "double helix",
+              "definition": "يشبه شكل السلم، يتكون نتيجة التفاف سلاسل النيوكليوتيدات بعضها حول بعض.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الجسيم النووي (نيوكليوسوم)",
+              "termEn": "nucleosome",
+              "definition": "وحدات مكررة من ألياف الكروماتين، تتكون من DNA ملتف حول الهستونات.",
+              "sourcePage": 306,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,7 +55,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "اكتشاف المادة الوراثية",
           "sourcePage": 266
         },
         {
@@ -40,44 +63,123 @@
           "sourcePage": 266,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "سلالتا البكتيريا:",
+              "text": "S ملساء بغلاف سكري وتسبب التهاب الرئة، وR خشنة بلا غلاف ولا تسببه.",
               "sourcePage": 266
+            },
+            {
+              "lead": "جريفيث 1928:",
+              "text": "خليط R الحية وS الميتة بالحرارة قتل الفأر، فقد تحولت R إلى S.",
+              "sourcePage": 267
+            },
+            {
+              "lead": "أفري 1944:",
+              "text": "عرض R لجزيئات S الكبيرة منفصلة، فتحولت إلى S عند تعريضها لـ DNA.",
+              "sourcePage": 267
+            },
+            {
+              "lead": "هيرشي وتشيس 1952:",
+              "text": "دخل DNA المميز بـ 32P البكتيريا، وبقي بروتين 35S خارجها.",
+              "sourcePage": 268
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 266
+          "text": "تركيب DNA",
+          "sourcePage": 269,
+          "textEn": "DNA Structure"
+        },
+        {
+          "type": "table",
+          "title": "النيوكليوتيد: سكر وفوسفات وقاعدة",
+          "headers": [
+            "الحمض",
+            "البيورينات",
+            "البيريميدينات"
+          ],
+          "rows": [
+            [
+              "DNA",
+              "A وG",
+              "C وT"
+            ],
+            [
+              "RNA",
+              "A وG",
+              "C وU"
+            ]
+          ],
+          "sourcePage": 269
         },
         {
           "type": "bullets",
-          "sourcePage": 266,
+          "sourcePage": 270,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 266
+              "lead": "البيورينات:",
+              "text": "حلقتان، والبيريميدينات حلقة.",
+              "sourcePage": 270
+            },
+            {
+              "lead": "الصورة 51 لفرانكلين:",
+              "text": "DNA حلزوني مزدوج.",
+              "sourcePage": 270
+            },
+            {
+              "lead": "واطسون وكريك 1953:",
+              "text": "سلسلتان خارجيتان من سكر رايبوز منقوص الأكسجين وفوسفات.",
+              "sourcePage": 270
+            },
+            {
+              "lead": "الروابط الهيدروجينية:",
+              "text": "3 في C-G و2 في A-T.",
+              "sourcePage": 270
+            },
+            {
+              "lead": "التوازي المتعاكس:",
+              "text": "5'-3' مقابل 3'-5'.",
+              "sourcePage": 272
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "تركيب الكروموسوم",
+          "sourcePage": 272,
+          "textEn": "Chromosome"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 273,
+          "items": [
+            {
+              "lead": "الالتفاف:",
+              "text": "DNA السالب حول الهستونات الموجبة: جسيمات نووية، فألياف كروماتينية، فكروموسوم.",
+              "sourcePage": 273
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 266,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 266
+              "text": "جريفيث وأفري: أول إشارة إلى DNA.",
+              "sourcePage": 273
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 266
+              "text": "هيرشي وتشيس: دليل من الفيروسات.",
+              "sourcePage": 273
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 266
+              "text": "تشارجاف: C = G وT = A.",
+              "sourcePage": 273
             }
-          ]
+          ],
+          "sourcePage": 273
         }
       ]
     },
@@ -90,16 +192,49 @@
           "title": "تضاعف DNA",
           "titleEn": "Replication of DNA",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "يتضاعف DNA بتكوين سلسلة جديدة متممة للسلسلة الأصلية.",
             "sourcePage": 274
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تلخص دور الإنزيمات في تضاعف DNA.",
+              "sourcePage": 274
+            },
+            {
+              "text": "تفسر كيف يتم بناء السلسلة الرئيسة والسلسلة الثانوية بصورة مختلفة كل منهما عن الأخرى.",
               "sourcePage": 274
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "التضاعف شبه المحافظ",
+              "termEn": "semiconservative replication",
+              "definition": "تنفصل سلاسل DNA الأصلية لتعمل بوصفها قوالب، فينتج جزيء DNA مكون من سلسلة أصلية وأخرى جديدة.",
+              "sourcePage": 274,
+              "source": "margin"
+            },
+            {
+              "term": "إنزيم بلمرة DNA",
+              "termEn": "DNA polymerase",
+              "definition": "يحفز إضافة النيوكليوتيدات المناسبة إلى سلسلة DNA الجديدة.",
+              "sourcePage": 275,
+              "source": "margin"
+            },
+            {
+              "term": "قطعة أوكازاكي",
+              "termEn": "okazaki fragment",
+              "definition": "قطع تصنع في صورتها السلسلة الثانوية بشكل غير متواصل.",
+              "sourcePage": 276,
+              "source": "margin"
+            },
+            {
+              "term": "إنزيم ربط DNA",
+              "termEn": "DNA ligase",
+              "definition": "إنزيم يربط أو يلصق قطع DNA معا.",
+              "sourcePage": 303,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,7 +244,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "تضاعف DNA شبه المحافظ",
           "sourcePage": 274
         },
         {
@@ -117,7 +252,13 @@
           "sourcePage": 274,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الزمن:",
+              "text": "في الطور البيني للانقسام.",
+              "sourcePage": 274
+            },
+            {
+              "lead": "المراحل:",
+              "text": "فك الالتواء، ثم ارتباط القواعد في أزواج، ثم إعادة ربط السلاسل.",
               "sourcePage": 274
             }
           ]
@@ -125,36 +266,123 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 274
+          "text": "فك الالتواء",
+          "sourcePage": 274,
+          "textEn": "Unwinding"
         },
         {
           "type": "bullets",
           "sourcePage": 274,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الهيليكيز:",
+              "text": "يفك الحلزون ويفصله، فتتكسر الروابط الهيدروجينية بين القواعد.",
               "sourcePage": 274
+            },
+            {
+              "lead": "بروتينات السلاسل المنفردة:",
+              "text": "تبقيها منفصلة.",
+              "sourcePage": 275
+            },
+            {
+              "lead": "إنزيم RNA البادئ:",
+              "text": "يضيف قطعة RNA أولية.",
+              "sourcePage": 275
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "ارتباط القواعد في أزواج",
+          "sourcePage": 275,
+          "textEn": "Base Pairing"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 275,
+          "items": [
+            {
+              "lead": "الإضافة:",
+              "text": "تضاف النيوكليوتيدات إلى الطرف 3' في السلسلة الجديدة.",
+              "sourcePage": 275
+            },
+            {
+              "lead": "الأزواج:",
+              "text": "A مع T، وC مع G.",
+              "sourcePage": 275
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "سلسلتا التضاعف",
+          "headers": [
+            "الوجه",
+            "الرئيسة",
+            "الثانوية"
+          ],
+          "rows": [
+            [
+              "الصنع",
+              "متواصل",
+              "قطع أوكازاكي"
+            ],
+            [
+              "شوكة التضاعف",
+              "في اتجاهها",
+              "عكس اتجاهها"
+            ]
+          ],
+          "sourcePage": 276
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 276,
+          "items": [
+            {
+              "lead": "قطع أوكازاكي:",
+              "text": "100-200 نيوكليوتيد تقريبا، من 3' إلى 5' ⟦للمراجعة: ص 276⟧",
+              "sourcePage": 276
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "إعادة ربط السلاسل",
+          "sourcePage": 276,
+          "textEn": "Joining"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 276,
+          "items": [
+            {
+              "lead": "إزالة البادئ:",
+              "text": "يضع إنزيم البلمرة DNA مكانه، ثم يربط إنزيم الربط الجزأين.",
+              "sourcePage": 276
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 274,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 274
+              "text": "تسهم أربعة إنزيمات في التضاعف.",
+              "sourcePage": 276
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 274
+              "text": "الرئيسة متواصلة، والثانوية غير متواصلة.",
+              "sourcePage": 276
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 274
+              "text": "يبدأ في عدة مناطق في حقيقية النوى.",
+              "sourcePage": 276
             }
-          ]
+          ],
+          "sourcePage": 276
         }
       ]
     },
@@ -167,16 +395,95 @@
           "title": "DNA وRNA والبروتين",
           "titleEn": "DNA, RNA, and Protein",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تنسخ شفرات DNA في صورة RNA، الذي يتحكم بدوره في بناء البروتينات.",
             "sourcePage": 277
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تفسر كيف يشارك RNA الرسول، وRNA الرايبوسومي، وRNA الناقل في نسخ الجينات وترجمتها.",
+              "sourcePage": 277
+            },
+            {
+              "text": "تلخص دور إنزيم بلمرة RNA في بناء RNA الرسول.",
+              "sourcePage": 277
+            },
+            {
+              "text": "تصف كيف يتم نسخ شفرة DNA إلى RNA الرسول، واستخدامها في بناء بروتين معين.",
               "sourcePage": 277
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "RNA",
+              "termEn": "",
+              "definition": "حمض نووي شبيه بـ DNA، سكره رايبوز، وفيه اليوراسيل بدلا من الثايمين.",
+              "sourcePage": 277,
+              "source": "margin"
+            },
+            {
+              "term": "RNA الرسول",
+              "termEn": "mRNA",
+              "definition": "يحمل المعلومات الوراثية من DNA في النواة ليوجه بناء البروتينات.",
+              "sourcePage": 277,
+              "source": "margin"
+            },
+            {
+              "term": "RNA الرايبوسومي",
+              "termEn": "rRNA",
+              "definition": "يرتبط مع البروتينات لبناء الرايبوسومات.",
+              "sourcePage": 277,
+              "source": "margin"
+            },
+            {
+              "term": "RNA الناقل",
+              "termEn": "tRNA",
+              "definition": "ينقل الأحماض الأمينية إلى الرايبوسومات.",
+              "sourcePage": 277,
+              "source": "margin"
+            },
+            {
+              "term": "عملية النسخ",
+              "termEn": "transcription",
+              "definition": "تنتقل خلال هذه العملية شفرة DNA إلى mRNA في النواة.",
+              "sourcePage": 278,
+              "source": "margin"
+            },
+            {
+              "term": "إنزيم بلمرة RNA",
+              "termEn": "RNA polymerase",
+              "definition": "إنزيم ينظم بناء جزيء RNA.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "إنترون",
+              "termEn": "intron",
+              "definition": "قطع من شفرة DNA غير موجودة في RNA النهائي (مناطق غير مشفرة).",
+              "sourcePage": 278,
+              "source": "margin"
+            },
+            {
+              "term": "الإكسون",
+              "termEn": "exon",
+              "definition": "القطع الفعالة التي تبقى في RNA النهائي (المناطق المشفرة).",
+              "sourcePage": 278,
+              "source": "margin"
+            },
+            {
+              "term": "الشفرة الوراثية",
+              "termEn": "codon",
+              "definition": "الشفرة الثلاثية القواعد النيتروجينية في DNA أو mRNA (الكودون).",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "عملية الترجمة",
+              "termEn": "translation",
+              "definition": "يرتبط فيها mRNA مع الرايبوسوم، حيث تبدأ عملية صنع البروتين.",
+              "sourcePage": 309,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -186,52 +493,110 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 277
+          "text": "المبدأ الأساسي",
+          "sourcePage": 277,
+          "textEn": "Central Dogma"
         },
         {
           "type": "bullets",
           "sourcePage": 277,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "المبدأ:",
+              "text": "من DNA إلى RNA ثم إلى البروتينات.",
               "sourcePage": 277
+            },
+            {
+              "lead": "النسخ:",
+              "text": "يقرأ إنزيم بلمرة RNA القالب من 3' إلى 5'، ويصنع mRNA من 5' إلى 3'.",
+              "sourcePage": 278
+            },
+            {
+              "lead": "معالجة mRNA:",
+              "text": "تزال الإنترونات، ويضاف غلاف على 5' وذيل عديد الأدينين على 3'.",
+              "sourcePage": 278
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 277
+          "text": "الشفرة",
+          "sourcePage": 279,
+          "textEn": "The Code"
         },
         {
           "type": "bullets",
-          "sourcePage": 277,
+          "sourcePage": 279,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 277
+              "lead": "الكودونات:",
+              "text": "64 كودونا لـ 20 حمضا أمينيا.",
+              "sourcePage": 279
+            },
+            {
+              "lead": "البدء:",
+              "text": "AUG، والانتهاء UAA وUAG وUGA.",
+              "sourcePage": 279
+            },
+            {
+              "lead": "الكودون المضاد:",
+              "text": "على tRNA، ويتمم الكودون.",
+              "sourcePage": 279
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "النسخ والترجمة",
+          "headers": [
+            "العملية",
+            "المكان",
+            "الناتج"
+          ],
+          "rows": [
+            [
+              "النسخ",
+              "النواة",
+              "mRNA"
+            ],
+            [
+              "الترجمة",
+              "السيتوبلازم",
+              "عديد الببتيد"
+            ]
+          ],
+          "sourcePage": 280
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 281,
+          "items": [
+            {
+              "lead": "الرايبوسوم:",
+              "text": "ينتقل tRNA من A إلى P ثم E.",
+              "sourcePage": 281
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 277,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 277
+              "text": "ثلاثة أنواع من RNA تصنع البروتين.",
+              "sourcePage": 282
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 277
+              "text": "النسخ بناء mRNA من DNA.",
+              "sourcePage": 282
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 277
+              "text": "الترجمة تربط mRNA بالرايبوسوم.",
+              "sourcePage": 282
             }
-          ]
+          ],
+          "sourcePage": 282
         }
       ]
     },
@@ -244,16 +609,79 @@
           "title": "التنظيم الجيني والطفرة",
           "titleEn": "Gene Regulation and Mutation",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "ينظم التعبير الجيني، وقد تؤثر فيه الطفرات.",
             "sourcePage": 283
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تصف كيف يمكن للبكتيريا أن تنظم جيناتها.",
+              "sourcePage": 283
+            },
+            {
+              "text": "تناقش كيف تنظم الخلايا الحقيقية النوى عملية نسخ الجين.",
+              "sourcePage": 283
+            },
+            {
+              "text": "تلخص الأنواع المختلفة من الطفرات.",
+              "sourcePage": 283
+            },
+            {
+              "text": "تصف كيف تساعد الهندسة الوراثية على التحكم في DNA.",
+              "sourcePage": 283
+            },
+            {
+              "text": "تلخص استعمال الهندسة الوراثية في تحسين حياة الإنسان.",
+              "sourcePage": 283
+            },
+            {
+              "text": "تفسر كيف تستعمل المعلومات من الجينوم البشري في تعرف وظائف الجينات في الإنسان.",
               "sourcePage": 283
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "التنظيم الجيني",
+              "termEn": "gene regulation",
+              "definition": "قدرة المخلوق الحي على اختيار أي الجينات تنسخ استجابة للبيئة.",
+              "sourcePage": 283,
+              "source": "margin"
+            },
+            {
+              "term": "المنطقة الفعالة",
+              "termEn": "operon",
+              "definition": "قطعة من DNA تحتوي على جينات تشفر بروتينات ضرورية لعملية أيض محددة.",
+              "sourcePage": 283,
+              "source": "margin"
+            },
+            {
+              "term": "الطفرة",
+              "termEn": "mutation",
+              "definition": "تغير دائم في DNA الخلية.",
+              "sourcePage": 285,
+              "source": "margin"
+            },
+            {
+              "term": "العامل المسبب للطفرة",
+              "termEn": "mutagen",
+              "definition": "عوامل يمكن أن تغير DNA، ومنها المواد الكيميائية والأشعة.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "الهندسة الوراثية",
+              "termEn": "genetic engineering",
+              "definition": "تقنية تتضمن التحكم في DNA مخلوق حي بإضافة DNA خارجي.",
+              "sourcePage": 289,
+              "source": "margin"
+            },
+            {
+              "term": "المخلوقات المعدلة وراثيا",
+              "termEn": "transgenic organisms",
+              "definition": "أدخل فيها جين من مخلوق حي آخر.",
+              "sourcePage": 290,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -263,52 +691,153 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 283
+          "text": "التنظيم الجيني",
+          "sourcePage": 283,
+          "textEn": "Gene Regulation"
         },
         {
           "type": "bullets",
           "sourcePage": 283,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "بدائية النوى:",
+              "text": "المنطقة الفعالة، وفيها مشغل (مفتاح النسخ) ومحفز وجين منظم.",
               "sourcePage": 283
+            },
+            {
+              "lead": "حقيقية النوى:",
+              "text": "عوامل نسخ، وجسيمات نووية، وتداخل RNA الذي يقطع mRNA فيمنع ترجمته.",
+              "sourcePage": 284
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 283
+          "text": "الطفرات",
+          "sourcePage": 285,
+          "textEn": "Mutations"
+        },
+        {
+          "type": "table",
+          "title": "أنواع الطفرات",
+          "headers": [
+            "الطفرة",
+            "الحساسة",
+            "غير الحساسة",
+            "الإزاحة"
+          ],
+          "rows": [
+            [
+              "السبب",
+              "استبدال",
+              "استبدال",
+              "إضافة أو حذف"
+            ],
+            [
+              "الأثر",
+              "حمض آخر",
+              "كودون توقف",
+              "ترتيب آخر"
+            ]
+          ],
+          "sourcePage": 285
         },
         {
           "type": "bullets",
-          "sourcePage": 283,
+          "sourcePage": 286,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 283
+              "lead": "أمراض:",
+              "text": "كرون بالإضافة، وهنتنجتون بالتكرارات.",
+              "sourcePage": 286
+            }
+          ]
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 287,
+          "items": [
+            {
+              "lead": "الأسباب:",
+              "text": "خطأ التضاعف، وكيميائيات، وأشعة.",
+              "sourcePage": 287
+            },
+            {
+              "text": "تورث طفرات الخلايا الجنسية لا الجسمية.",
+              "sourcePage": 288
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الهندسة الوراثية",
+          "sourcePage": 289
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 290,
+          "items": [
+            {
+              "lead": "الأدوات:",
+              "text": "إنزيمات القطع والفصل الهلامي وPCR.",
+              "sourcePage": 290
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "التقنيات الحيوية",
+          "sourcePage": 290,
+          "textEn": "Biotechnology"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 291,
+          "items": [
+            {
+              "text": "قطن يقاوم الحشرات، وبكتيريا تنتج الأنسولين.",
+              "sourcePage": 291
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "مشروع الجينوم البشري",
+          "sourcePage": 291
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 291,
+          "items": [
+            {
+              "lead": "النتائج:",
+              "text": "أقل من 2% منه يشفر البروتينات.",
+              "sourcePage": 291
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 283,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 283
+              "text": "البدائية تنظمها المناطق الفعالة.",
+              "sourcePage": 292
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 283
+              "text": "الطفرات نقطية أو حذف أو تحرك قطع.",
+              "sourcePage": 292
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 283
+              "text": "حدد المشروع تسلسل النيوكليوتيدات جميعها.",
+              "sourcePage": 292
             }
-          ]
+          ],
+          "sourcePage": 292
         }
       ]
     }

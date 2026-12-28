@@ -3,6 +3,7 @@
  * إلغاء التبديل السريع ("آخر هدف يفوز")، والتحضير المسبق للفصل التالي.
  * لا يبقى أكثر من عالمين حيّين في أي لحظة.
  * ========================================================================== */
+import { WORLDS_BIO22 } from './worlds/bio22/index.js';
 const THREE = window.THREE;
 
 const WORLD_MODULES = {
@@ -16,6 +17,7 @@ const WORLD_MODULES = {
   8: () => import('./worlds/ch8-arthropods.js'),
   9: () => import('./worlds/ch9-echinoderms.js')
 };
+Object.assign(WORLD_MODULES, WORLDS_BIO22);
 const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const idle = fn => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 600 }) : setTimeout(fn, 60));
 

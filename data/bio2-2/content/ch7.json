@@ -13,16 +13,67 @@
           "title": "النمو الخلوي",
           "titleEn": "Cellular Growth",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تنمو الخلايا لتصل إلى أقصى حجم لها، ثم تتوقف عن النمو أو تنقسم.",
             "sourcePage": 172
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تفسر لماذا تكون الخلايا متناهية بالصغر.",
+              "sourcePage": 172
+            },
+            {
+              "text": "تلخص المراحل الأساسية من دورة الخلية.",
+              "sourcePage": 172
+            },
+            {
+              "text": "تصف مراحل الطور البيني.",
               "sourcePage": 172
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "دورة الخلية",
+              "termEn": "cell cycle",
+              "definition": "عملية التكاثر الخلوي.",
+              "sourcePage": 176,
+              "source": "margin"
+            },
+            {
+              "term": "الطور البيني",
+              "termEn": "interphase",
+              "definition": "نمو الخلية وقيامها بالوظائف الخلوية وتضاعف مادتها الوراثية.",
+              "sourcePage": 174,
+              "source": "margin"
+            },
+            {
+              "term": "الانقسام المتساوي",
+              "termEn": "mitosis",
+              "definition": "مرحلة من دورة الخلية تنقسم فيها نواة الخلية ومادتها النووية.",
+              "sourcePage": 174,
+              "source": "margin"
+            },
+            {
+              "term": "انقسام السيتوبلازم",
+              "termEn": "cytokinesis",
+              "definition": "طريقة ينقسم بها سيتوبلازم الخلية مكونا خلية جديدة.",
+              "sourcePage": 174,
+              "source": "margin"
+            },
+            {
+              "term": "الكروموسوم",
+              "termEn": "chromosome",
+              "definition": "تركيب يحمل المادة الوراثية من جيل إلى آخر.",
+              "sourcePage": 310,
+              "source": "glossary"
+            },
+            {
+              "term": "الكروماتين",
+              "termEn": "chromatin",
+              "definition": "الشكل الممتد لـ DNA الموجود في نواة الخلية.",
+              "sourcePage": 310,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,7 +83,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "حدود حجم الخلية",
           "sourcePage": 172
         },
         {
@@ -40,44 +91,138 @@
           "sourcePage": 172,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الحجم:",
+              "text": "قطر معظم الخلايا أقل من 100 μm.",
               "sourcePage": 172
+            },
+            {
+              "lead": "العامل الرئيس:",
+              "text": "نسبة مساحة السطح إلى الحجم.",
+              "sourcePage": 172
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "خلية مكعبة الشكل",
+          "headers": [
+            "طول الضلع",
+            "1 μm",
+            "2 μm",
+            "4 μm"
+          ],
+          "rows": [
+            [
+              "مساحة السطح",
+              "6 μm2",
+              "24 μm2",
+              "96 μm2"
+            ],
+            [
+              "الحجم",
+              "1 μm3",
+              "8 μm3",
+              "64 μm3"
+            ],
+            [
+              "النسبة",
+              "6:1",
+              "3:1",
+              "3:2"
+            ]
+          ],
+          "sourcePage": 173
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 173,
+          "items": [
+            {
+              "lead": "إذا كبرت:",
+              "text": "يصعب الحصول على المغذيات والتخلص من الفضلات.",
+              "sourcePage": 173
+            },
+            {
+              "lead": "التواصل:",
+              "text": "في الخلية الكبيرة جدا قد لا تصل الإشارات بسرعة كافية.",
+              "sourcePage": 174
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 172
+          "text": "دورة الخلية",
+          "sourcePage": 174
         },
         {
           "type": "bullets",
-          "sourcePage": 172,
+          "sourcePage": 174,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 172
+              "lead": "مراحلها:",
+              "text": "البيني، فالمتساوي، فالسيتوبلازم.",
+              "sourcePage": 174
+            },
+            {
+              "lead": "مدتها:",
+              "text": "معظم الحيوانية 12-24 ساعة.",
+              "sourcePage": 175
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "مراحل الطور البيني",
+          "headers": [
+            "المرحلة",
+            "ما يحدث فيها"
+          ],
+          "rows": [
+            [
+              "G1",
+              "نمو ووظائف وتهيؤ للتضاعف"
+            ],
+            [
+              "S",
+              "نسخ المادة الوراثية DNA"
+            ],
+            [
+              "G2",
+              "بناء بروتين الأنيبيبات الدقيقة"
+            ]
+          ],
+          "sourcePage": 175
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 175,
+          "items": [
+            {
+              "lead": "لا تنقسم:",
+              "text": "خلايا عضلية وعصبية تتوقف عند G1.",
+              "sourcePage": 175
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 172,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 172
+              "text": "نسبة مساحة السطح إلى الحجم تحدد حجم الخلية.",
+              "sourcePage": 176
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 172
+              "text": "نقل المواد والتعليمات يحدد حجم الخلية.",
+              "sourcePage": 176
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 172
+              "text": "تقضي الخلية معظم حياتها في الطور البيني.",
+              "sourcePage": 176
             }
-          ]
+          ],
+          "sourcePage": 176
         }
       ]
     },
@@ -90,16 +235,70 @@
           "title": "الانقسام المتساوي وانقسام السيتوبلازم",
           "titleEn": "Mitosis and Cytokinesis",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تتكاثر الخلايا الجسمية في المخلوقات الحية حقيقية النوى بواسطة الانقسام المتساوي وعملية انقسام السيتوبلازم.",
             "sourcePage": 177
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تصف كل مرحلة من مراحل أحداث الانقسام المتساوي.",
+              "sourcePage": 177
+            },
+            {
+              "text": "تشرح عملية انقسام السيتوبلازم.",
               "sourcePage": 177
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الطور التمهيدي",
+              "termEn": "prophase",
+              "definition": "المرحلة الأولى من الانقسام، يتحول فيها الكروماتين إلى كروموسومات.",
+              "sourcePage": 177,
+              "source": "margin"
+            },
+            {
+              "term": "الكروماتيد الشقيق",
+              "termEn": "sister chromatid",
+              "definition": "تركيب يحتوي على نسخ متطابقة من DNA.",
+              "sourcePage": 310,
+              "source": "glossary"
+            },
+            {
+              "term": "السنترومير",
+              "termEn": "centromere",
+              "definition": "تركيب خلوي يجمع بين الكروماتيدات الشقيقة.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "الجهاز المغزلي",
+              "termEn": "spindle apparatus",
+              "definition": "تركيب مكون من الخيوط المغزلية والمريكزات والألياف النجمية.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الطور الاستوائي",
+              "termEn": "metaphase",
+              "definition": "المرحلة الثانية، تسحب فيها الكروماتيدات إلى خط استواء الخلية.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "الطور الانفصالي",
+              "termEn": "anaphase",
+              "definition": "المرحلة الثالثة، تسحب فيها الكروماتيدات الشقيقة إلى الأقطاب.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "الطور النهائي",
+              "termEn": "telophase",
+              "definition": "المرحلة النهائية، تظهر فيها النوية ويتشكل غشاءان نوويان.",
+              "sourcePage": 309,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,7 +308,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "مراحل الانقسام المتساوي",
           "sourcePage": 177
         },
         {
@@ -117,44 +316,97 @@
           "sourcePage": 177,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "أهميته:",
+              "text": "النمو وتعويض التالف بخلايا متطابقة.",
               "sourcePage": 177
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "أطوار الانقسام المتساوي",
+          "headers": [
+            "الطور",
+            "أهم الأحداث"
+          ],
+          "rows": [
+            [
+              "التمهيدي",
+              "تتكثف الكروموسومات ويختفي الغلاف"
+            ],
+            [
+              "الاستوائي",
+              "اصطفاف على خط استواء الخلية"
+            ],
+            [
+              "الانفصالي",
+              "تنفصل الكروماتيدات نحو القطبين"
+            ],
+            [
+              "النهائي",
+              "غشاءان نوويان ويتحلل المغزل"
+            ]
+          ],
+          "sourcePage": 179
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 179,
+          "items": [
+            {
+              "lead": "الخيوط:",
+              "text": "ترتبط بالسنترومير وبقطبي الخلية.",
+              "sourcePage": 179
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 177
+          "text": "انقسام السيتوبلازم",
+          "sourcePage": 181
         },
         {
-          "type": "bullets",
-          "sourcePage": 177,
-          "items": [
-            {
-              "text": "قيد الإعداد",
-              "sourcePage": 177
-            }
-          ]
+          "type": "table",
+          "title": "الحيوانية والنباتية",
+          "headers": [
+            "الخلية",
+            "كيف تنقسم"
+          ],
+          "rows": [
+            [
+              "الحيوانية",
+              "تخصر بضغط الأنيبيبات الدقيقة"
+            ],
+            [
+              "النباتية",
+              "صفيحة خلوية ثم جدر خلوية"
+            ],
+            [
+              "بدائية النواة",
+              "انشطار ثنائي"
+            ]
+          ],
+          "sourcePage": 181
         },
         {
           "type": "keyPoints",
-          "sourcePage": 177,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 177
+              "text": "يحدث الانقسام عندما ينقسم DNA المتضاعف.",
+              "sourcePage": 182
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 177
+              "text": "أطواره: تمهيدي واستوائي وانفصالي ونهائي.",
+              "sourcePage": 182
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 177
+              "text": "ينتج عنه خلايا متطابقة وراثيا.",
+              "sourcePage": 182
             }
-          ]
+          ],
+          "sourcePage": 182
         }
       ]
     },
@@ -167,16 +419,71 @@
           "title": "تنظيم دورة الخلية",
           "titleEn": "Cell Cycle Regulation",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تنظم البروتينات الحلقية (السايكلينات) دورة الخلية الطبيعية.",
             "sourcePage": 183
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تلخص دور البروتينات الحلقية في التحكم في دورة الخلية.",
+              "sourcePage": 183
+            },
+            {
+              "text": "تشرح كيف يرتبط مرض السرطان بدورة الخلية.",
+              "sourcePage": 183
+            },
+            {
+              "text": "تصف أهمية موت الخلية المبرمج.",
+              "sourcePage": 183
+            },
+            {
+              "text": "تلخص نوعي الخلايا الجذعية واستخداماتها المحتملة.",
               "sourcePage": 183
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "البروتين الحلقي",
+              "termEn": "cyclin",
+              "definition": "نوع من البروتينات المتخصصة التي تنظم دورة الخلية.",
+              "sourcePage": 304,
+              "source": "glossary"
+            },
+            {
+              "term": "إنزيم مفسفر معتمد على البروتين الحلقي",
+              "termEn": "CDK",
+              "definition": "إنزيم يرتبط مع السايكلين.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "السرطان",
+              "termEn": "cancer",
+              "definition": "نمو الخلايا وانقسامها بشكل غير منتظم.",
+              "sourcePage": 184,
+              "source": "margin"
+            },
+            {
+              "term": "المسرطن",
+              "termEn": "carcinogen",
+              "definition": "العوامل والمواد التي تسبب مرض السرطان.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "موت الخلية المبرمج",
+              "termEn": "apoptosis",
+              "definition": "موت الخلية وفق نظام محدد.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلية الجذعية",
+              "termEn": "stem cell",
+              "definition": "خلايا غير متخصصة تنمو لتصبح خلايا متخصصة إذا وضعت في ظروف مناسبة.",
+              "sourcePage": 187,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -186,7 +493,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "دورة الخلية الطبيعية",
           "sourcePage": 183
         },
         {
@@ -194,44 +501,133 @@
           "sourcePage": 183,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "التوقيت:",
+              "text": "وقت الانقسام ومعدله مهمان.",
               "sourcePage": 183
+            },
+            {
+              "lead": "التنشيط:",
+              "text": "السايكلين مع CDK يبدأ الدورة.",
+              "sourcePage": 183
+            },
+            {
+              "lead": "نقاط الفحص:",
+              "text": "نهاية G1 (تلف DNA)، وS، وG2، وتكوين المغزل.",
+              "sourcePage": 184
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 183
+          "text": "السرطان",
+          "sourcePage": 184
         },
         {
           "type": "bullets",
-          "sourcePage": 183,
+          "sourcePage": 184,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 183
+              "lead": "خطره:",
+              "text": "يزاحم الخلايا الطبيعية.",
+              "sourcePage": 184
+            },
+            {
+              "lead": "سببه:",
+              "text": "تغيرات في DNA لم يصلحها نظام الإصلاح.",
+              "sourcePage": 185
             }
           ]
         },
         {
-          "type": "keyPoints",
-          "sourcePage": 183,
-          "points": [
+          "type": "bullets",
+          "sourcePage": 185,
+          "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 183
+              "lead": "الوقاية:",
+              "text": "تجنب المسرطنات كالأسبست والتدخين والأشعة.",
+              "sourcePage": 185
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 183
-            },
-            {
-              "text": "قيد الإعداد",
-              "sourcePage": 183
+              "lead": "العمر:",
+              "text": "تتراكم تغيرات DNA بمرور الزمن.",
+              "sourcePage": 186
             }
           ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "موت الخلية المبرمج",
+          "sourcePage": 186
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 186,
+          "items": [
+            {
+              "lead": "أمثلة:",
+              "text": "ما بين الأصابع، وتساقط الأوراق.",
+              "sourcePage": 186
+            },
+            {
+              "lead": "الحماية:",
+              "text": "يزيل خلايا تالفة قد تسبب السرطان.",
+              "sourcePage": 186
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الخلايا الجذعية",
+          "sourcePage": 187
+        },
+        {
+          "type": "table",
+          "title": "نوعا الخلايا الجذعية",
+          "headers": [
+            "الوجه",
+            "الجنينية",
+            "المكتملة النمو"
+          ],
+          "rows": [
+            [
+              "المصدر",
+              "كتلة 100-150 خلية",
+              "أنسجة متنوعة"
+            ],
+            [
+              "الدور",
+              "أنسجة وأعضاء",
+              "إصلاح النسيج"
+            ],
+            [
+              "الجدل",
+              "كثير",
+              "أقل"
+            ]
+          ],
+          "sourcePage": 187
+        },
+        {
+          "type": "keyPoints",
+          "title": "نقاط مهمة",
+          "points": [
+            {
+              "text": "البروتينات الحلقية تنظم دورة الخلية.",
+              "sourcePage": 188
+            },
+            {
+              "text": "السرطان نمو وانقسام غير منظم للخلايا.",
+              "sourcePage": 188
+            },
+            {
+              "text": "الخلايا الجذعية قد تصبح متخصصة.",
+              "sourcePage": 188
+            }
+          ],
+          "sourcePage": 188
         }
       ]
     }

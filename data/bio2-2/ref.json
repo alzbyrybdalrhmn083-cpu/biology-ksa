@@ -4,7 +4,7 @@
   "titleEn": "Student Reference",
   "pages": {
     "from": 302,
-    "to": null
+    "to": 312
   },
   "sources": {
     "title": 302
@@ -16,13 +16,30 @@
       "titleEn": "Skeletons",
       "pages": {
         "from": 302,
-        "to": null
+        "to": 312
       },
-      "mainIdea": "",
-      "goals": [],
-      "model3d": "",
+      "mainIdea": "هياكل عظمية لإنسان وأرنب وضفدع ودجاجة.",
+      "goals": [
+        "تتعرف الهياكل العظمية الأربعة ومصطلحاتها في مسرد الكتاب."
+      ],
+      "model3d": "b22_1_1",
       "modelTitle": "",
-      "sections": []
+      "sections": [
+        {
+          "heading": "هيكل الإنسان",
+          "points": [
+            "هيكل عظمي لإنسان"
+          ]
+        },
+        {
+          "heading": "هياكل حيوانات",
+          "points": [
+            "هيكل عظمي لأرنب",
+            "هيكل عظمي لضفدع",
+            "هيكل عظمي لدجاجة"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -13,16 +13,102 @@
           "title": "جهاز الدوران",
           "titleEn": "Circulatory System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "ينقل جهاز الدوران الدم لتزويد الخلايا بمواد مهمة منها الأكسجين، وتخليصها من الفضلات ومنها ثاني أكسيد الكربون.",
             "sourcePage": 62
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تحدد الوظائف الأساسية لجهاز الدوران.",
+              "sourcePage": 62
+            },
+            {
+              "text": "تعمل مخططا لتدفق الدم في القلب والجسم.",
+              "sourcePage": 62
+            },
+            {
+              "text": "تقارن بين مكونات الدم الرئيسة.",
               "sourcePage": 62
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الشريان",
+              "termEn": "artery",
+              "definition": "يحمل الدم بعيدا عن القلب.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "الشعيرة الدموية",
+              "termEn": "capillary",
+              "definition": "أوعية دموية صغيرة يتكون جدارها من طبقة واحدة من الخلايا.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "الوريد",
+              "termEn": "vein",
+              "definition": "يحمل الدم الراجع إلى القلب.",
+              "sourcePage": 312,
+              "source": "glossary"
+            },
+            {
+              "term": "الصمام",
+              "termEn": "valve",
+              "definition": "ألواح في الأوردة تمنع رجوع الدم.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "القلب",
+              "termEn": "heart",
+              "definition": "عضو عضلي بحجم قبضة اليد.",
+              "sourcePage": 65,
+              "source": "margin"
+            },
+            {
+              "term": "منظم النبض",
+              "termEn": "pacemaker",
+              "definition": "مجموعة من الخلايا تقوم بإرسال إشارات تجبر عضلات القلب على الانقباض.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "البلازما (سائل الدم)",
+              "termEn": "plasma",
+              "definition": "سائل أصفر في الدم. ويشكل الماء 90% من مكوناتها.",
+              "sourcePage": 68,
+              "source": "margin"
+            },
+            {
+              "term": "خلية الدم الحمراء",
+              "termEn": "red blood cell",
+              "definition": "خلية الدم التي تحوي الهيموجلوبين، ولا تحوي نواة.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الصفائح الدموية",
+              "termEn": "platelets",
+              "definition": "قطع مسطحة من الخلايا تؤدي دورا مهما في تخثر الدم.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "خلية الدم البيضاء",
+              "termEn": "white blood cell",
+              "definition": "هي التي تقاوم الأمراض. وتتكون في نخاع العظام.",
+              "sourcePage": 69,
+              "source": "margin"
+            },
+            {
+              "term": "تصلب الشرايين",
+              "termEn": "atherosclerosis",
+              "definition": "حالة انسداد الشرايين. ويؤدي إلى سكتات قلبية أو جلطات.",
+              "sourcePage": 71,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,7 +118,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "وظائف جهاز الدوران وأوعيته",
           "sourcePage": 62
         },
         {
@@ -40,44 +126,121 @@
           "sourcePage": 62,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الوظائف:",
+              "text": "ينقل المواد وينظم الحرارة.",
               "sourcePage": 62
+            },
+            {
+              "lead": "جدار الشريان:",
+              "text": "عضلاته أسمك من الوريد.",
+              "sourcePage": 64
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 62
+          "text": "القلب",
+          "sourcePage": 65,
+          "textEn": "Heart"
         },
         {
           "type": "bullets",
-          "sourcePage": 62,
+          "sourcePage": 66,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 62
+              "lead": "النبض:",
+              "text": "70 في الدقيقة، والضغط أقل من 120/80.",
+              "sourcePage": 66
+            },
+            {
+              "lead": "الدورتان:",
+              "text": "الأيمن للرئتين، والأيسر للجسم.",
+              "sourcePage": 67
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "مكونات الدم وفصائله",
+          "sourcePage": 68
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 69,
+          "items": [
+            {
+              "lead": "التخثر:",
+              "text": "يحجز الفايبرين الصفائح وخلايا الدم.",
+              "sourcePage": 69
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "فصائل الدم (ABO)",
+          "headers": [
+            "الفصيلة",
+            "A",
+            "B",
+            "AB",
+            "O"
+          ],
+          "rows": [
+            [
+              "أجسام ضد",
+              "B",
+              "A",
+              "لا يوجد",
+              "A وB"
+            ],
+            [
+              "تعطي",
+              "A وAB",
+              "B وAB",
+              "AB",
+              "الكل"
+            ],
+            [
+              "تستقبل",
+              "A وO",
+              "B وO",
+              "الكل",
+              "O"
+            ]
+          ],
+          "sourcePage": 70
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 70,
+          "items": [
+            {
+              "lead": "عامل Rh:",
+              "text": "لا ينقل دم Rh+ إلى شخص Rh-.",
+              "sourcePage": 70
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 62,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 62
+              "text": "تنقل الأوعية الدموية المواد المهمة خلال الجسم.",
+              "sourcePage": 71
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 62
+              "text": "يستقبل الأذينان الدم، ويضخه البطينان.",
+              "sourcePage": 71
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 62
+              "text": "فصائل الدم أربع: O وAB وB وA.",
+              "sourcePage": 71
             }
-          ]
+          ],
+          "sourcePage": 71
         }
       ]
     },
@@ -90,16 +253,74 @@
           "title": "الجهاز التنفسي",
           "titleEn": "Respiratory System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "وظيفة جهاز التنفس تبادل الأكسجين وثاني أكسيد الكربون بين الهواء الجوي الداخل للرئتين والدم من ناحية، وبين الدم وخلايا الجسم من ناحية أخرى.",
             "sourcePage": 72
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تميز بين التنفس الداخلي والخارجي.",
+              "sourcePage": 72
+            },
+            {
+              "text": "توضح مسار الهواء في الجهاز التنفسي.",
+              "sourcePage": 72
+            },
+            {
+              "text": "تحدد التغيرات التي تحدث في الجسم خلال عملية التنفس.",
               "sourcePage": 72
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الحركات التنفسية",
+              "termEn": "breathing",
+              "definition": "يدخل الهواء الجسم عن طريق عمليتي الشهيق والزفير.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "التنفس الخارجي",
+              "termEn": "external respiration",
+              "definition": "تبادل الغازات بين هواء الغلاف الجوي والدم في الرئتين.",
+              "sourcePage": 72,
+              "source": "margin"
+            },
+            {
+              "term": "التنفس الداخلي",
+              "termEn": "internal respiration",
+              "definition": "تبادل الغازات بين الدم وخلايا الجسم.",
+              "sourcePage": 72,
+              "source": "margin"
+            },
+            {
+              "term": "القصبة الهوائية",
+              "termEn": "trachea",
+              "definition": "أنبوب طويل في الصدر.",
+              "sourcePage": 73,
+              "source": "margin"
+            },
+            {
+              "term": "القصيبات الهوائية",
+              "termEn": "bronchus",
+              "definition": "تتفرع القصبة الهوائية إلى أنبوبين كبيرين.",
+              "sourcePage": 73,
+              "source": "margin"
+            },
+            {
+              "term": "الرئة",
+              "termEn": "lung",
+              "definition": "أكبر عضو في الجهاز التنفسي.",
+              "sourcePage": 73,
+              "source": "margin"
+            },
+            {
+              "term": "الحويصلات الهوائية",
+              "termEn": "alveoli",
+              "definition": "أكياس هوائية ذات جدر رفيعة جدا.",
+              "sourcePage": 306,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,7 +330,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "أهمية التنفس ومسار الهواء",
           "sourcePage": 72
         },
         {
@@ -117,44 +338,110 @@
           "sourcePage": 72,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "التنفس الخلوي:",
+              "text": "ينتج ATP وماء و CO2.",
               "sourcePage": 72
+            },
+            {
+              "lead": "المسار:",
+              "text": "الأنف أو الفم، البلعوم، الحنجرة، القصبة، القصيبات، الشعيبات، الحويصلات.",
+              "sourcePage": 73
+            },
+            {
+              "lead": "لسان المزمار:",
+              "text": "يمنع الطعام، والأهداب الغبار.",
+              "sourcePage": 73
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 72
+          "text": "الحركات التنفسية",
+          "sourcePage": 74,
+          "textEn": "Breathing"
         },
         {
-          "type": "bullets",
-          "sourcePage": 72,
-          "items": [
-            {
-              "text": "قيد الإعداد",
-              "sourcePage": 72
-            }
-          ]
+          "type": "table",
+          "title": "الشهيق والزفير",
+          "headers": [
+            "العملية",
+            "الحجاب الحاجز",
+            "تجويف الصدر"
+          ],
+          "rows": [
+            [
+              "الشهيق",
+              "ينقبض",
+              "يتسع فيدخل الهواء"
+            ],
+            [
+              "الزفير",
+              "ينبسط ويرتفع",
+              "يقل فيندفع الهواء"
+            ]
+          ],
+          "sourcePage": 74
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "أمراض الجهاز التنفسي",
+          "sourcePage": 76
+        },
+        {
+          "type": "table",
+          "title": "الأمراض الشائعة",
+          "headers": [
+            "المرض",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "الربو",
+              "تهيج الممرات وتضييق القصيبات"
+            ],
+            [
+              "التهاب القصبات",
+              "عدوى تسبب السعال والمخاط"
+            ],
+            [
+              "انتفاخ الرئة",
+              "تحطم الحويصلات الهوائية"
+            ],
+            [
+              "التهاب الرئة",
+              "تجمع المخاط في الحويصلات"
+            ],
+            [
+              "السل الرئوي",
+              "بكتيريا تقلل مرونة الشعيرات"
+            ],
+            [
+              "سرطان الرئة",
+              "نمو غير منضبط وسعال مستمر"
+            ]
+          ],
+          "sourcePage": 76
         },
         {
           "type": "keyPoints",
-          "sourcePage": 72,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 72
+              "text": "يتم تبادل الغازات في الحويصلات الهوائية.",
+              "sourcePage": 76
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 72
+              "text": "يدخل الشهيق الهواء ويخرجه الزفير.",
+              "sourcePage": 76
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 72
+              "text": "تزداد سرعة التنفس بارتفاع CO2 في الدم.",
+              "sourcePage": 74
             }
-          ]
+          ],
+          "sourcePage": 76
         }
       ]
     },
@@ -167,16 +454,39 @@
           "title": "الجهاز الإخراجي",
           "titleEn": "Excretory System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تحافظ الكلى على الاتزان الداخلي عندما تخلص الجسم من الفضلات والماء الزائد، وتحافظ على الرقم الهيدروجيني للدم.",
             "sourcePage": 77
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تلخص وظيفة الكلية في الجسم.",
+              "sourcePage": 77
+            },
+            {
+              "text": "تتبع خطوات تكوين البول والتخلص منه.",
+              "sourcePage": 77
+            },
+            {
+              "text": "تميز بين الترشيح وإعادة الامتصاص في الكلية.",
               "sourcePage": 77
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الكلية",
+              "termEn": "kidney",
+              "definition": "تشبه حبة الفاصولياء في شكلها وتقوم بترشيح الفضلات والماء والأملاح من الدم. وتنقسم الكلية إلى منطقتين مختلفتين: طبقة خارجية تعرف بالقشرة، وأخرى داخلية تعرف بالنخاع. وتحتوي كل كلية على حوالي مليون وحدة ترشيح، تسمى وحدات كلوية (نفرونات).",
+              "sourcePage": 78,
+              "source": "margin"
+            },
+            {
+              "term": "اليوريا (البولينا)",
+              "termEn": "urea",
+              "definition": "فضلات نيتروجينية تنتج عن جهاز الإخراج في الجسم.",
+              "sourcePage": 304,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -186,7 +496,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "أجزاء الجهاز الإخراجي",
           "sourcePage": 77
         },
         {
@@ -194,44 +504,127 @@
           "sourcePage": 77,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الأجزاء:",
+              "text": "الرئتان (CO2 وبخار ماء)، والجلد (عرق)، والكليتان (الرئيس).",
               "sourcePage": 77
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "الترشيح وإعادة الامتصاص",
+          "headers": [
+            "الوجه",
+            "الترشيح",
+            "إعادة الامتصاص"
+          ],
+          "rows": [
+            [
+              "الاتجاه",
+              "من الدم للمحفظة",
+              "من الأنابيب للدم"
+            ],
+            [
+              "المواد",
+              "ماء ومواد ذائبة",
+              "ماء وجلوكوز"
+            ]
+          ],
+          "sourcePage": 78
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 79,
+          "items": [
+            {
+              "lead": "مسار البول:",
+              "text": "محفظة بومان، التواء هنلي، الأنبوب الجامع، الحالب، المثانة، قناة مجرى البول.",
+              "sourcePage": 79
+            },
+            {
+              "lead": "كل كلية:",
+              "text": "ترشح 180 L دم يوميا ⟦للمراجعة: ص 79⟧، وتنتج 1.5 L من البول.",
+              "sourcePage": 79
+            },
+            {
+              "lead": "الاتزان:",
+              "text": "تحفظ الكلية الرقم الهيدروجيني بين 6.5 و7.5 ⟦للمراجعة: ص 79⟧.",
+              "sourcePage": 79
+            },
+            {
+              "lead": "الطاقة:",
+              "text": "تستخدم 20 - 25% من أكسجين الجسم.",
+              "sourcePage": 79
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 77
+          "text": "أمراض الكلية ومعالجتها",
+          "sourcePage": 80
+        },
+        {
+          "type": "table",
+          "title": "اضطرابات الإخراج الشائعة",
+          "headers": [
+            "المرض",
+            "الوصف"
+          ],
+          "rows": [
+            [
+              "التهاب الوحدة الكلوية",
+              "دم وبروتين في البول"
+            ],
+            [
+              "حصى الكلى",
+              "ترسبات تسد مجرى البول"
+            ],
+            [
+              "الكلى العديد التكيس",
+              "وراثي: أكياس كثيرة"
+            ],
+            [
+              "سرطان الكلية",
+              "نمو يخرج الدم إلى البول"
+            ]
+          ],
+          "sourcePage": 80
         },
         {
           "type": "bullets",
-          "sourcePage": 77,
+          "sourcePage": 81,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 77
+              "lead": "الغسيل:",
+              "text": "آلي 3 مرات أسبوعيا، أو صفاقي يومي.",
+              "sourcePage": 81
+            },
+            {
+              "lead": "زرع الكلية:",
+              "text": "تمنع العقاقير رفض الجسم لها.",
+              "sourcePage": 81
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 77,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 77
+              "text": "الكليتان عضو الإخراج الرئيس في الجسم.",
+              "sourcePage": 82
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 77
+              "text": "تبقى البروتينات وخلايا الدم الحمراء في الدم.",
+              "sourcePage": 78
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 77
+              "text": "يعاد امتصاص الماء والمواد المهمة إلى الدم.",
+              "sourcePage": 82
             }
-          ]
+          ],
+          "sourcePage": 82
         }
       ]
     }

@@ -15,3 +15,9 @@ tests
 .graphifyignore
 graphify-out
 CLAUDE.md
+
+# مصادر الكتاب والوثائق وملفات متابعة البناء ليست ملفات موقع
+sources
+docs
+BIO2_2_*
+PREVIEW_LINKS.md

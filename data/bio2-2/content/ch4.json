@@ -13,16 +13,95 @@
           "title": "الجهاز الهضمي",
           "titleEn": "The Digestive System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "يحلل الجهاز الهضمي الطعام ليمتصه الجسم.",
             "sourcePage": 94
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تلخص الوظائف الرئيسة الثلاث للجهاز الهضمي.",
+              "sourcePage": 94
+            },
+            {
+              "text": "تحدد تركيب أجزاء الجهاز الهضمي ووظائفها.",
+              "sourcePage": 94
+            },
+            {
+              "text": "تصف عملية الهضم الكيميائي.",
               "sourcePage": 94
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الهضم الميكانيكي",
+              "termEn": "mechanical digestion",
+              "definition": "تحلل فيزيائي للغذاء يحدث عند مضغ الغذاء.",
+              "sourcePage": 312,
+              "source": "glossary"
+            },
+            {
+              "term": "إنزيم الأميليز",
+              "termEn": "amylase",
+              "definition": "إنزيم هاضم في اللعاب.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "الهضم الكيميائي",
+              "termEn": "chemical digestion",
+              "definition": "نشاط الإنزيمات في تحليل جزيئات الغذاء الكبيرة إلى جزيئات صغيرة.",
+              "sourcePage": 95,
+              "source": "margin"
+            },
+            {
+              "term": "المريء",
+              "termEn": "esophagus",
+              "definition": "أنبوب عضلي يربط البلعوم بالمعدة.",
+              "sourcePage": 95,
+              "source": "margin"
+            },
+            {
+              "term": "الحركة الدودية",
+              "termEn": "peristalsis",
+              "definition": "انقباضات عضلية متموجة ومنتظمة، تحرك الطعام عبر القناة الهضمية.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الببسين",
+              "termEn": "pepsin",
+              "definition": "الإنزيم الذي يدخل في عملية هضم البروتينات.",
+              "sourcePage": 96,
+              "source": "margin"
+            },
+            {
+              "term": "الأمعاء الدقيقة",
+              "termEn": "small intestine",
+              "definition": "الجزء الأطول من القناة الهضمية.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "الكبد",
+              "termEn": "liver",
+              "definition": "من أكبر الأعضاء الداخلية، ويعمل على إنتاج المادة الصفراء.",
+              "sourcePage": 97,
+              "source": "margin"
+            },
+            {
+              "term": "الخملات المعوية",
+              "termEn": "villi",
+              "definition": "بروزات إصبعية الشكل تعمل على زيادة مساحة سطح الأمعاء الدقيقة.",
+              "sourcePage": 307,
+              "source": "glossary"
+            },
+            {
+              "term": "الأمعاء الغليظة",
+              "termEn": "large intestine",
+              "definition": "الجزء النهائي من القناة الهضمية.",
+              "sourcePage": 303,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,7 +111,8 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "وظائف الجهاز الهضمي",
+          "textEn": "Functions",
           "sourcePage": 94
         },
         {
@@ -40,44 +120,109 @@
           "sourcePage": 94,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الوظائف:",
+              "text": "تقطيع وتحليل وطرح غير المهضوم.",
               "sourcePage": 94
+            },
+            {
+              "lead": "الفم:",
+              "text": "أميليز اللعاب يحلل النشا.",
+              "sourcePage": 95
+            },
+            {
+              "lead": "المريء:",
+              "text": "يدفع الطعام بالحركة الدودية.",
+              "sourcePage": 95
+            },
+            {
+              "lead": "لسان المزمار:",
+              "text": "يغطي القصبة عند البلع.",
+              "sourcePage": 95
+            },
+            {
+              "lead": "المعدة:",
+              "text": "حموضتها 2، وببسينها للبروتين.",
+              "sourcePage": 96
+            },
+            {
+              "lead": "الكيموس:",
+              "text": "سائل كثيف يمر إلى الأمعاء.",
+              "sourcePage": 96
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 94
+          "text": "الأمعاء",
+          "textEn": "Intestines",
+          "sourcePage": 97
         },
         {
           "type": "bullets",
-          "sourcePage": 94,
+          "sourcePage": 97,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 94
+              "lead": "الملحقات:",
+              "text": "بنكرياس وكبد وحوصلة صفراوية.",
+              "sourcePage": 97
+            },
+            {
+              "lead": "الخملات:",
+              "text": "تنقل المغذيات للدم والليمف.",
+              "sourcePage": 99
+            },
+            {
+              "lead": "الغليظة:",
+              "text": "قولون ومستقيم وزائدة دودية.",
+              "sourcePage": 99
+            },
+            {
+              "lead": "القولون:",
+              "text": "يمتص الماء، وبكتيرياه تنتج K.",
+              "sourcePage": 99
             }
           ]
         },
         {
+          "type": "table",
+          "title": "مدة بقاء الطعام",
+          "headers": [
+            "الفم",
+            "المريء",
+            "المعدة",
+            "الدقيقة",
+            "الغليظة"
+          ],
+          "rows": [
+            [
+              "5-30 ثانية",
+              "10 ثوان",
+              "2-24 ساعة",
+              "3-4 ساعات",
+              "18-48 ساعة"
+            ]
+          ],
+          "sourcePage": 100
+        },
+        {
           "type": "keyPoints",
-          "sourcePage": 94,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 94
+              "text": "للجهاز الهضمي ثلاث وظائف رئيسة.",
+              "sourcePage": 100
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 94
+              "text": "الهضم نوعان: ميكانيكي وكيميائي.",
+              "sourcePage": 100
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 94
+              "text": "معظم الامتصاص في الأمعاء الدقيقة.",
+              "sourcePage": 100
             }
-          ]
+          ],
+          "sourcePage": 100
         }
       ]
     },
@@ -90,16 +235,57 @@
           "title": "التغذية",
           "titleEn": "Nutrition",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "بعض المغذيات ضرورية لوظائف الجسم.",
             "sourcePage": 101
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تربط مستوى النشاط بكمية السعرات الحرارية اللازمة للحفاظ على وزن جسم مثالي.",
+              "sourcePage": 101
+            },
+            {
+              "text": "تصف نواتج هضم البروتينات، والكربوهيدرات، والدهون في القناة الهضمية.",
+              "sourcePage": 101
+            },
+            {
+              "text": "توضح دور الفيتامينات والأملاح المعدنية في الحفاظ على الاتزان الداخلي للجسم.",
+              "sourcePage": 101
+            },
+            {
+              "text": "تطبق المعلومات في نموذج الهرم الغذائي الشخصي وملصقات الأغذية على أنها أدوات تساعد على ترسيخ عادات غذائية صحية.",
               "sourcePage": 101
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "التغذية",
+              "termEn": "nutrition",
+              "definition": "عملية يأخذ بها الشخص الغذاء ويستعمله.",
+              "sourcePage": 101,
+              "source": "margin"
+            },
+            {
+              "term": "السعر الحراري (كالوري)",
+              "termEn": "calorie",
+              "definition": "كمية الحرارة اللازمة لرفع درجة حرارة 1mL من الماء درجة سيليزية واحدة.",
+              "sourcePage": 101,
+              "source": "margin"
+            },
+            {
+              "term": "الفيتامين",
+              "termEn": "vitamin",
+              "definition": "مركب عضوي يحتاج إليه الجسم بكميات قليلة لإتمام نشاطاته الحيوية (الأيضية).",
+              "sourcePage": 104,
+              "source": "margin"
+            },
+            {
+              "term": "الأملاح المعدنية",
+              "termEn": "minerals",
+              "definition": "مركبات غير عضوية يستعملها الجسم بوصفها مواد بنائية.",
+              "sourcePage": 105,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,7 +295,8 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "السعرات الحرارية",
+          "textEn": "Calories",
           "sourcePage": 101
         },
         {
@@ -117,7 +304,8 @@
           "sourcePage": 101,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "الوزن:",
+              "text": "ينقص إذا حرق الجسم أكثر مما يتناول.",
               "sourcePage": 101
             }
           ]
@@ -125,36 +313,143 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 101
+          "text": "المغذيات الرئيسة",
+          "sourcePage": 102
+        },
+        {
+          "type": "table",
+          "title": "مقارنة المجموعات",
+          "headers": [
+            "الوجه",
+            "كربوهيدرات",
+            "دهون",
+            "بروتينات"
+          ],
+          "rows": [
+            [
+              "سعرات 1 g",
+              "4",
+              "9",
+              "4"
+            ],
+            [
+              "تهضم إلى",
+              "سكريات بسيطة",
+              "حموض دهنية وجليسرول",
+              "أحماض أمينية"
+            ],
+            [
+              "مكانه",
+              "الفم والدقيقة",
+              "الدقيقة",
+              "المعدة والدقيقة"
+            ]
+          ],
+          "sourcePage": 102
         },
         {
           "type": "bullets",
-          "sourcePage": 101,
+          "sourcePage": 102,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 101
+              "lead": "الألياف:",
+              "text": "السيليلوز يحرك الطعام.",
+              "sourcePage": 102
+            },
+            {
+              "lead": "المخزون:",
+              "text": "جلايكوجين في الكبد والعضلات.",
+              "sourcePage": 102
+            },
+            {
+              "lead": "الدهون:",
+              "text": "أكبر مصدر للطاقة، وتحمي الأعضاء.",
+              "sourcePage": 102
+            },
+            {
+              "lead": "المشبعة:",
+              "text": "صلبة وترفع الكوليسترول، وغيرها سائلة.",
+              "sourcePage": 103
+            },
+            {
+              "lead": "الأساسية:",
+              "text": "8 أحماض أمينية من الغذاء.",
+              "sourcePage": 103
             }
           ]
         },
         {
-          "type": "keyPoints",
-          "sourcePage": 101,
-          "points": [
+          "type": "heading",
+          "level": 1,
+          "text": "الفيتامينات والأملاح",
+          "sourcePage": 104
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 104,
+          "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 101
+              "lead": "الهرم:",
+              "text": "حبوب وخضراوات أكثر من اللحوم.",
+              "sourcePage": 104
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 101
-            },
-            {
-              "text": "قيد الإعداد",
-              "sourcePage": 101
+              "lead": "الذوبان:",
+              "text": "A وD وK بالدهون، وB وC بالماء.",
+              "sourcePage": 104
             }
           ]
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 105,
+          "items": [
+            {
+              "lead": "الملصقات:",
+              "text": "على 2000 سعر، وقيمها للحصة.",
+              "sourcePage": 105
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "أدوار بعضها",
+          "headers": [
+            "A",
+            "D",
+            "C",
+            "Ca",
+            "Fe"
+          ],
+          "rows": [
+            [
+              "الرؤية",
+              "العظام",
+              "الكولاجين",
+              "العظام",
+              "الهيموجلوبين"
+            ]
+          ],
+          "sourcePage": 106
+        },
+        {
+          "type": "keyPoints",
+          "title": "نقاط مهمة",
+          "points": [
+            {
+              "text": "الطاقة تقاس بالسعرات الحرارية.",
+              "sourcePage": 107
+            },
+            {
+              "text": "الكربوهيدرات مصدر رئيس للطاقة.",
+              "sourcePage": 107
+            },
+            {
+              "text": "الفيتامينات والأملاح ضرورية للأيض.",
+              "sourcePage": 107
+            }
+          ],
+          "sourcePage": 107
         }
       ]
     },
@@ -167,16 +462,102 @@
           "title": "جهاز الغدد الصم",
           "titleEn": "The Endocrine System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تنظم الهرمونات أجهزة جسم الإنسان.",
             "sourcePage": 108
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تعرف وظائف الغدد التي تكون جهاز الغدد الصم وتصفها.",
+              "sourcePage": 108
+            },
+            {
+              "text": "توضح دور جهاز الغدد الصم في الحفاظ على اتزان الجسم الداخلي.",
+              "sourcePage": 108
+            },
+            {
+              "text": "تصف آلية التغذية الراجعة التي تنظم مستوى الهرمون في الجسم.",
               "sourcePage": 108
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الغدد الصم",
+              "termEn": "endocrine glands",
+              "definition": "غدة منتجة للهرمون.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "الهرمون",
+              "termEn": "hormone",
+              "definition": "مادة كيميائية تؤثر في خلايا وأنسجة مستهدفة معينة.",
+              "sourcePage": 108,
+              "source": "margin"
+            },
+            {
+              "term": "الغدة النخامية",
+              "termEn": "pituitary gland",
+              "definition": "تقع في قاعدة الدماغ، وتسمى سيدة الغدد الصم.",
+              "sourcePage": 110,
+              "source": "margin"
+            },
+            {
+              "term": "الثيروكسين",
+              "termEn": "thyroxine",
+              "definition": "يزيد من معدل أيض الخلايا.",
+              "sourcePage": 305,
+              "source": "glossary"
+            },
+            {
+              "term": "الكالسيتونين",
+              "termEn": "calcitonin",
+              "definition": "ينظم مستوى الكالسيوم في الدم.",
+              "sourcePage": 310,
+              "source": "glossary"
+            },
+            {
+              "term": "الهرمون الجاردرقي (باراثايرويد)",
+              "termEn": "PTH",
+              "definition": "يزيد من مستوى الكالسيوم.",
+              "sourcePage": 111,
+              "source": "margin"
+            },
+            {
+              "term": "الأنسولين",
+              "termEn": "insulin",
+              "definition": "هرمون ينتجه البنكرياس.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "الجلوكاجون",
+              "termEn": "glucagon",
+              "definition": "يعطي إشارة لخلايا الكبد لتحويل الجلايكوجين إلى جلوكوز.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الألدوستيرون",
+              "termEn": "aldosterone",
+              "definition": "ضروري لإعادة امتصاص الصوديوم.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "الكورتيزول",
+              "termEn": "cortisol",
+              "definition": "يساعد على زيادة مستوى الجلوكوز في الدم، ويقلل من الالتهابات.",
+              "sourcePage": 113,
+              "source": "margin"
+            },
+            {
+              "term": "الهرمون المانع لإدرار البول",
+              "termEn": "ADH",
+              "definition": "يحافظ على اتزان الجسم عن طريق تنظيم اتزان الماء.",
+              "sourcePage": 312,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -186,52 +567,119 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "آلية عمل الهرمونات",
+          "textEn": "Hormones",
           "sourcePage": 108
         },
         {
+          "type": "table",
+          "title": "نوعا الهرمونات",
+          "headers": [
+            "النوع",
+            "المستقبل",
+            "التأثير"
+          ],
+          "rows": [
+            [
+              "ستيرويدية",
+              "داخل الخلية",
+              "بناء بروتين"
+            ],
+            [
+              "أحماض أمينية",
+              "سطح الغشاء",
+              "تنشيط إنزيم"
+            ]
+          ],
+          "sourcePage": 109
+        },
+        {
           "type": "bullets",
-          "sourcePage": 108,
+          "sourcePage": 109,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 108
+              "lead": "الراجعة:",
+              "text": "تعيد النظام لنقطة البداية.",
+              "sourcePage": 109
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 108
+          "text": "الغدد وهرموناتها",
+          "textEn": "Glands",
+          "sourcePage": 110
         },
         {
           "type": "bullets",
-          "sourcePage": 108,
+          "sourcePage": 110,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 108
+              "lead": "النخامية:",
+              "text": "هرمون نموها يحفز انقسام الخلايا.",
+              "sourcePage": 110
+            },
+            {
+              "lead": "الكالسيوم:",
+              "text": "يخفضه CT ويرفعه PTH.",
+              "sourcePage": 111
+            },
+            {
+              "lead": "السكر:",
+              "text": "الأنسولين يخفضه، والجلوكاجون يرفعه.",
+              "sourcePage": 112
+            },
+            {
+              "lead": "السكري:",
+              "text": "1 بلا أنسولين، و2 بلا حساسية له.",
+              "sourcePage": 112
+            },
+            {
+              "lead": "القشرة:",
+              "text": "ألدوستيرون وكورتيزول.",
+              "sourcePage": 113
+            },
+            {
+              "lead": "اللب:",
+              "text": "الإبينفرين يزيد النبض والسكر.",
+              "sourcePage": 113
+            },
+            {
+              "lead": "تحت المهاد:",
+              "text": "تنتج ADH والأكسيتوسين.",
+              "sourcePage": 115
+            },
+            {
+              "lead": "ADH:",
+              "text": "يزيد إعادة امتصاص الماء في الكلية.",
+              "sourcePage": 116
+            },
+            {
+              "lead": "الأكسيتوسين:",
+              "text": "يقلص الرحم للولادة.",
+              "sourcePage": 116
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 108,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 108
+              "text": "تنتقل الهرمونات عن طريق مجرى الدم.",
+              "sourcePage": 116
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 108
+              "text": "الهرمونات ستيرويدية أو أحماض أمينية.",
+              "sourcePage": 116
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 108
+              "text": "التغذية الراجعة تنظم مستوى الهرمونات.",
+              "sourcePage": 116
             }
-          ]
+          ],
+          "sourcePage": 116
         }
       ]
     }
