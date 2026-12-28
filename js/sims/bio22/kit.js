@@ -28,11 +28,11 @@
 .lab22-goal{margin:0;color:var(--ui-muted);font-size:.86rem}
 .lab22-body,.lab22-box{display:flex;flex-direction:column;gap:12px;min-width:0}
 .lab22-tabs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ui-field);border:1px solid var(--ui-border);overflow-x:auto;scrollbar-width:none}
-.lab22-tabs button{flex:1 0 auto;min-height:40px;padding:4px 12px;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:.84rem;color:var(--ui-muted)}
+.lab22-tabs button{flex:1 0 auto;min-height:44px;padding:4px 12px;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:.84rem;color:var(--ui-muted)}
 .lab22-tabs button[aria-selected="true"]{background:var(--ui-accent);color:#031018}
 .lab22-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .lab22-label{font-weight:700;font-size:.84rem;margin-bottom:4px;display:block}
-.lab22 .lab22-btn{min-height:40px;min-width:40px;padding:4px 13px;border-radius:12px;border:1px solid var(--ui-border);background:var(--ui-field);font-weight:700;font-size:.86rem;transition:background .2s,border-color .2s}
+.lab22 .lab22-btn{min-height:44px;min-width:44px;padding:4px 13px;border-radius:12px;border:1px solid var(--ui-border);background:var(--ui-field);font-weight:700;font-size:.86rem;transition:background .2s,border-color .2s}
 .lab22 .lab22-btn:hover:not(:disabled){background:var(--ui-hover);border-color:rgba(16,185,129,.55)}
 .lab22 .lab22-btn[aria-checked="true"],.lab22 .lab22-btn[aria-pressed="true"]{background:var(--ui-accent-soft);border-color:#10b981;box-shadow:inset 0 0 0 1px #10b981}
 .lab22 .lab22-btn.is-primary{background:var(--ui-accent);color:#031018;border-color:transparent}

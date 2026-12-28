@@ -13,6 +13,7 @@
   const COURSE = 'bio2-2', BASE = 'js/sims/bio22/';
   /* الفصل ← دروسه التي لها تجربة */
   const LABS = {
+    1: ['1-2']
   };
   const defs = {}, loads = {};
   function load(url) {

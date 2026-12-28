@@ -39,7 +39,7 @@ const lessonsById = {}, maxPages = {}, glossaryFrom = {};
 /* المقررات التي تطبق عليها القواعد نفسها؛ الاختلاف في معرف المجسم وصفحات المسرد وسقف الصفحات فقط */
 const SPECS = [
   { course: bio21, tag: '', slot: /^b21_\d_\d$/, last: (ch, meta, L) => REVIEW[ch] || L.pages.to, glossary: [267, 275], max: 4 },
-  { course: bio22, tag: 'bio2-2 ', slot: /^b22_\d+_\d$/, last: (ch, meta, L) => L.pages.to || meta.pages.to || L.pages.from, glossary: null, max: 3 }
+  { course: bio22, tag: 'bio2-2 ', slot: /^b22_\d+_\d$/, last: (ch, meta, L) => L.pages.to || meta.pages.to || L.pages.from, glossary: [303, 312], max: 3 }
 ];
 SPECS.forEach(SP => Object.entries(SP.course.book.content).forEach(([chId, file]) => {
   const cid = SP.course.id;

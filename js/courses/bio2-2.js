@@ -44,8 +44,8 @@
       pager: true,
       /* سقف صفحات الدرس في تدقيق ?debug=layout */
       maxPages: 3,
-      /* فصول هذا الكتاب تمتد بعد ص 260 (الفصل 10 ومرجعيات الطالب)؛ تحدد أول صفحة مسرد عند إضافة المحتوى */
-      glossaryFrom: Infinity,
+      /* أول صفحة من المسرد (ص 303–312) */
+      glossaryFrom: 303,
       content: {
         ch1: "data/bio2-2/content/ch1.json",
         ch2: "data/bio2-2/content/ch2.json",
@@ -61,12 +61,16 @@
       },
       /* بنك الأسئلة في تبويب «اختبر فهمك» (js/ui/question-bank.js): ملف لكل فصل مكتمل، يُحمَّل عند الحاجة */
       bank: {
+        ch1: "data/bio2-2/bank/ch1.json",
+        ch2: "data/bio2-2/bank/ch2.json",
+        ch3: "data/bio2-2/bank/ch3.json",
+        ch4: "data/bio2-2/bank/ch4.json"
       }
     },
 
     /* لوحات الفواصل والخلفيات: إعادة استخدام الموجود في المحرك فقط */
     chapters: {
-      ch1: { motif: 6, world: 6, caption: "Skeletal and Muscular Systems" },
+      ch1: { motif: 6, world: 21, caption: "Skeletal and Muscular Systems" },
       ch2: { motif: 2, world: 6, caption: "Nervous System" },
       ch3: { motif: 4, world: 6, caption: "Circulatory, Respiratory, and Excretory Systems" },
       ch4: { motif: 7, world: 6, caption: "Digestive and Endocrine Systems" },

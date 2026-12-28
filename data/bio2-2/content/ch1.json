@@ -13,16 +13,102 @@
           "title": "الجهاز الهيكلي",
           "titleEn": "The Skeletal System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "يكسب الهيكل العظمي الجسم شكله ويدعمه ويحميه.",
             "sourcePage": 12
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تميز بين عظام الهيكل المحوري والهيكل الطرفي.",
+              "sourcePage": 12
+            },
+            {
+              "text": "تصف كيف يتكون عظم جديد.",
+              "sourcePage": 12
+            },
+            {
+              "text": "تلخص وظائف الجهاز الهيكلي.",
               "sourcePage": 12
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الهيكل المحوري",
+              "termEn": "axial skeleton",
+              "definition": "يتكون من الجمجمة، والعمود الفقري، والأضلاع، والقص.",
+              "sourcePage": 12,
+              "source": "margin"
+            },
+            {
+              "term": "الهيكل الطرفي",
+              "termEn": "appendicular skeleton",
+              "definition": "عظام الطرف العلوي، والطرف السفلي، وعظام الكتف، وعظام الحوض.",
+              "sourcePage": 312,
+              "source": "glossary"
+            },
+            {
+              "term": "العظم الكثيف",
+              "termEn": "compact bone",
+              "definition": "عظم مضغوط وقوي، يعطي الجسم القوة والحماية.",
+              "sourcePage": 13,
+              "source": "margin"
+            },
+            {
+              "term": "الخلية العظمية",
+              "termEn": "osteocyte",
+              "definition": "مكون من مكونات النسيج العظمي لها امتدادات سيتوبلازمية.",
+              "sourcePage": 307,
+              "source": "glossary"
+            },
+            {
+              "term": "العظم الإسفنجي",
+              "termEn": "spongy bone",
+              "definition": "أقل كثافة من النوع الأول، وفيه عدة تجاويف تحوي نخاعا عظميا.",
+              "sourcePage": 13,
+              "source": "margin"
+            },
+            {
+              "term": "نخاع العظم الأحمر",
+              "termEn": "red bone marrow",
+              "definition": "ينتج خلايا الدم البيضاء والحمراء والصفائح الدموية.",
+              "sourcePage": 312,
+              "source": "glossary"
+            },
+            {
+              "term": "نخاع العظم الأصفر",
+              "termEn": "yellow bone marrow",
+              "definition": "يتكون من دهون مخزنة فقط.",
+              "sourcePage": 14,
+              "source": "margin"
+            },
+            {
+              "term": "الخلية العظمية البانية",
+              "termEn": "osteoblast",
+              "definition": "الخلايا التي تكون العظم وتبنيه.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "تكوين العظم (التعظم)",
+              "termEn": "ossification",
+              "definition": "عملية تكوين العظم بوساطة الخلايا العظمية البانية.",
+              "sourcePage": 304,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلية العظمية الهادمة",
+              "termEn": "osteoclast",
+              "definition": "الخلايا التي تحطم خلايا العظم.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الأربطة",
+              "termEn": "ligaments",
+              "definition": "أشرطة صلبة من نسيج ضام يربط بين عظم وآخر.",
+              "sourcePage": 15,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,7 +118,8 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "تركيب الجهاز الهيكلي",
+          "textEn": "Structure",
           "sourcePage": 12
         },
         {
@@ -40,44 +127,96 @@
           "sourcePage": 12,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "العدد:",
+              "text": "206 عظام: 80 محورية و126 طرفية.",
               "sourcePage": 12
+            },
+            {
+              "lead": "العظم الكثيف:",
+              "text": "خارجي، وتراكيبه أنظمة هافرس.",
+              "sourcePage": 13
+            },
+            {
+              "lead": "إعادة البناء:",
+              "text": "تستمر مدى الحياة.",
+              "sourcePage": 14
+            },
+            {
+              "lead": "التئام الكسر:",
+              "text": "خثرة، ثم كالس إسفنجي، ثم كثيف.",
+              "sourcePage": 15
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 12
+          "text": "المفاصل والوظائف",
+          "textEn": "Joints and Functions",
+          "sourcePage": 15
+        },
+        {
+          "type": "table",
+          "title": "أنواع المفاصل",
+          "headers": [
+            "الكروي",
+            "المداري",
+            "الرزي",
+            "المنزلق",
+            "الدرزي"
+          ],
+          "rows": [
+            [
+              "الكتف",
+              "الذراع",
+              "المرفق",
+              "الرسغ",
+              "الجمجمة"
+            ],
+            [
+              "واسعة",
+              "دوران",
+              "مد وبسط",
+              "محدودة",
+              "ثابت"
+            ]
+          ],
+          "sourcePage": 16
         },
         {
           "type": "bullets",
-          "sourcePage": 12,
+          "sourcePage": 17,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 12
+              "lead": "الوظائف:",
+              "text": "دعامة وحماية وحركة وتخزين وتكوين دم.",
+              "sourcePage": 17
+            },
+            {
+              "lead": "التهاب المفاصل:",
+              "text": "من تآكل الغضاريف.",
+              "sourcePage": 17
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 12,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 12
+              "text": "معظم العظام من نوعين من الأنسجة.",
+              "sourcePage": 18
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 12
+              "text": "تتجدد العظام باستمرار.",
+              "sourcePage": 18
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 12
+              "text": "تعمل العظام بالتناسق مع العضلات.",
+              "sourcePage": 18
             }
-          ]
+          ],
+          "sourcePage": 18
         }
       ]
     },
@@ -90,16 +229,95 @@
           "title": "الجهاز العضلي",
           "titleEn": "The Muscular System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تختلف أنواع الأنسجة العضلية الثلاثة في التركيب والوظيفة.",
             "sourcePage": 19
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تصف أنواع العضلات الثلاثة.",
+              "sourcePage": 19
+            },
+            {
+              "text": "تفسر ما يحدث في أثناء انقباض العضلة على مستوى الخلية والمستوى الجزيئي.",
+              "sourcePage": 19
+            },
+            {
+              "text": "تميز بين الألياف العضلية البطيئة الانقباض والسريعة الانقباض.",
               "sourcePage": 19
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "العضلة الملساء",
+              "termEn": "smooth muscle",
+              "definition": "عضلات تبطن معظم الأعضاء الداخلية المجوفة في الجسم.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "العضلة اللاإرادية",
+              "termEn": "involuntary muscle",
+              "definition": "العضلات التي لا يسيطر الجسم على حركتها.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "العضلة القلبية",
+              "termEn": "cardiac muscle",
+              "definition": "عضلات لاإرادية توجد في القلب فقط.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "العضلة الهيكلية",
+              "termEn": "skeletal muscle",
+              "definition": "عضلات مخططة ينتج عنها حركة الجسم عندما تنقبض.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "العضلات الإرادية",
+              "termEn": "voluntary muscles",
+              "definition": "العضلات الهيكلية التي يستطيع الجسم التحكم في حركتها.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "الوتر",
+              "termEn": "tendon",
+              "definition": "حزمة من نسيج ضام قاس تربط العضلات مع العظام.",
+              "sourcePage": 312,
+              "source": "glossary"
+            },
+            {
+              "term": "اللييف العضلي",
+              "termEn": "myofibril",
+              "definition": "ألياف عضلية صغيرة جدا تساعد على انقباض العضلات.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "الميوسين",
+              "termEn": "myosin",
+              "definition": "خيوط بروتينية، توجد في الخلايا العضلية.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "الأكتين",
+              "termEn": "actin",
+              "definition": "خيوط بروتينية رفيعة في الخلايا العضلية.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "القطعة العضلية",
+              "termEn": "sarcomere",
+              "definition": "وحدة الوظيفة والجزء الذي ينقبض من العضلة.",
+              "sourcePage": 20,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,52 +327,119 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "أنواع العضلات وانقباضها",
+          "textEn": "Types of Muscles",
+          "sourcePage": 19
+        },
+        {
+          "type": "table",
+          "title": "مقارنة أنواع العضلات",
+          "headers": [
+            "الوجه",
+            "الملساء",
+            "القلبية",
+            "الهيكلية"
+          ],
+          "rows": [
+            [
+              "التحكم",
+              "لا إرادية",
+              "لا إرادية",
+              "إرادية"
+            ],
+            [
+              "المظهر",
+              "غير مخططة",
+              "مخططة",
+              "مخططة"
+            ]
+          ],
           "sourcePage": 19
         },
         {
           "type": "bullets",
-          "sourcePage": 19,
+          "sourcePage": 20,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 19
+              "lead": "الأزواج المتضادة:",
+              "text": "تعمل عضلة عكس الأخرى.",
+              "sourcePage": 20
+            },
+            {
+              "lead": "الانزلاق:",
+              "text": "ينزلق الأكتين والميوسين ثابت.",
+              "sourcePage": 20
+            },
+            {
+              "lead": "يلزم للانقباض:",
+              "text": "أيونات الكالسيوم و ATP.",
+              "sourcePage": 22
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 19
+          "text": "الطاقة وقوة العضلة",
+          "textEn": "Energy and Strength",
+          "sourcePage": 22
         },
         {
           "type": "bullets",
-          "sourcePage": 19,
+          "sourcePage": 22,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 19
+              "lead": "حمض اللاكتيك:",
+              "text": "تراكمه يسبب الإعياء.",
+              "sourcePage": 22
             }
           ]
         },
         {
+          "type": "table",
+          "title": "الألياف العضلية",
+          "headers": [
+            "الوجه",
+            "البطيئة",
+            "السريعة"
+          ],
+          "rows": [
+            [
+              "الإعياء",
+              "تقاومه",
+              "تصل إليه بسهولة"
+            ],
+            [
+              "الميتوكندريا",
+              "كثيرة",
+              "قليلة"
+            ],
+            [
+              "تناسب",
+              "المسافات الطويلة",
+              "رفع الأثقال"
+            ]
+          ],
+          "sourcePage": 23
+        },
+        {
           "type": "keyPoints",
-          "sourcePage": 19,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 19
+              "text": "هناك ثلاثة أنواع من العضلات.",
+              "sourcePage": 25
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 19
+              "text": "توجد العضلات القلبية في القلب فقط.",
+              "sourcePage": 25
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 19
+              "text": "تقوم العضلات بأيض هوائي ولاهوائي.",
+              "sourcePage": 25
             }
-          ]
+          ],
+          "sourcePage": 25
         }
       ]
     }

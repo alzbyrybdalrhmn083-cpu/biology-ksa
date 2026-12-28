@@ -3519,6 +3519,10 @@ function initStage(root, BK) {
     if (coLayer._max !== maxW) { coLayer._max = maxW; coLayer.style.setProperty('--bk-co-max', maxW + 'px'); callouts.forEach(c => { c.w = 0; }); }
     _anchors.length = 0;
     callouts.forEach((c, i) => {
+      /* خطوة مقربة تسكت تسميات أجزاء خارجها (userData.labelOff، مجسمات bio22 فقط) */
+      const off = !!(c.part && c.part.userData.labelOff);
+      if (!!c.off !== off) { c.off = off; c.el.style.display = c.line.style.display = c.dot.style.display = off ? 'none' : ''; c.w = 0; c.dx = NaN; }
+      if (off) return;
       if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }
       _cv.copy(c.anchor).applyMatrix4(c.par.matrixWorld); c.wx = _cv.x; c.wy = _cv.y; c.wz = _cv.z;
       _cv.project(camera); c.sx = (_cv.x * 0.5 + 0.5) * w; c.sy = (-_cv.y * 0.5 + 0.5) * h;

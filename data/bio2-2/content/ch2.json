@@ -13,16 +13,91 @@
           "title": "تركيب الجهاز العصبي",
           "titleEn": "Structure of the Nervous System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "توصل الخلايا العصبية السيالات العصبية التي تمكن الخلايا والأنسجة والأعضاء من تمييز المنبه، والاستجابة له.",
             "sourcePage": 36
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تحدد الأجزاء الرئيسة للخلية العصبية، وتصف وظيفة كل منها.",
+              "sourcePage": 36
+            },
+            {
+              "text": "تفسر كيف يشبه السيال العصبي الإشارة الكهربائية، وكيف ينتقل على طول الخلية العصبية.",
               "sourcePage": 36
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الخلية العصبية",
+              "termEn": "neuron",
+              "definition": "الخلايا التي تنقل السيالات العصبية في الجسم.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الزوائد الشجيرية",
+              "termEn": "dendrites",
+              "definition": "تستقبل إشارات تسمى السيالات من الخلايا العصبية.",
+              "sourcePage": 36,
+              "source": "margin"
+            },
+            {
+              "term": "جسم الخلية",
+              "termEn": "cell body",
+              "definition": "يحوي النواة والكثير من العضيات.",
+              "sourcePage": 36,
+              "source": "margin"
+            },
+            {
+              "term": "محور الخلية العصبية",
+              "termEn": "axon",
+              "definition": "ينقل السيالات العصبية من جسم الخلية إلى خلايا عصبية أخرى وإلى العضلات والغدد.",
+              "sourcePage": 36,
+              "source": "margin"
+            },
+            {
+              "term": "رد الفعل المنعكس",
+              "termEn": "reflex arc",
+              "definition": "مسار عصبي يتكون من خلايا عصبية حسية، وأخرى بينية، وثالثة حركية.",
+              "sourcePage": 37,
+              "source": "margin"
+            },
+            {
+              "term": "جهد الفعل",
+              "termEn": "action potential",
+              "definition": "اسم آخر للسيال العصبي.",
+              "sourcePage": 38,
+              "source": "margin"
+            },
+            {
+              "term": "عتبة التنبيه",
+              "termEn": "threshold",
+              "definition": "أقل شدة للمنبه تسبب إنتاج جهد الفعل.",
+              "sourcePage": 38,
+              "source": "margin"
+            },
+            {
+              "term": "العقدة",
+              "termEn": "node",
+              "definition": "فجوة في الغشاء الميليني الموجود على طول المحور العصبي.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "التشابك العصبي",
+              "termEn": "synapse",
+              "definition": "فراغ صغير بين محور خلية عصبية وشجيرات خلية عصبية أخرى.",
+              "sourcePage": 41,
+              "source": "margin"
+            },
+            {
+              "term": "النواقل العصبية",
+              "termEn": "neurotransmitters",
+              "definition": "مواد كيميائية تنتشر عبر التشابك العصبي، وترتبط بالمستقبلات الموجودة على الزوائد الشجيرية لخلية عصبية مجاورة.",
+              "sourcePage": 41,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,52 +107,95 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 36
+          "text": "الخلايا العصبية",
+          "sourcePage": 36,
+          "textEn": "Neurons"
         },
         {
           "type": "bullets",
-          "sourcePage": 36,
+          "sourcePage": 37,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 36
+              "lead": "رد الفعل المنعكس:",
+              "text": "لا يشترك الدماغ فيه.",
+              "sourcePage": 37
             }
           ]
         },
         {
+          "type": "table",
+          "title": "أنواع الخلايا العصبية",
+          "headers": [
+            "النوع",
+            "يرسل الإشارات إلى"
+          ],
+          "rows": [
+            [
+              "الحسية",
+              "الدماغ والحبل الشوكي"
+            ],
+            [
+              "البينية (الموصلة)",
+              "الخلايا العصبية الحركية"
+            ],
+            [
+              "الحركية",
+              "الغدد والعضلات"
+            ]
+          ],
+          "sourcePage": 37
+        },
+        {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 36
+          "text": "السيال العصبي",
+          "sourcePage": 37,
+          "textEn": "Nerve impulse"
         },
         {
           "type": "bullets",
-          "sourcePage": 36,
+          "sourcePage": 37,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 36
+              "lead": "وقت الراحة:",
+              "text": "خارج الخلية موجب وداخلها سالب.",
+              "sourcePage": 38
+            },
+            {
+              "lead": "المضخة:",
+              "text": "3 صوديوم للخارج و2 بوتاسيوم للداخل.",
+              "sourcePage": 38
+            },
+            {
+              "lead": "جهد الفعل:",
+              "text": "يدخل صوديوم ثم يخرج بوتاسيوم.",
+              "sourcePage": 38
+            },
+            {
+              "lead": "الميلين:",
+              "text": "عازل دهني يزيد سرعة السيال.",
+              "sourcePage": 39
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 36,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 36
+              "text": "هناك ثلاثة أجزاء رئيسة للخلية العصبية.",
+              "sourcePage": 41
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 36
+              "text": "هناك ثلاثة أنواع من الخلايا العصبية.",
+              "sourcePage": 41
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 36
+              "text": "السيال العصبي شحنة كهربائية تسمى جهد الفعل.",
+              "sourcePage": 41
             }
-          ]
+          ],
+          "sourcePage": 41
         }
       ]
     },
@@ -88,18 +206,107 @@
           "sourcePage": 42,
           "number": "2-2",
           "title": "تنظيم الجهاز العصبي",
-          "titleEn": "Organization of the Nervous System",
+          "titleEn": "Organization of Nervous System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "الجهاز العصبي المركزي والجهاز العصبي الطرفي هما الجزءان الرئيسان للجهاز العصبي.",
             "sourcePage": 42
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تبتكر مخططا يوضح الأقسام الرئيسة للجهاز العصبي.",
+              "sourcePage": 42
+            },
+            {
+              "text": "تقارن بين الجهاز العصبي الجسمي والجهاز العصبي الذاتي.",
               "sourcePage": 42
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الجهاز العصبي المركزي",
+              "termEn": "CNS",
+              "definition": "يتكون من الدماغ والحبل الشوكي.",
+              "sourcePage": 42,
+              "source": "margin"
+            },
+            {
+              "term": "الجهاز العصبي الطرفي",
+              "termEn": "PNS",
+              "definition": "جميع الخلايا العصبية التي لا تعد جزءا من الجهاز العصبي المركزي.",
+              "sourcePage": 45,
+              "source": "margin"
+            },
+            {
+              "term": "المخ",
+              "termEn": "cerebrum",
+              "definition": "الجزء الأكبر من الدماغ؛ ويقسم إلى نصفي كرة. ويعد المسؤول عن عمليات التفكير العليا التي تتضمن اللغة والتعلم والذاكرة وحركات الجسم الإرادية.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "المخيخ",
+              "termEn": "cerebellum",
+              "definition": "يسيطر على اتزان الجسم، ويحافظ على وضعه وتنسيق حركاته.",
+              "sourcePage": 44,
+              "source": "margin"
+            },
+            {
+              "term": "جذع الدماغ",
+              "termEn": "brain stem",
+              "definition": "يربط الدماغ بالحبل الشوكي. ويتكون من: النخاع المستطيل، والقنطرة.",
+              "sourcePage": 44,
+              "source": "margin"
+            },
+            {
+              "term": "النخاع المستطيل",
+              "termEn": "medulla oblongata",
+              "definition": "يوصل الإشارات بين الدماغ والحبل الشوكي.",
+              "sourcePage": 44,
+              "source": "margin"
+            },
+            {
+              "term": "القنطرة",
+              "termEn": "pons",
+              "definition": "توصل الإشارات بين المخ والمخيخ، وتسيطر على معدل التنفس.",
+              "sourcePage": 44,
+              "source": "margin"
+            },
+            {
+              "term": "تحت المهاد",
+              "termEn": "hypothalamus",
+              "definition": "تنظم درجة حرارة الجسم، والعطش، والشهية للطعام، والتوازن المائي.",
+              "sourcePage": 44,
+              "source": "margin"
+            },
+            {
+              "term": "الجهاز العصبي الجسمي",
+              "termEn": "somatic",
+              "definition": "يوصل المعلومات من الجلد والعضلات الهيكلية وإليهما.",
+              "sourcePage": 45,
+              "source": "margin"
+            },
+            {
+              "term": "الجهاز العصبي الذاتي",
+              "termEn": "autonomic",
+              "definition": "يوصل المعلومات إلى الأعضاء الداخلية.",
+              "sourcePage": 45,
+              "source": "margin"
+            },
+            {
+              "term": "الجهاز العصبي السمبثاوي",
+              "termEn": "sympathetic",
+              "definition": "يعمل في حالات الطوارئ والإجهاد.",
+              "sourcePage": 46,
+              "source": "margin"
+            },
+            {
+              "term": "الجهاز العصبي جار السمبثاوي",
+              "termEn": "parasympathetic",
+              "definition": "يعمل عندما يكون الجسم في حالة الراحة.",
+              "sourcePage": 47,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,52 +316,76 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "الجهاز العصبي المركزي",
           "sourcePage": 42
         },
         {
           "type": "bullets",
-          "sourcePage": 42,
+          "sourcePage": 44,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 42
+              "lead": "الحبل الشوكي:",
+              "text": "يعالج ردود الفعل المنعكسة.",
+              "sourcePage": 44
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 42
+          "text": "الجهاز العصبي الطرفي",
+          "sourcePage": 45
         },
         {
-          "type": "bullets",
-          "sourcePage": 42,
-          "items": [
-            {
-              "text": "قيد الإعداد",
-              "sourcePage": 42
-            }
-          ]
+          "type": "table",
+          "title": "الجهاز العصبي الذاتي",
+          "headers": [
+            "التركيب",
+            "السمبثاوي",
+            "جار السمبثاوي"
+          ],
+          "rows": [
+            [
+              "القزحية",
+              "تتسع",
+              "تضيق"
+            ],
+            [
+              "نبض القلب",
+              "يزداد",
+              "يقل"
+            ],
+            [
+              "اللعاب",
+              "يقل",
+              "يزداد"
+            ],
+            [
+              "انقباض المعدة",
+              "يقل",
+              "يزيد"
+            ]
+          ],
+          "sourcePage": 46
         },
         {
           "type": "keyPoints",
-          "sourcePage": 42,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 42
+              "text": "للجهاز العصبي جزآن رئيسان: المركزي والطرفي.",
+              "sourcePage": 47
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 42
+              "text": "يتكون الجهاز المركزي من الدماغ والحبل الشوكي.",
+              "sourcePage": 47
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 42
+              "text": "يتكون الجهاز الطرفي من الجسمي والذاتي.",
+              "sourcePage": 47
             }
-          ]
+          ],
+          "sourcePage": 47
         }
       ]
     },
@@ -165,18 +396,69 @@
           "sourcePage": 48,
           "number": "2-3",
           "title": "تأثير العقاقير",
-          "titleEn": "The Effects of Drugs",
+          "titleEn": "Effects of Drugs",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "تغير بعض العقاقير وظيفة الجهاز العصبي.",
             "sourcePage": 48
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تحدد أربع طرائق تؤثر بها العقاقير في الجهاز العصبي.",
+              "sourcePage": 48
+            },
+            {
+              "text": "تصف طرائق مختلفة تلحق بها العقاقير ضررا بالجسم وتسبب الموت للإنسان.",
+              "sourcePage": 48
+            },
+            {
+              "text": "تفسر كيف يصبح الإنسان مدمنا على العقاقير.",
               "sourcePage": 48
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "العقاقير",
+              "termEn": "drugs",
+              "definition": "مواد طبيعية أو مصنعة تغير وظيفة الجسم.",
+              "sourcePage": 48,
+              "source": "margin"
+            },
+            {
+              "term": "الدوبامين",
+              "termEn": "dopamine",
+              "definition": "من النواقل العصبية في الدماغ التي لها علاقة بتنظيم حركة الجسم ووظائف أخرى.",
+              "sourcePage": 49,
+              "source": "margin"
+            },
+            {
+              "term": "المنبهات",
+              "termEn": "stimulants",
+              "definition": "العقاقير التي تزيد اليقظة والنشاط الجسمي.",
+              "sourcePage": 49,
+              "source": "margin"
+            },
+            {
+              "term": "المسكنات",
+              "termEn": "depressants",
+              "definition": "العقاقير التي تقلل من نشاط الجهاز العصبي المركزي.",
+              "sourcePage": 50,
+              "source": "margin"
+            },
+            {
+              "term": "التحمل",
+              "termEn": "tolerance",
+              "definition": "يحدث عندما يحتاج الشخص إلى المزيد من العقاقير لكي يحصل على الأثر نفسه.",
+              "sourcePage": 51,
+              "source": "margin"
+            },
+            {
+              "term": "الإدمان",
+              "termEn": "addiction",
+              "definition": "الاعتماد النفسي والفسيولوجي على العقار.",
+              "sourcePage": 51,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -186,7 +468,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "كيف تعمل العقاقير؟",
           "sourcePage": 48
         },
         {
@@ -194,44 +476,117 @@
           "sourcePage": 48,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "text": "تزيد إفراز النواقل العصبية إلى التشابك.",
               "sourcePage": 48
+            },
+            {
+              "text": "تمنع ارتباط النواقل العصبية بمستقبلاتها.",
+              "sourcePage": 48
+            },
+            {
+              "text": "تمنع النواقل من مغادرة التشابك العصبي.",
+              "sourcePage": 48
+            },
+            {
+              "text": "تحل محل النواقل العصبية المشابهة لها شكلا.",
+              "sourcePage": 48
+            },
+            {
+              "lead": "الدوبامين:",
+              "text": "له دور في الشعور بالسعادة والراحة.",
+              "sourcePage": 49
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 48
+          "text": "أنواع العقاقير المتداولة التي يساء استعمالها",
+          "sourcePage": 49
         },
         {
           "type": "bullets",
-          "sourcePage": 48,
+          "sourcePage": 49,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 48
+              "lead": "الإساءة:",
+              "text": "استخدام العقاقير لأسباب غير طبية.",
+              "sourcePage": 49
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "أمثلة على العقاقير وآثارها",
+          "headers": [
+            "العقار",
+            "من آثاره"
+          ],
+          "rows": [
+            [
+              "النيكوتين (منبه)",
+              "تضييق الأوعية الدموية"
+            ],
+            [
+              "الكافيين (منبه)",
+              "يرفع الأدرينالين مؤقتا"
+            ],
+            [
+              "الكحول (مسكن)",
+              "تلف الكبد والمعدة"
+            ],
+            [
+              "المستنشقات (مثبطة)",
+              "فقدان الذاكرة والسمع"
+            ]
+          ],
+          "sourcePage": 51
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "التحمل والإدمان",
+          "sourcePage": 51
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 51,
+          "items": [
+            {
+              "lead": "الإدمان:",
+              "text": "يزداد الدوبامين مع بعض العقاقير.",
+              "sourcePage": 52
+            },
+            {
+              "lead": "التوقف:",
+              "text": "ينخفض الدوبامين فيصعب ترك العقار.",
+              "sourcePage": 52
+            },
+            {
+              "lead": "العلاج:",
+              "text": "الإشراف الطبي ضروري عند التوقف.",
+              "sourcePage": 52
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 48,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 48
+              "text": "تؤثر العقاقير في الجهاز العصبي بأربع طرائق.",
+              "sourcePage": 52
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 48
+              "text": "يعد الكافيين والكحول من العقاقير.",
+              "sourcePage": 52
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 48
+              "text": "يزيد كثير من عقاقير الإدمان الدوبامين.",
+              "sourcePage": 52
             }
-          ]
+          ],
+          "sourcePage": 52
         }
       ]
     }
