@@ -237,7 +237,7 @@
   const quiet = (B, st) => B.parts.forEach(p => { p.userData.labelOff = !!st && st.parts.indexOf(p.userData.key) < 0; });
   /* تأطير خطوة: ينقل مركز الفحص بنعومة إلى نقطة في فضاء المجسم (يتجاهله المحرك خارج وضع الفحص) */
   function framer(B) {
-    const R = B.root, cur = new THREE.Vector3(), to = new THREE.Vector3(), full = new THREE.Vector3(); let r = 0, r1 = 0, on = false, rFull = 0, t0 = null, own = false;
+    const R = B.root, cur = new THREE.Vector3(), to = new THREE.Vector3(), full = new THREE.Vector3(), exC = new THREE.Vector3(); let r = 0, r1 = 0, on = false, rFull = 0, t0 = null, own = false;
     const push = () => { R.userData.focusCenter = cur; R.userData.focusRadius = r; };
     return {
       go(p, rad) {
@@ -251,7 +251,9 @@
       tick(t) {
         const dt = t0 === null ? 0 : cl(t - t0, 0, 0.1); t0 = t; if (!own) return;
         if (R.userData.focusCenter && R.userData.focusCenter !== cur) { own = false; return; }   /* اختار الطالب جزءا من القائمة */
-        const k = 1 - Math.exp(-dt * 4.5); cur.lerp(to, k); r += (r1 - r) * k; push();
+        /* أثناء التفكيك يتسع الإطار ليشمل كل الأجزاء المتباعدة ثم يعود إلى تأطير الخطوة */
+        const m = window.BioStage3D && window.BioStage3D.state.model, ex = m && m.root === R && m.ex && m.ex.target > 0.5 ? m.ex : null;
+        const k = 1 - Math.exp(-dt * 4.5); cur.lerp(ex ? ex.center(exC).add(R.position) : to, k); r += ((ex ? ex.radius() : r1) - r) * k; push();
         if (!on && abs(r - r1) < 0.01) { own = false; delete R.userData.focusCenter; delete R.userData.focusRadius; }
       }
     };

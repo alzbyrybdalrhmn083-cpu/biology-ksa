@@ -77,29 +77,70 @@
    "changes": [
     "ص 13 وص 19: عبارتان متعارضتان في الكتاب (العظم الكثيف حول الإسفنجي بلا أنظمة هافرس؛ وعدد نوى الخلية القلبية) لم تدرجا في الدرس"
    ],
-   "preview": ""
+   "preview": "https://cef8f122-biology-ksa.ahyaa-ksa.workers.dev"
   },
   "ch2": {
    "title": "الجهاز العصبي",
    "status": {
     "content": "done",
     "bank": "done",
-    "models": "todo",
-    "labs": "todo",
-    "background": "todo",
-    "gate": "todo"
+    "models": "done",
+    "labs": "done",
+    "background": "done",
+    "gate": "done"
    },
    "workers": {
     "content": "opus",
-    "bank": "opus"
+    "bank": "opus",
+    "models": "opus",
+    "labs": "opus",
+    "background": "opus"
    },
    "pages": {
     "2-1": 3,
     "2-2": 3,
     "2-3": 3
    },
-   "models": {},
-   "labs": [],
+   "models": {
+    "b22_2_1": {
+     "high": [
+      99486,
+      21
+     ],
+     "low": [
+      42336,
+      21
+     ]
+    },
+    "b22_2_2": {
+     "high": [
+      118752,
+      11
+     ],
+     "low": [
+      43154,
+      11
+     ]
+    },
+    "b22_2_3": {
+     "high": [
+      124462,
+      11
+     ],
+     "low": [
+      54733,
+      11
+     ]
+    }
+   },
+   "labs": [
+    "2-1: جهد الفعل",
+    "2-1: التشابك العصبي",
+    "2-2: توازن الإشارتين",
+    "2-2: صنف الاستجابات",
+    "2-3: الطرائق الأربع",
+    "2-3: اكتشف الطريقة"
+   ],
    "tests": {},
    "pending": [
     "ص 43: ملف النص لا يحوي إلا تسميات الشكل، ففقرة «المخ» غير متاحة؛ المخ مغطى بتعريف المسرد (ص 311) فقط"
@@ -124,27 +165,69 @@
    "status": {
     "content": "done",
     "bank": "done",
-    "models": "todo",
-    "labs": "todo",
-    "background": "todo",
-    "gate": "todo"
+    "models": "done",
+    "labs": "done",
+    "background": "done",
+    "gate": "done"
    },
    "workers": {
     "content": "opus",
-    "bank": "opus"
+    "bank": "opus",
+    "models": "opus",
+    "labs": "opus",
+    "background": "opus"
    },
    "pages": {
     "3-1": 3,
     "3-2": 3,
     "3-3": 3
    },
-   "models": {},
-   "labs": [],
+   "models": {
+    "b22_3_1": {
+     "high": [
+      72650,
+      30
+     ],
+     "low": [
+      33620,
+      30
+     ]
+    },
+    "b22_3_2": {
+     "high": [
+      99964,
+      7
+     ],
+     "low": [
+      43684,
+      7
+     ]
+    },
+    "b22_3_3": {
+     "high": [
+      62334,
+      10
+     ],
+     "low": [
+      25832,
+      10
+     ]
+    }
+   },
+   "labs": [
+    "3-1: توافق فصائل ABO",
+    "3-1: بنك الدم وعامل Rh",
+    "3-2: الشهيق والزفير",
+    "3-2: سرعة التنفس",
+    "3-3: الترشيح وإعادة الامتصاص",
+    "3-3: الرقم الهيدروجيني"
+   ],
    "tests": {},
    "pending": [],
    "reviewMarkers": [
     "ص 79: «ترشح كل كلية نحو 180 L يوميا» (المألوف أنها للكليتين معا)",
-    "ص 79: الرقم الهيدروجيني للدم «بين 6.5 و7.5» (مدى واسع)"
+    "ص 79: الرقم الهيدروجيني للدم «بين 6.5 و7.5» (مدى واسع)",
+    "ص 79: اتجاه إعادة امتصاص البيكربونات كما طبع يبدو معكوسا، ولم يدرج في الدرس"
    ],
    "excludedQuestions": [
     "ص 86: 5 و6 و11",
@@ -209,44 +292,78 @@
   "ch5": {
    "title": "التكاثر والنمو في الإنسان",
    "status": {
-    "content": "todo",
-    "bank": "todo",
+    "content": "done",
+    "bank": "done",
     "models": "todo",
     "labs": "todo",
     "background": "todo",
     "gate": "todo"
    },
-   "workers": {},
-   "pages": {},
+   "workers": {
+    "content": "sonnet",
+    "bank": "sonnet"
+   },
+   "pages": {
+    "5-1": 3,
+    "5-2": 3
+   },
    "models": {},
    "labs": [],
    "tests": {},
    "pending": [],
    "reviewMarkers": [],
-   "excludedQuestions": [],
-   "bankCount": {},
-   "changes": [],
+   "excludedQuestions": [
+    "ص 147: 5 و6 و11",
+    "ص 148: 20",
+    "ص 149: 24–27",
+    "ص 150: 2 و3",
+    "ص 151: 10 و14"
+   ],
+   "bankCount": {
+    "5-1": 16,
+    "5-2": 13
+   },
+   "changes": [
+    "عبارات مطبوعة مشكوك فيها لم تدرج: ص 134 (الجسم الأصفر)، ص 138 (المضادات الحيوية بدل الأجسام المضادة)، ص 143 (توقيت فحص خملات الكوريون)"
+   ],
    "preview": ""
   },
   "ch6": {
    "title": "جهاز المناعة",
    "status": {
-    "content": "todo",
-    "bank": "todo",
+    "content": "done",
+    "bank": "done",
     "models": "todo",
     "labs": "todo",
     "background": "todo",
     "gate": "todo"
    },
-   "workers": {},
-   "pages": {},
+   "workers": {
+    "content": "opus",
+    "bank": "opus"
+   },
+   "pages": {
+    "6-1": 3
+   },
    "models": {},
    "labs": [],
    "tests": {},
-   "pending": [],
-   "reviewMarkers": [],
-   "excludedQuestions": [],
-   "bankCount": {},
+   "pending": [
+    "ص 167–168: السؤال 13 غير موجود في النص المستخرج"
+   ],
+   "reviewMarkers": [
+    "ص 169 س3: «المضادات الحيوية التي تخفف الحمى» أدرج كما طبع",
+    "ص 155: أخطاء إملائية مطبوعة في الجدول 6-1",
+    "ص 307: تعريف الخلايا البائية في المسرد"
+   ],
+   "excludedQuestions": [
+    "ص 166: 4",
+    "ص 168: 14–17",
+    "ص 169: 1 و2 و4"
+   ],
+   "bankCount": {
+    "6-1": 12
+   },
    "changes": [],
    "preview": ""
   },
@@ -339,7 +456,7 @@
    "preview": ""
   }
  },
- "updated": "2026-12-28T00:20:07.239Z",
+ "updated": "2026-12-28T02:45:14.197Z",
  "notes": [
   "الإيداع ae944c0 أضاف حزم .whl خطأ وحُذفت في الإيداع التالي؛ تبقى في تاريخ الفرع فقط، والدمج بـ Squash يمنع وصولها إلى main"
  ]

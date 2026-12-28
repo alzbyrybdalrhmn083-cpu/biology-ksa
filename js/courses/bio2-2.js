@@ -64,15 +64,17 @@
         ch1: "data/bio2-2/bank/ch1.json",
         ch2: "data/bio2-2/bank/ch2.json",
         ch3: "data/bio2-2/bank/ch3.json",
-        ch4: "data/bio2-2/bank/ch4.json"
+        ch4: "data/bio2-2/bank/ch4.json",
+        ch5: "data/bio2-2/bank/ch5.json",
+        ch6: "data/bio2-2/bank/ch6.json"
       }
     },
 
     /* لوحات الفواصل والخلفيات: إعادة استخدام الموجود في المحرك فقط */
     chapters: {
       ch1: { motif: 6, world: 21, caption: "Skeletal and Muscular Systems" },
-      ch2: { motif: 2, world: 6, caption: "Nervous System" },
-      ch3: { motif: 4, world: 6, caption: "Circulatory, Respiratory, and Excretory Systems" },
+      ch2: { motif: 2, world: 22, caption: "Nervous System" },
+      ch3: { motif: 4, world: 23, caption: "Circulatory, Respiratory, and Excretory Systems" },
       ch4: { motif: 7, world: 6, caption: "Digestive and Endocrine Systems" },
       ch5: { motif: 6, world: 6, caption: "Human Reproduction and Development" },
       ch6: { motif: 3, world: 3, caption: "Immune System" },

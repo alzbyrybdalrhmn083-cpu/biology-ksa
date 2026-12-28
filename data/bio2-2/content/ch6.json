@@ -13,16 +13,95 @@
           "title": "جهاز المناعة",
           "titleEn": "The Immune System",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "المناعة غير متخصصة (عامة) ومتخصصة (نوعية).",
             "sourcePage": 154
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تقارن بين المناعة غير المتخصصة (العامة) والمتخصصة (النوعية).",
+              "sourcePage": 154
+            },
+            {
+              "text": "تلخص تركيب الجهاز الليمفي ووظيفته.",
+              "sourcePage": 154
+            },
+            {
+              "text": "تميز بين المناعة السلبية والمناعة الإيجابية.",
               "sourcePage": 154
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "البروتين المتمم (المكمل)",
+              "termEn": "complement protein",
+              "definition": "بروتينات في بلازما الدم تعزز عملية البلعمة.",
+              "sourcePage": 155,
+              "source": "margin"
+            },
+            {
+              "term": "الإنترفيرون",
+              "termEn": "interferon",
+              "definition": "بروتين مضاد للفيروس.",
+              "sourcePage": 303,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلايا التائية القاتلة",
+              "termEn": "cytotoxic T cells",
+              "definition": "خلية ليمفية تدمر مسببات المرض، وتطلق مواد سامة.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الخلايا الليمفية",
+              "termEn": "lymphocytes",
+              "definition": "نوع من خلايا الدم البيضاء التي تنتج في النخاع الأحمر للعظم.",
+              "sourcePage": 157,
+              "source": "margin"
+            },
+            {
+              "term": "الخلية الذاكرة",
+              "termEn": "memory cell",
+              "definition": "خلية ليمفية تعيش طويلا، تنتج بسبب التعرض لمولد ضد.",
+              "sourcePage": 307,
+              "source": "glossary"
+            },
+            {
+              "term": "الجسم المضاد",
+              "termEn": "antibody",
+              "definition": "بروتينات تنتجها الخلايا الليمفية البائية (البلازمية).",
+              "sourcePage": 157,
+              "source": "margin"
+            },
+            {
+              "term": "مولد الضد",
+              "termEn": "antigen",
+              "definition": "مادة غريبة عن الجسم تؤدي إلى الاستجابة المناعية.",
+              "sourcePage": 157,
+              "source": "margin"
+            },
+            {
+              "term": "التطعيم (التحصين)",
+              "termEn": "immunization",
+              "definition": "حقن الجسم عن قصد بمولد ضد بهدف تطوير استجابة أولية.",
+              "sourcePage": 161,
+              "source": "margin"
+            },
+            {
+              "term": "الخلايا البلازمية البائية",
+              "termEn": "B cells",
+              "definition": "توصف بأنها مصانع الأجسام المضادة.",
+              "sourcePage": 157,
+              "source": "margin"
+            },
+            {
+              "term": "الخلايا التائية (المساعدة)",
+              "termEn": "helper T cells",
+              "definition": "خلية ليمفية تنشط إفراز الجسم المضاد.",
+              "sourcePage": 307,
+              "source": "glossary"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,52 +111,124 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "المناعة غير المتخصصة",
           "sourcePage": 154
         },
         {
           "type": "bullets",
-          "sourcePage": 154,
+          "sourcePage": 155,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 154
+              "lead": "الحواجز:",
+              "text": "الجلد والمخاط والدموع و HCl.",
+              "sourcePage": 155
+            },
+            {
+              "lead": "البلعمة:",
+              "text": "تحيط الأكولة بالبكتيريا وتهضمها.",
+              "sourcePage": 155
+            },
+            {
+              "lead": "الإنترفيرون:",
+              "text": "تفرزه الخلايا المصابة بفيروس.",
+              "sourcePage": 156
+            },
+            {
+              "lead": "الالتهاب:",
+              "text": "يزيد تدفق الدم ونفاذية الأوعية.",
+              "sourcePage": 156
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 154
+          "text": "المناعة المتخصصة",
+          "sourcePage": 156
         },
         {
           "type": "bullets",
-          "sourcePage": 154,
+          "sourcePage": 156,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 154
+              "lead": "الجهاز الليمفي:",
+              "text": "يرشح الليمف والدم.",
+              "sourcePage": 156
+            },
+            {
+              "lead": "الزعترية:",
+              "text": "تنضج فيها التائية بعد نخاع العظم.",
+              "sourcePage": 157
+            },
+            {
+              "lead": "استجابة البائية:",
+              "text": "تنشطها التائية المساعدة.",
+              "sourcePage": 157
+            },
+            {
+              "lead": "استجابة التائية:",
+              "text": "قاتلة تطلق السايتوكينات.",
+              "sourcePage": 159
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "المناعة السلبية والإيجابية",
+          "sourcePage": 159
+        },
+        {
+          "type": "table",
+          "title": "مقارنة النوعين",
+          "headers": [
+            "الوجه",
+            "السلبية",
+            "الإيجابية"
+          ],
+          "rows": [
+            [
+              "المصدر",
+              "أجسام مضادة منقولة",
+              "مرض أو تطعيم"
+            ],
+            [
+              "الأثر",
+              "حماية مؤقتة",
+              "خلايا ذاكرة"
+            ]
+          ],
+          "sourcePage": 160
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 161,
+          "items": [
+            {
+              "lead": "الثانوية:",
+              "text": "أسرع وأكبر وأطول من الأولية.",
+              "sourcePage": 161
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 154,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
+              "text": "المناعة غير المتخصصة خط الدفاع الأول.",
               "sourcePage": 154
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 154
+              "text": "المتخصصة فاعلة لكنها تأخذ وقتا لتتكون.",
+              "sourcePage": 156
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 154
+              "text": "فشل المناعة: يهاجم HIV التائية المساعدة.",
+              "sourcePage": 162
             }
-          ]
+          ],
+          "sourcePage": 162
         }
       ]
     }

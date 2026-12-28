@@ -3,5 +3,7 @@
  * كل معرف هنا له ألوان وأرضية في shared/palettes-bio22.js، ويُستعمل في chapters[].world بإعداد المقرر.
  * ========================================================================== */
 export const WORLDS_BIO22 = {
-  21: () => import('./bone-muscle.js')
+  21: () => import('./bone-muscle.js'),
+  22: () => import('./neural-net.js'),
+  23: () => import('./blood-flow.js')
 };
