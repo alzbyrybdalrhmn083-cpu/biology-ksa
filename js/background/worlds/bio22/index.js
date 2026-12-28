@@ -5,5 +5,8 @@
 export const WORLDS_BIO22 = {
   21: () => import('./bone-muscle.js'),
   22: () => import('./neural-net.js'),
-  23: () => import('./blood-flow.js')
+  23: () => import('./blood-flow.js'),
+  24: () => import('./villi.js'),
+  25: () => import('./early-embryo.js'),
+  26: () => import('./immune-cells.js')
 };

@@ -158,7 +158,7 @@
     "2-3": 9
    },
    "changes": [],
-   "preview": ""
+   "preview": "https://9129b0fb-biology-ksa.ahyaa-ksa.workers.dev"
   },
   "ch3": {
    "title": "أجهزة الدوران والتنفس والإخراج",
@@ -243,29 +243,71 @@
     "3-3": 11
    },
    "changes": [],
-   "preview": ""
+   "preview": "https://9129b0fb-biology-ksa.ahyaa-ksa.workers.dev"
   },
   "ch4": {
    "title": "جهازا الهضم والغدد الصم",
    "status": {
     "content": "done",
     "bank": "done",
-    "models": "todo",
-    "labs": "todo",
-    "background": "todo",
-    "gate": "todo"
+    "models": "done",
+    "labs": "done",
+    "background": "done",
+    "gate": "done"
    },
    "workers": {
     "content": "sonnet",
-    "bank": "sonnet"
+    "bank": "sonnet",
+    "models": "opus",
+    "labs": "opus",
+    "background": "opus"
    },
    "pages": {
     "4-1": 3,
     "4-2": 3,
     "4-3": 3
    },
-   "models": {},
-   "labs": [],
+   "models": {
+    "b22_4_1": {
+     "high": [
+      91612,
+      26
+     ],
+     "low": [
+      35900,
+      26
+     ]
+    },
+    "b22_4_2": {
+     "high": [
+      109450,
+      15
+     ],
+     "low": [
+      50086,
+      15
+     ]
+    },
+    "b22_4_3": {
+     "high": [
+      47650,
+      23
+     ],
+     "low": [
+      20714,
+      23
+     ]
+    }
+   },
+   "labs": [
+    "4-1: رحلة اللقمة",
+    "4-1: الإنزيمات وpH",
+    "4-2: طاقة الوجبة",
+    "4-2: مجموعات الغذاء",
+    "4-3: السكر",
+    "4-3: الكالسيوم",
+    "4-3: الماء"
+   ],
    "tests": {},
    "pending": [],
    "reviewMarkers": [],
@@ -285,7 +327,8 @@
     "4-3": 16
    },
    "changes": [
-    "قيم مطبوعة مشكوك فيها لم تدرج: ص 104 (إنتاج الجسم للفيتامينات)، ص 112 (نسبة السكري 2 وعمر الإصابة بالسكري 1)"
+    "قيم مطبوعة مشكوك فيها لم تدرج: ص 104 (إنتاج الجسم للفيتامينات)، ص 112 (نسبة السكري 2 وعمر الإصابة بالسكري 1)",
+    "ص 104: ألوان الهرم الغذائي غير مكتوبة في النص للأزرق والأحمر، فاعتمد الترتيب المعروف لهذا الهرم"
    ],
    "preview": ""
   },
@@ -294,21 +337,49 @@
    "status": {
     "content": "done",
     "bank": "done",
-    "models": "todo",
-    "labs": "todo",
-    "background": "todo",
-    "gate": "todo"
+    "models": "done",
+    "labs": "done",
+    "background": "done",
+    "gate": "done"
    },
    "workers": {
     "content": "sonnet",
-    "bank": "sonnet"
+    "bank": "sonnet",
+    "models": "opus",
+    "labs": "opus",
+    "background": "opus"
    },
    "pages": {
     "5-1": 3,
     "5-2": 3
    },
-   "models": {},
-   "labs": [],
+   "models": {
+    "b22_5_1": {
+     "high": [
+      134996,
+      12
+     ],
+     "low": [
+      46238,
+      12
+     ]
+    },
+    "b22_5_2": {
+     "high": [
+      124000,
+      13
+     ],
+     "low": [
+      45000,
+      13
+     ]
+    }
+   },
+   "labs": [
+    "5-1: أيام الدورة",
+    "5-1: توقع",
+    "5-1: أثر الإخصاب"
+   ],
    "tests": {},
    "pending": [],
    "reviewMarkers": [],
@@ -324,7 +395,8 @@
     "5-2": 13
    },
    "changes": [
-    "عبارات مطبوعة مشكوك فيها لم تدرج: ص 134 (الجسم الأصفر)، ص 138 (المضادات الحيوية بدل الأجسام المضادة)، ص 143 (توقيت فحص خملات الكوريون)"
+    "عبارات مطبوعة مشكوك فيها لم تدرج: ص 134 (الجسم الأصفر)، ص 138 (المضادات الحيوية بدل الأجسام المضادة)، ص 143 (توقيت فحص خملات الكوريون)",
+    "ص 134: منحنيات الهرمونات كيفية (الشكل غير موجود في النص) وموسومة «رسم توضيحي»"
    ],
    "preview": ""
   },
@@ -333,20 +405,38 @@
    "status": {
     "content": "done",
     "bank": "done",
-    "models": "todo",
-    "labs": "todo",
-    "background": "todo",
-    "gate": "todo"
+    "models": "done",
+    "labs": "done",
+    "background": "done",
+    "gate": "done"
    },
    "workers": {
     "content": "opus",
-    "bank": "opus"
+    "bank": "opus",
+    "models": "opus",
+    "labs": "opus",
+    "background": "opus"
    },
    "pages": {
     "6-1": 3
    },
-   "models": {},
-   "labs": [],
+   "models": {
+    "b22_6_1": {
+     "high": [
+      65546,
+      17
+     ],
+     "low": [
+      30100,
+      17
+     ]
+    }
+   },
+   "labs": [
+    "6-1: خطوات الاستجابة",
+    "6-1: عطل خلية",
+    "6-1: أولية وثانوية"
+   ],
    "tests": {},
    "pending": [
     "ص 167–168: السؤال 13 غير موجود في النص المستخرج"
@@ -364,51 +454,97 @@
    "bankCount": {
     "6-1": 12
    },
-   "changes": [],
+   "changes": [
+    "ص 160: موعد التعرض الثاني في المنحنى (الأسبوع 6) اختيار توضيحي"
+   ],
    "preview": ""
   },
   "ch7": {
    "title": "التكاثر الخلوي",
    "status": {
-    "content": "todo",
-    "bank": "todo",
+    "content": "done",
+    "bank": "done",
     "models": "todo",
     "labs": "todo",
     "background": "todo",
     "gate": "todo"
    },
-   "workers": {},
-   "pages": {},
+   "workers": {
+    "content": "sonnet",
+    "bank": "sonnet"
+   },
+   "pages": {
+    "7-1": 3,
+    "7-2": 3,
+    "7-3": 3
+   },
    "models": {},
    "labs": [],
    "tests": {},
    "pending": [],
-   "reviewMarkers": [],
-   "excludedQuestions": [],
-   "bankCount": {},
-   "changes": [],
+   "reviewMarkers": [
+    "ص 194 س27: أرقام السؤال (90 و13) مستعادة من نص مبعثر",
+    "ص 194 س29: الكلمة التي تحتها خط غير ظاهرة في النص، واعتمدت «السرطان»"
+   ],
+   "excludedQuestions": [
+    "ص 192: 5",
+    "ص 193: 14–18 و20 و21 و24",
+    "ص 195: 39 و41–43 و45–47",
+    "ص 196: 1 و2",
+    "ص 197: 9 و10 و18"
+   ],
+   "bankCount": {
+    "7-1": 16,
+    "7-2": 11,
+    "7-3": 17
+   },
+   "changes": [
+    "ص 174 وص 181: عبارتان متعارضتان عن بدء انقسام السيتوبلازم لم تدرجا",
+    "ص 175: تعريف الكروماتين أخذ من المسرد (ص 310)"
+   ],
    "preview": ""
   },
   "ch8": {
    "title": "التكاثر الجنسي والوراثة",
    "status": {
-    "content": "todo",
-    "bank": "todo",
+    "content": "done",
+    "bank": "done",
     "models": "todo",
     "labs": "todo",
     "background": "todo",
     "gate": "todo"
    },
-   "workers": {},
-   "pages": {},
+   "workers": {
+    "content": "sonnet",
+    "bank": "sonnet"
+   },
+   "pages": {
+    "8-1": 3,
+    "8-2": 3,
+    "8-3": 3
+   },
    "models": {},
    "labs": [],
    "tests": {},
    "pending": [],
-   "reviewMarkers": [],
-   "excludedQuestions": [],
-   "bankCount": {},
-   "changes": [],
+   "reviewMarkers": [
+    "ص 226 س21 و22: الكلمات التي تحتها خط غير ظاهرة في النص، ووضعت بين قوسين باجتهاد"
+   ],
+   "excludedQuestions": [
+    "ص 223: 5 و6 و9",
+    "ص 225: 17",
+    "ص 227: 31 و32",
+    "ص 228: 3 و4 و6–8",
+    "ص 229: 10 و17"
+   ],
+   "bankCount": {
+    "8-1": 15,
+    "8-2": 14,
+    "8-3": 10
+   },
+   "changes": [
+    "ص 212: عددان مختلفان لتجربة مندل (110 و101) لم يدرجا"
+   ],
    "preview": ""
   },
   "ch9": {
@@ -456,7 +592,7 @@
    "preview": ""
   }
  },
- "updated": "2026-12-28T02:45:14.197Z",
+ "updated": "2026-12-28T03:45:12.353Z",
  "notes": [
   "الإيداع ae944c0 أضاف حزم .whl خطأ وحُذفت في الإيداع التالي؛ تبقى في تاريخ الفرع فقط، والدمج بـ Squash يمنع وصولها إلى main"
  ]

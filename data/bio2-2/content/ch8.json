@@ -13,16 +13,81 @@
           "title": "الانقسام المنصف",
           "titleEn": "Meiosis",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "ينتج عن الانقسام المنصف أمشاج أحادية المجموعة الكروموسومية.",
             "sourcePage": 200
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تفسر سبب نقص عدد الكروموسومات الذي يحدث في أثناء الانقسام المنصف.",
+              "sourcePage": 200
+            },
+            {
+              "text": "تلخص مراحل الانقسام المنصف.",
+              "sourcePage": 200
+            },
+            {
+              "text": "تحلل أهمية الانقسام المنصف في التنوع الوراثي.",
               "sourcePage": 200
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الجين",
+              "termEn": "gene",
+              "definition": "وحدة وظيفية تتحكم في الصفات الموروثة التي تنتقل من جيل إلى آخر.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "الكروموسوم المتماثل",
+              "termEn": "homologous chromosome",
+              "definition": "كروموسوم من زوج، يحمل جينات صفة محددة على الموقع نفسه.",
+              "sourcePage": 310,
+              "source": "glossary"
+            },
+            {
+              "term": "المشيج",
+              "termEn": "gamete",
+              "definition": "خلية جنسية تحمل نصف العدد من الكروموسومات.",
+              "sourcePage": 201,
+              "source": "margin"
+            },
+            {
+              "term": "خلية أحادية المجموعة الكروموسومية",
+              "termEn": "haploid cell",
+              "definition": "خلية تحمل العدد n من الكروموسومات.",
+              "sourcePage": 201,
+              "source": "margin"
+            },
+            {
+              "term": "الإخصاب",
+              "termEn": "fertilization",
+              "definition": "عملية يتحد فيها مشيج أحادي المجموعة بمشيج أحادي آخر.",
+              "sourcePage": 201,
+              "source": "margin"
+            },
+            {
+              "term": "خلية ثنائية المجموعة الكروموسومية",
+              "termEn": "diploid cell",
+              "definition": "خلية تحوي 2n من الكروموسومات.",
+              "sourcePage": 201,
+              "source": "margin"
+            },
+            {
+              "term": "الانقسام المنصف",
+              "termEn": "meiosis",
+              "definition": "انقسام خلوي يختزل عدد الكروموسومات، ويحدث في التراكيب الجنسية.",
+              "sourcePage": 201,
+              "source": "margin"
+            },
+            {
+              "term": "عملية العبور",
+              "termEn": "crossing over",
+              "definition": "تبادل الأجزاء بين زوج من الكروموسومات المتماثلة.",
+              "sourcePage": 202,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,15 +97,22 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 200
+          "text": "الكروموسومات وعددها",
+          "sourcePage": 200,
+          "textEn": "Chromosome Number"
         },
         {
           "type": "bullets",
           "sourcePage": 200,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "في الإنسان:",
+              "text": "46 كروموسوما، 23 من كل والد.",
+              "sourcePage": 200
+            },
+            {
+              "lead": "المتماثلة:",
+              "text": "لها الطول والسنترومير نفسه.",
               "sourcePage": 200
             }
           ]
@@ -48,36 +120,99 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 200
+          "text": "مراحل الانقسام المنصف",
+          "sourcePage": 201,
+          "textEn": "Meiosis I & II"
+        },
+        {
+          "type": "table",
+          "title": "أطوار الانقسام المنصف",
+          "headers": [
+            "الطور",
+            "المرحلة I",
+            "المرحلة II"
+          ],
+          "rows": [
+            [
+              "التمهيدي",
+              "تصالب وعبور",
+              "يتكون المغزل"
+            ],
+            [
+              "الاستوائي",
+              "تصطف أزواجا",
+              "تصطف فرادى"
+            ],
+            [
+              "الانفصالي",
+              "تنفصل المتماثلة",
+              "تنفصل الشقيقة"
+            ],
+            [
+              "النهائي",
+              "خليتان",
+              "4 خلايا 1n"
+            ]
+          ],
+          "sourcePage": 202
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "أهمية الانقسام المنصف",
+          "sourcePage": 205
         },
         {
           "type": "bullets",
-          "sourcePage": 200,
+          "sourcePage": 205,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 200
+              "lead": "التنوع:",
+              "text": "اصطفاف عشوائي وعبور وإخصاب.",
+              "sourcePage": 205
             }
           ]
         },
         {
+          "type": "table",
+          "title": "المتساوي والمنصف",
+          "headers": [
+            "الانقسام",
+            "الناتج",
+            "الخلايا"
+          ],
+          "rows": [
+            [
+              "المتساوي",
+              "خليتان 2n",
+              "الجسمية"
+            ],
+            [
+              "المنصف",
+              "4 خلايا 1n",
+              "الجنسية"
+            ]
+          ],
+          "sourcePage": 206
+        },
+        {
           "type": "keyPoints",
-          "sourcePage": 200,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 200
+              "text": "يتضاعف DNA مرة واحدة فقط.",
+              "sourcePage": 207
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 200
+              "text": "الانقسام المنصف مرحلتان.",
+              "sourcePage": 207
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 200
+              "text": "ينتج تنوعا وراثيا في الأمشاج.",
+              "sourcePage": 207
             }
-          ]
+          ],
+          "sourcePage": 207
         }
       ]
     },
@@ -90,16 +225,102 @@
           "title": "الوراثة المندلية",
           "titleEn": "Mendelian Genetics",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "وضح مندل كيف يمكن لجين سائد أن يمنع ظهور أثر جين متنح.",
             "sourcePage": 208
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "توضح أهمية تجارب مندل في دراسة علم الوراثة.",
+              "sourcePage": 208
+            },
+            {
+              "text": "تلخص قانون انعزال الصفات وقانون التوزيع الحر.",
+              "sourcePage": 208
+            },
+            {
+              "text": "تتوقع احتمالات الأبناء الناتجين عن التزاوج مستخدما مربع بانيت.",
               "sourcePage": 208
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "الوراثة",
+              "termEn": "genetics",
+              "definition": "انتقال الصفات الوراثية من جيل إلى جيل آخر.",
+              "sourcePage": 208,
+              "source": "margin"
+            },
+            {
+              "term": "الجين المتقابل",
+              "termEn": "allele",
+              "definition": "صورة أخرى لجين مفرد ينتقل من جيل إلى آخر.",
+              "sourcePage": 210,
+              "source": "margin"
+            },
+            {
+              "term": "الصفة السائدة",
+              "termEn": "dominant",
+              "definition": "الصفة التي ظهرت في أفراد الجيل الأول F1.",
+              "sourcePage": 210,
+              "source": "margin"
+            },
+            {
+              "term": "الصفة المتنحية",
+              "termEn": "recessive",
+              "definition": "الصفة التي لم يظهر تأثيرها في أفراد الجيل الأول F1.",
+              "sourcePage": 210,
+              "source": "margin"
+            },
+            {
+              "term": "متماثل الجينات",
+              "termEn": "homozygous",
+              "definition": "مخلوق يحمل جينين متشابهين لصفة محددة.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "غير متماثل الجينات",
+              "termEn": "heterozygous",
+              "definition": "مخلوق يحمل جينين مختلفين لصفة محددة.",
+              "sourcePage": 309,
+              "source": "glossary"
+            },
+            {
+              "term": "الطراز الجيني",
+              "termEn": "genotype",
+              "definition": "أزواج الجينات المتقابلة في المخلوق الحي.",
+              "sourcePage": 210,
+              "source": "margin"
+            },
+            {
+              "term": "الطراز الشكلي",
+              "termEn": "phenotype",
+              "definition": "الخصائص والصفات المظهرية الناتجة عن أزواج الجينات المتقابلة.",
+              "sourcePage": 210,
+              "source": "margin"
+            },
+            {
+              "term": "قانون انعزال الصفات",
+              "termEn": "law of segregation",
+              "definition": "زوج الجينات المتقابلة المكونة للصفة الواحدة تنفصل في أثناء الانقسام المنصف.",
+              "sourcePage": 211,
+              "source": "margin"
+            },
+            {
+              "term": "الهجين",
+              "termEn": "hybrid",
+              "definition": "مخلوق غير متماثل الجينات لصفة محددة.",
+              "sourcePage": 312,
+              "source": "glossary"
+            },
+            {
+              "term": "قانون التوزيع الحر",
+              "termEn": "law of independent assortment",
+              "definition": "التوزيع العشوائي للجينات المتقابلة يحدث في أثناء تكون الأمشاج.",
+              "sourcePage": 212,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,52 +330,101 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "مندل ونبات البازلاء",
           "sourcePage": 208
         },
         {
           "type": "bullets",
-          "sourcePage": 208,
+          "sourcePage": 209,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 208
+              "lead": "البذور:",
+              "text": "F1 صفراء، و F2 بنسبة 3:1.",
+              "sourcePage": 209
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 208
+          "text": "وراثة الصفات",
+          "sourcePage": 210,
+          "textEn": "Inheritance of Traits"
         },
         {
           "type": "bullets",
-          "sourcePage": 208,
+          "sourcePage": 212,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 208
+              "lead": "النسب:",
+              "text": "Yy ذاتيا 1:2:1، و YyRr 9:3:3:1.",
+              "sourcePage": 212
+            },
+            {
+              "lead": "أمشاج YyRr:",
+              "text": "YR وYr وyR وyr بالتساوي.",
+              "sourcePage": 213
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "مربع بانيت والاحتمالات",
+          "sourcePage": 213,
+          "textEn": "Punnett Square"
+        },
+        {
+          "type": "table",
+          "title": "ثني اللسان: Tt × Tt",
+          "headers": [
+            "الأمشاج",
+            "T",
+            "t"
+          ],
+          "rows": [
+            [
+              "T",
+              "TT",
+              "Tt"
+            ],
+            [
+              "t",
+              "Tt",
+              "tt"
+            ]
+          ],
+          "sourcePage": 214
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 215,
+          "items": [
+            {
+              "lead": "الاحتمال:",
+              "text": "صورة مرتين: 1/2 × 1/2 = 1/4.",
+              "sourcePage": 215
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 208,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 208
+              "text": "مندل أول من درس الوراثة.",
+              "sourcePage": 215
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 208
+              "text": "وضع قانوني الانعزال والتوزيع الحر.",
+              "sourcePage": 215
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 208
+              "text": "يساعد مربع بانيت على توقع الأبناء.",
+              "sourcePage": 215
             }
-          ]
+          ],
+          "sourcePage": 215
         }
       ]
     },
@@ -167,16 +437,39 @@
           "title": "ارتباط الجينات وتعدد المجموعات الكروموسومية",
           "titleEn": "Gene Linkage and Polyploidy",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "يعد عبور الجينات المرتبطة مصدرا للتنوع الوراثي.",
             "sourcePage": 216
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تلخص كيف يؤدي الانقسام المنصف إلى تراكيب جينية جديدة.",
+              "sourcePage": 216
+            },
+            {
+              "text": "تفسر كيف يمكن استخدام ارتباط الجينات في عمل خريطة كروموسومية.",
+              "sourcePage": 216
+            },
+            {
+              "text": "تحلل أهمية تعدد المجموعة الكروموسومية في مجالات الزراعة.",
               "sourcePage": 216
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "التراكيب الجينية الجديدة",
+              "termEn": "genetic recombination",
+              "definition": "ارتباط الجينات الجديد الناتج عن العبور الجيني والتوزيع الحر.",
+              "sourcePage": 216,
+              "source": "margin"
+            },
+            {
+              "term": "متعدد المجموعة الكروموسومية",
+              "termEn": "polyploidy",
+              "definition": "وجود مجموعة إضافية أو أكثر من الكروموسومات في المخلوق الحي.",
+              "sourcePage": 219,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -186,15 +479,22 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 216
+          "text": "التراكيب الجينية الجديدة",
+          "sourcePage": 216,
+          "textEn": "Genetic Recombination"
         },
         {
           "type": "bullets",
           "sourcePage": 216,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "التوزيع الحر:",
+              "text": "2ⁿ، و n أزواج الكروموسومات؛ البازلاء 128.",
+              "sourcePage": 216
+            },
+            {
+              "lead": "الإنسان:",
+              "text": "أكثر من 70 تريليون بعد الإخصاب، دون حساب العبور.",
               "sourcePage": 216
             }
           ]
@@ -202,36 +502,115 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 216
+          "text": "ارتباط الجينات",
+          "sourcePage": 216,
+          "textEn": "Gene Linkage"
         },
         {
           "type": "bullets",
           "sourcePage": 216,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "المرتبطة:",
+              "text": "جينات متقاربة على كروموسوم تنتقل معا عادة.",
               "sourcePage": 216
+            },
+            {
+              "lead": "قانون مندل الثاني:",
+              "text": "لا ينطبق عليها.",
+              "sourcePage": 216
+            },
+            {
+              "lead": "ذبابة الفاكهة:",
+              "text": "بينت أنها قد تنفصل بالعبور.",
+              "sourcePage": 217
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "خرائط الكروموسومات",
+          "sourcePage": 217,
+          "textEn": "Chromosome Maps"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 217,
+          "items": [
+            {
+              "lead": "الخريطة:",
+              "text": "تبين ترتيب الجينات ومواقعها النسبية من بيانات العبور.",
+              "sourcePage": 217
+            },
+            {
+              "lead": "المسافة:",
+              "text": "يزداد العبور كلما تباعدت الجينات.",
+              "sourcePage": 217
+            },
+            {
+              "lead": "وحدة الخريطة:",
+              "text": "تعادل نسبة عبور 1%.",
+              "sourcePage": 218
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "تعدد المجموعة الكروموسومية",
+          "sourcePage": 219,
+          "textEn": "Polyploidy"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 219,
+          "items": [
+            {
+              "lead": "3n:",
+              "text": "ثلاث مجموعات كاملة من الكروموسومات.",
+              "sourcePage": 219
+            },
+            {
+              "lead": "في الحيوان:",
+              "text": "نادر، وفي الإنسان قاتل.",
+              "sourcePage": 219
+            },
+            {
+              "lead": "في النبات:",
+              "text": "ثلث الأنواع الزهرية تقريبا.",
+              "sourcePage": 219
+            },
+            {
+              "lead": "أمثلة:",
+              "text": "القهوة 4n، والقمح والشوفان 6n، وقصب السكر والفراولة 8n.",
+              "sourcePage": 219
+            },
+            {
+              "lead": "مزاياه:",
+              "text": "صلابة وحيوية وأزهار وفاكهة أكبر.",
+              "sourcePage": 219
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 216,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 216
+              "text": "التراكيب الجديدة من العبور والتوزيع الحر.",
+              "sourcePage": 219
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 216
+              "text": "الخرائط الأولى بنيت على ارتباط الجينات.",
+              "sourcePage": 219
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 216
+              "text": "المزارعون يختارونها لصفاتها المرغوبة.",
+              "sourcePage": 219
             }
-          ]
+          ],
+          "sourcePage": 219
         }
       ]
     }

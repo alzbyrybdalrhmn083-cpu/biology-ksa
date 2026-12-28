@@ -1,17 +1,17 @@
 # Graph Report - biology-ksa  (2026-12-28)
 
 ## Corpus Check
-- 106 files · ~307,262 words
+- 118 files · ~401,203 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .jsonc 1)
 
 ## Summary
-- 1257 nodes · 2463 edges · 76 communities (54 shown, 22 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 285 edges (avg confidence: 0.85)
+- 1434 nodes · 2838 edges · 85 communities (58 shown, 27 thin omitted)
+- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 302 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f7daf376`
+- Built from commit: `8a7cee79`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -75,18 +75,24 @@
 - sims/bio22/registry.js
 - bio22-models-inventory.md
 - PREVIEW_LINKS.md
+- sims/bio22/ch4.js
+- models/bio22/ch4.js
+- sims/bio22/ch5.js
+- sims/bio22/ch6.js
+- models/bio22/ch5.js
+- models/bio22/ch6.js
 
 ## God Nodes (most connected - your core abstractions)
 1. `initStage()` - 137 edges
-2. `ChapterEnvironment` - 49 edges
+2. `ChapterEnvironment` - 55 edges
 3. `bind()` - 39 edges
 4. `BackgroundSystem` - 28 edges
-5. `registerAll()` - 23 edges
-6. `create()` - 21 edges
-7. `ChapterEnvironmentManager` - 17 edges
-8. `mountLayout()` - 15 edges
-9. `boot()` - 14 edges
-10. `frame()` - 14 edges
+5. `balanceTab()` - 26 edges
+6. `registerAll()` - 23 edges
+7. `create()` - 21 edges
+8. `ChapterEnvironmentManager` - 17 edges
+9. `journeyTab()` - 15 edges
+10. `mountLayout()` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `دليل المجسمات ثلاثية الأبعاد (3D Models)` --references--> `disposeModel()`  [INFERRED]
@@ -103,7 +109,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (76 total, 22 thin omitted)
+## Communities (85 total, 27 thin omitted)
 
 ### Community 0 - "sims/bio22/ch2.js"
 Cohesion: 0.08
@@ -150,8 +156,8 @@ Cohesion: 0.16
 Nodes (25): audit(), blockPages(), blockUnits(), design(), dot(), drawItem(), drawLeaf(), geometry() (+17 more)
 
 ### Community 11 - "ChapterEnvironment"
-Cohesion: 0.06
-Nodes (30): ASPECT_NOMINAL, ChapterEnvironment, easeInOutCubic(), materialFactory, rng(), TAN_HALF_FOV, idle(), WORLD_MODULES (+22 more)
+Cohesion: 0.05
+Nodes (35): ASPECT_NOMINAL, ChapterEnvironment, easeInOutCubic(), materialFactory, rng(), TAN_HALF_FOV, idle(), WORLD_MODULES (+27 more)
 
 ### Community 12 - "book-stage.js"
 Cohesion: 0.14
@@ -321,24 +327,40 @@ Nodes (10): card(), click(), draw(), esc(), key(), lessonsOf(), load(), score() 
 Cohesion: 0.18
 Nodes (8): byCh, DIR, fs, html, path, range, ROOT, util
 
+### Community 76 - "sims/bio22/ch4.js"
+Cohesion: 0.11
+Nodes (45): arrow(), balanceTab(), advance(), event(), jump(), sync(), bodyPlate(), bodyStep() (+37 more)
+
+### Community 78 - "sims/bio22/ch5.js"
+Cohesion: 0.15
+Nodes (28): answer(), ball(), chart(), corpus(), curve(), daysTab(), go(), redraw() (+20 more)
+
+### Community 79 - "sims/bio22/ch6.js"
+Cohesion: 0.17
+Nodes (24): body(), cell(), curveTab(), alt(), draw(), finish(), intro(), start() (+16 more)
+
+### Community 80 - "models/bio22/ch5.js"
+Cohesion: 0.18
+Nodes (3): flagellum(), rig(), smallSperm()
+
 ## Knowledge Gaps
 - **2 isolated node(s):** `npx`, `@upstash/context7-mcp`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 330 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 387 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `initStage()` connect `initStage` to `book-stage.js`, `poke`, `goLeaf`, `drawLeftPage`, `frame`, `redrawPages`, `tap`, `startClosing`, `canvasTex`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `initStage()` (e.g. with `onVisibility()` and `resize()`) actually correct?**
   _`initStage()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `npx`, `@upstash/context7-mcp` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `sims/bio22/ch2.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08022598870056497 - nodes in this community are weakly interconnected._
-- **Why does `disposeModel()` connect `poke` to `bio21/kit.js`, `initStage`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+- **Why does `دليل المجسمات ثلاثية الأبعاد (3D Models)` connect `bio21/kit.js` to `poke`?**
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Are the 13 inferred relationships involving `bind()` (e.g. with `boot()` and `next()`) actually correct?**
   _`bind()` has 13 INFERRED edges - model-reasoned connections that need verification._
 - **Should `shell.js` be split into smaller, more focused modules?**

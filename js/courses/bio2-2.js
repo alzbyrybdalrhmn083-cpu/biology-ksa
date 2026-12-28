@@ -66,7 +66,9 @@
         ch3: "data/bio2-2/bank/ch3.json",
         ch4: "data/bio2-2/bank/ch4.json",
         ch5: "data/bio2-2/bank/ch5.json",
-        ch6: "data/bio2-2/bank/ch6.json"
+        ch6: "data/bio2-2/bank/ch6.json",
+        ch7: "data/bio2-2/bank/ch7.json",
+        ch8: "data/bio2-2/bank/ch8.json"
       }
     },
 
@@ -75,9 +77,9 @@
       ch1: { motif: 6, world: 21, caption: "Skeletal and Muscular Systems" },
       ch2: { motif: 2, world: 22, caption: "Nervous System" },
       ch3: { motif: 4, world: 23, caption: "Circulatory, Respiratory, and Excretory Systems" },
-      ch4: { motif: 7, world: 6, caption: "Digestive and Endocrine Systems" },
-      ch5: { motif: 6, world: 6, caption: "Human Reproduction and Development" },
-      ch6: { motif: 3, world: 3, caption: "Immune System" },
+      ch4: { motif: 7, world: 24, caption: "Digestive and Endocrine Systems" },
+      ch5: { motif: 6, world: 25, caption: "Human Reproduction and Development" },
+      ch6: { motif: 3, world: 26, caption: "Immune System" },
       ch7: { motif: 4, world: 1, caption: "Cellular Reproduction" },
       ch8: { motif: 1, world: 1, caption: "Sexual Reproduction and Genetics" },
       ch9: { motif: 2, world: 1, caption: "Complex Inheritance and Human Heredity" },
