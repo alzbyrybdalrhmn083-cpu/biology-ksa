@@ -330,7 +330,7 @@
     "قيم مطبوعة مشكوك فيها لم تدرج: ص 104 (إنتاج الجسم للفيتامينات)، ص 112 (نسبة السكري 2 وعمر الإصابة بالسكري 1)",
     "ص 104: ألوان الهرم الغذائي غير مكتوبة في النص للأزرق والأحمر، فاعتمد الترتيب المعروف لهذا الهرم"
    ],
-   "preview": ""
+   "preview": "https://144ffa81-biology-ksa.ahyaa-ksa.workers.dev"
   },
   "ch5": {
    "title": "التكاثر والنمو في الإنسان",
@@ -398,7 +398,7 @@
     "عبارات مطبوعة مشكوك فيها لم تدرج: ص 134 (الجسم الأصفر)، ص 138 (المضادات الحيوية بدل الأجسام المضادة)، ص 143 (توقيت فحص خملات الكوريون)",
     "ص 134: منحنيات الهرمونات كيفية (الشكل غير موجود في النص) وموسومة «رسم توضيحي»"
    ],
-   "preview": ""
+   "preview": "https://144ffa81-biology-ksa.ahyaa-ksa.workers.dev"
   },
   "ch6": {
    "title": "جهاز المناعة",
@@ -457,29 +457,70 @@
    "changes": [
     "ص 160: موعد التعرض الثاني في المنحنى (الأسبوع 6) اختيار توضيحي"
    ],
-   "preview": ""
+   "preview": "https://144ffa81-biology-ksa.ahyaa-ksa.workers.dev"
   },
   "ch7": {
    "title": "التكاثر الخلوي",
    "status": {
     "content": "done",
     "bank": "done",
-    "models": "todo",
-    "labs": "todo",
-    "background": "todo",
-    "gate": "todo"
+    "models": "done",
+    "labs": "done",
+    "background": "done",
+    "gate": "done"
    },
    "workers": {
     "content": "sonnet",
-    "bank": "sonnet"
+    "bank": "sonnet",
+    "models": "opus",
+    "labs": "opus",
+    "background": "opus"
    },
    "pages": {
     "7-1": 3,
     "7-2": 3,
     "7-3": 3
    },
-   "models": {},
-   "labs": [],
+   "models": {
+    "b22_7_1": {
+     "high": [
+      113292,
+      16
+     ],
+     "low": [
+      52472,
+      16
+     ]
+    },
+    "b22_7_2": {
+     "high": [
+      89808,
+      19
+     ],
+     "low": [
+      29208,
+      19
+     ]
+    },
+    "b22_7_3": {
+     "high": [
+      102304,
+      28
+     ],
+     "low": [
+      46760,
+      28
+     ]
+    }
+   },
+   "labs": [
+    "7-1: حاسبة النسبة",
+    "7-1: سباق الوصول",
+    "7-3: إشارات",
+    "7-3: فحص",
+    "7-3: سرطان",
+    "7-3: موت مبرمج"
+   ],
    "tests": {},
    "pending": [],
    "reviewMarkers": [
@@ -509,22 +550,61 @@
    "status": {
     "content": "done",
     "bank": "done",
-    "models": "todo",
-    "labs": "todo",
-    "background": "todo",
-    "gate": "todo"
+    "models": "done",
+    "labs": "done",
+    "background": "done",
+    "gate": "done"
    },
    "workers": {
     "content": "sonnet",
-    "bank": "sonnet"
+    "bank": "sonnet",
+    "models": "opus",
+    "labs": "opus",
+    "background": "opus"
    },
    "pages": {
     "8-1": 3,
     "8-2": 3,
     "8-3": 3
    },
-   "models": {},
-   "labs": [],
+   "models": {
+    "b22_8_1": {
+     "high": [
+      67904,
+      10
+     ],
+     "low": [
+      24160,
+      10
+     ]
+    },
+    "b22_8_2": {
+     "high": [
+      30472,
+      6
+     ],
+     "low": [
+      11996,
+      6
+     ]
+    },
+    "b22_8_3": {
+     "high": [
+      34176,
+      7
+     ],
+     "low": [
+      9840,
+      7
+     ]
+    }
+   },
+   "labs": [
+    "8-2: صفة واحدة",
+    "8-2: صفتان",
+    "8-3: العبور والمسافة",
+    "8-3: ارسم الخريطة"
+   ],
    "tests": {},
    "pending": [],
    "reviewMarkers": [
@@ -543,56 +623,101 @@
     "8-3": 10
    },
    "changes": [
-    "ص 212: عددان مختلفان لتجربة مندل (110 و101) لم يدرجا"
+    "ص 212: عددان مختلفان لتجربة مندل (110 و101) لم يدرجا",
+    "ص 218: نسب خريطة الكروموسوم في التجربة بيانات مثال (الكتاب لا يعطي نسبا) وموسومة بذلك"
    ],
    "preview": ""
   },
   "ch9": {
    "title": "الوراثة المعقدة والوراثة البشرية",
    "status": {
-    "content": "todo",
-    "bank": "todo",
+    "content": "done",
+    "bank": "done",
     "models": "todo",
     "labs": "todo",
     "background": "todo",
     "gate": "todo"
    },
-   "workers": {},
-   "pages": {},
+   "workers": {
+    "content": "opus",
+    "bank": "opus"
+   },
+   "pages": {
+    "9-1": 3,
+    "9-2": 3,
+    "9-3": 3
+   },
    "models": {},
    "labs": [],
    "tests": {},
    "pending": [],
-   "reviewMarkers": [],
-   "excludedQuestions": [],
-   "bankCount": {},
+   "reviewMarkers": [
+    "ص 262 س6: صياغة تحتمل قراءتين، والإجابة تذكرهما",
+    "ص 259 س10–12: الكلمات التي تحتها خط غير ظاهرة في النص، ووضعت بين علامتي تنصيص باجتهاد"
+   ],
+   "excludedQuestions": [
+    "ص 258: 5–7",
+    "ص 260: 26",
+    "ص 261: 28 و30 و34–38",
+    "ص 262: 1 و2 و9",
+    "ص 263: 12 و13"
+   ],
+   "bankCount": {
+    "9-1": 7,
+    "9-2": 15,
+    "9-3": 13
+   },
    "changes": [],
    "preview": ""
   },
   "ch10": {
    "title": "الوراثة الجزيئية",
    "status": {
-    "content": "todo",
-    "bank": "todo",
+    "content": "done",
+    "bank": "done",
     "models": "todo",
     "labs": "todo",
     "background": "todo",
     "gate": "todo"
    },
-   "workers": {},
-   "pages": {},
+   "workers": {
+    "content": "opus",
+    "bank": "opus"
+   },
+   "pages": {
+    "10-1": 3,
+    "10-2": 3,
+    "10-3": 3,
+    "10-4": 3
+   },
    "models": {},
    "labs": [],
    "tests": {},
    "pending": [],
-   "reviewMarkers": [],
-   "excludedQuestions": [],
-   "bankCount": {},
-   "changes": [],
+   "reviewMarkers": [
+    "ص 276 (وص 310): الكتاب يذكر أن قطع أوكازاكي تصنع من 3' إلى 5'، والمعروف من 5' إلى 3'؛ أبقيت كما طبعت مع وسم «للمراجعة» في الدرس",
+    "ص 296 س1 و2: الكلمات التي تحتها خط غير ظاهرة في النص"
+   ],
+   "excludedQuestions": [
+    "ص 296: 6 و7 و9",
+    "ص 297: 18",
+    "ص 299: 33 و37 و39 و40 و43",
+    "ص 300: 2 و4",
+    "ص 301: 6"
+   ],
+   "bankCount": {
+    "10-1": 11,
+    "10-2": 9,
+    "10-3": 10,
+    "10-4": 10
+   },
+   "changes": [
+    "ص 309: تعريف المسرد لـ mRNA يتعارض مع ص 278، واعتمد نص ص 278"
+   ],
    "preview": ""
   }
  },
- "updated": "2026-12-28T03:45:12.353Z",
+ "updated": "2026-12-28T07:48:21.424Z",
  "notes": [
   "الإيداع ae944c0 أضاف حزم .whl خطأ وحُذفت في الإيداع التالي؛ تبقى في تاريخ الفرع فقط، والدمج بـ Squash يمنع وصولها إلى main"
  ]

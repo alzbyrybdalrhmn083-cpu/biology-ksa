@@ -13,16 +13,39 @@
           "title": "الأنماط الأساسية لوراثة الإنسان",
           "titleEn": "Basic Patterns of Human Inheritance",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "يمكن توضيح وراثة صفة ما لعدة أجيال بمخطط السلالة.",
             "sourcePage": 232
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تحلل الأنماط الوراثية لتحدد أيها سائد وأيها متنح.",
+              "sourcePage": 232
+            },
+            {
+              "text": "تلخص أمثلة على الاختلالات السائدة والمتنحية.",
+              "sourcePage": 232
+            },
+            {
+              "text": "تنشئ مخطط سلالة لإنسان بناء على معلومات وراثية.",
               "sourcePage": 232
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "حامل الصفة",
+              "termEn": "carrier",
+              "definition": "الفرد الذي يكون غير متماثل الجينات لاختلال وراثي متنح.",
+              "sourcePage": 232,
+              "source": "margin"
+            },
+            {
+              "term": "مخطط السلالة",
+              "termEn": "pedigree",
+              "definition": "شكل يتتبع وراثة صفة معينة خلال عدة أجيال.",
+              "sourcePage": 235,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -32,52 +55,158 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 232
+          "text": "اختلالات وراثية متنحية",
+          "sourcePage": 232,
+          "textEn": "Recessive Genetic Disorders"
         },
         {
           "type": "bullets",
           "sourcePage": 232,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "شرط الظهور:",
+              "text": "أن يكون الفرد متماثل الجينات.",
               "sourcePage": 232
+            },
+            {
+              "lead": "الكابتونيوريا:",
+              "text": "نقص إنزيم يسبب بولا أسود.",
+              "sourcePage": 232
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "title": "أمثلة متنحية",
+          "headers": [
+            "الاختلال",
+            "السبب",
+            "الأثر"
+          ],
+          "rows": [
+            [
+              "التليف الكيسي",
+              "خلل بروتين غشائي",
+              "مخاط كثيف"
+            ],
+            [
+              "المهاق",
+              "نقص الميلانين",
+              "جلد بلا لون"
+            ],
+            [
+              "تاي - ساكس",
+              "غياب إنزيم",
+              "إعاقة عقلية"
+            ],
+            [
+              "الجلاكتوسيميا",
+              "غياب جين الإنزيم",
+              "تضخم الكبد"
+            ]
+          ],
+          "sourcePage": 233
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "اختلالات وراثية سائدة",
+          "sourcePage": 234,
+          "textEn": "Dominant Genetic Disorders"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 235,
+          "items": [
+            {
+              "lead": "هنتنجتون:",
+              "text": "عصبي، تبدأ أعراضه بين 30-50 سنة.",
+              "sourcePage": 235
+            },
+            {
+              "lead": "عدم نمو الغضروف (القماءة):",
+              "text": "أطراف قصيرة، ويولد 75% منهم لأبوين متوسطي الطول.",
+              "sourcePage": 235
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 232
+          "text": "مخطط السلالة وتحليله",
+          "sourcePage": 235,
+          "textEn": "Pedigrees"
+        },
+        {
+          "type": "table",
+          "title": "رموز المخطط",
+          "headers": [
+            "الرمز",
+            "الدلالة",
+            "الرمز",
+            "الدلالة"
+          ],
+          "rows": [
+            [
+              "مربع",
+              "ذكر",
+              "دائرة",
+              "أنثى"
+            ],
+            [
+              "مظلل",
+              "تظهر الصفة",
+              "نصف مظلل",
+              "حامل للصفة"
+            ],
+            [
+              "خط أفقي",
+              "أبوان",
+              "رقم روماني",
+              "الجيل"
+            ]
+          ],
+          "sourcePage": 235
         },
         {
           "type": "bullets",
-          "sourcePage": 232,
+          "sourcePage": 236,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 232
+              "lead": "المتنحية:",
+              "text": "قد ينجب حاملان سليمان طفلا مصابا.",
+              "sourcePage": 236
+            },
+            {
+              "lead": "السائدة:",
+              "text": "يكفي جين سائد واحد، كتعدد الأصابع.",
+              "sourcePage": 236
+            },
+            {
+              "lead": "الطرز الجينية:",
+              "text": "تستنتج من الطرز الشكلية.",
+              "sourcePage": 237
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 232,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 232
+              "text": "تنتج الاختلالات عن جينات سائدة أو متنحية.",
+              "sourcePage": 238
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 232
+              "text": "التليف الكيسي يؤثر في المخاط والعرق.",
+              "sourcePage": 238
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 232
+              "text": "المخطط يدرس أنماط الوراثة ويتوقع الاختلالات.",
+              "sourcePage": 238
             }
-          ]
+          ],
+          "sourcePage": 238
         }
       ]
     },
@@ -90,16 +219,81 @@
           "title": "الأنماط الوراثية المعقدة",
           "titleEn": "Complex Patterns of Inheritance",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "لا تنطبق الأنماط الوراثية التي وصفها مندل على وراثة الصفات المعقدة.",
             "sourcePage": 239
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تميز بين أنماط الوراثة المعقدة المختلفة.",
+              "sourcePage": 239
+            },
+            {
+              "text": "تحلل أنماط الوراثة المرتبطة مع الجنس.",
+              "sourcePage": 239
+            },
+            {
+              "text": "تفسر كيف تؤثر البيئة في الطراز الشكلي لمخلوق حي.",
               "sourcePage": 239
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "السيادة غير التامة",
+              "termEn": "incomplete dominance",
+              "definition": "ينتج طراز شكلي وسطي مختلف يجمع بين صفات الآباء.",
+              "sourcePage": 308,
+              "source": "glossary"
+            },
+            {
+              "term": "السيادة المشتركة",
+              "termEn": "codominance",
+              "definition": "يظهر أثر كلا الجينين عندما يكون الطراز غير متماثل الجينات.",
+              "sourcePage": 240,
+              "source": "margin"
+            },
+            {
+              "term": "الجينات المتعددة المتقابلة",
+              "termEn": "multiple alleles",
+              "definition": "وجود أكثر من جينين متقابلين لصفة معينة.",
+              "sourcePage": 306,
+              "source": "glossary"
+            },
+            {
+              "term": "التفوق الجيني",
+              "termEn": "epistasis",
+              "definition": "يحدث عند وجود جين يخفي صفة جين آخر.",
+              "sourcePage": 305,
+              "source": "glossary"
+            },
+            {
+              "term": "الكروموسوم الجنسي",
+              "termEn": "sex chromosome",
+              "definition": "زوج من الكروموسومات الجنسية يحدد جنس الفرد.",
+              "sourcePage": 310,
+              "source": "glossary"
+            },
+            {
+              "term": "الكروموسوم الجسمي",
+              "termEn": "autosome",
+              "definition": "الكروموسومات التي تحدد الصفات الجسمية.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "الصفة المرتبطة مع الجنس",
+              "termEn": "sex-linked trait",
+              "definition": "تتحكم فيها جينات موجودة على الكروموسوم X.",
+              "sourcePage": 245,
+              "source": "margin"
+            },
+            {
+              "term": "الصفات المتعددة الجينات",
+              "termEn": "polygenic traits",
+              "definition": "تنتج عن التفاعل بين العديد من أزواج الجينات.",
+              "sourcePage": 246,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -109,7 +303,7 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
+          "text": "أنماط السيادة",
           "sourcePage": 239
         },
         {
@@ -117,44 +311,127 @@
           "sourcePage": 239,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "غير التامة:",
+              "text": "شب الليل Rr وردي، وذاتيا 1:2:1.",
               "sourcePage": 239
+            },
+            {
+              "lead": "المشتركة:",
+              "text": "مثل أنيميا الخلايا المنجلية.",
+              "sourcePage": 240
             }
           ]
         },
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 239
+          "text": "الجينات المتعددة والتفوق",
+          "sourcePage": 241
+        },
+        {
+          "type": "table",
+          "title": "فصائل الدم ABO",
+          "headers": [
+            "الفصيلة",
+            "A",
+            "B",
+            "AB",
+            "O"
+          ],
+          "rows": [
+            [
+              "الطراز",
+              "IAIA, IAi",
+              "IBIB, IBi",
+              "IAIB",
+              "ii"
+            ]
+          ],
+          "sourcePage": 241
         },
         {
           "type": "bullets",
-          "sourcePage": 239,
+          "sourcePage": 242,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 239
+              "lead": "فرو الأرانب:",
+              "text": "ترتيب السيادة C, cch, ch, c.",
+              "sourcePage": 242
+            },
+            {
+              "lead": "فرو الكلاب:",
+              "text": "ee أصفر؛ لأن e يخفي أثر B.",
+              "sourcePage": 243
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الجنس والصفات المرتبطة",
+          "sourcePage": 243
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 243,
+          "items": [
+            {
+              "lead": "الجنس:",
+              "text": "XX أنثى و XY ذكر، بنسبة 1:1.",
+              "sourcePage": 243
+            },
+            {
+              "lead": "جسم بار:",
+              "text": "X متوقف عشوائيا في خلايا الأنثى.",
+              "sourcePage": 244
+            },
+            {
+              "lead": "عمى اللونين ونزف الدم:",
+              "text": "متنحيان مرتبطان مع X، وهما أكثر في الذكور لأن لهم X واحدا.",
+              "sourcePage": 245
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "تعدد الجينات والبيئة",
+          "sourcePage": 246
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 246,
+          "items": [
+            {
+              "lead": "منحنى الجرس:",
+              "text": "الصفة المتوسطة أكثر ظهورا.",
+              "sourcePage": 246
+            },
+            {
+              "lead": "البيئة:",
+              "text": "البرد يغمق أطراف القط السيامي.",
+              "sourcePage": 247
             }
           ]
         },
         {
           "type": "keyPoints",
-          "sourcePage": 239,
+          "title": "نقاط مهمة",
           "points": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 239
+              "text": "تحدد X و Y جنس الجنين.",
+              "sourcePage": 248
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 239
+              "text": "تؤثر الجينات والبيئة في الطراز الشكلي.",
+              "sourcePage": 248
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 239
+              "text": "توافق أكبر للتوائم المتطابقة: أثر وراثي.",
+              "sourcePage": 248
             }
-          ]
+          ],
+          "sourcePage": 248
         }
       ]
     },
@@ -167,16 +444,50 @@
           "title": "الكروموسومات ووراثة الإنسان",
           "titleEn": "Chromosomes and Human Heredity",
           "mainIdea": {
-            "text": "قيد الإعداد",
+            "text": "يمكن دراسة الكروموسومات باستخدام المخطط الكروموسومي.",
             "sourcePage": 249
           },
           "objectives": [
             {
-              "text": "قيد الإعداد",
+              "text": "تميز بين ترتيب ونمط مخطط الكروموسومات الطبيعي ومخطط الكروموسومات ذات العدد غير الطبيعي.",
+              "sourcePage": 249
+            },
+            {
+              "text": "تصف دور القطعة الطرفية (التيلومير).",
+              "sourcePage": 249
+            },
+            {
+              "text": "تربط بين أثر عدم الانفصال مع متلازمة داون ومع أعداد الكروموسومات غير الطبيعية الأخرى.",
+              "sourcePage": 249
+            },
+            {
+              "text": "تقوم مزايا وأخطار فحص الأجنة التشخيصي.",
               "sourcePage": 249
             }
           ],
-          "vocabulary": []
+          "vocabulary": [
+            {
+              "term": "المخطط الكروموسومي",
+              "termEn": "karyotype",
+              "definition": "رسم دقيق تترتب فيه الكروموسومات المتماثلة تنازليا.",
+              "sourcePage": 311,
+              "source": "glossary"
+            },
+            {
+              "term": "القطع الطرفية (التيلوميرات)",
+              "termEn": "telomeres",
+              "definition": "طبقة حماية تتكون من DNA، وتوجد على أطراف الكروموسوم.",
+              "sourcePage": 305,
+              "source": "glossary"
+            },
+            {
+              "term": "عدم انفصال الكروموسومات",
+              "termEn": "nondisjunction",
+              "definition": "الانقسام الخلوي الذي تفشل فيه الكروماتيدات الشقيقة في الانفصال بعضها عن بعض.",
+              "sourcePage": 250,
+              "source": "margin"
+            }
+          ]
         },
         {
           "type": "modelSlot",
@@ -186,15 +497,22 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 249
+          "text": "المخطط الكروموسومي",
+          "sourcePage": 249,
+          "textEn": "Karyotype"
         },
         {
           "type": "bullets",
           "sourcePage": 249,
           "items": [
             {
-              "text": "قيد الإعداد",
+              "lead": "التصوير:",
+              "text": "تصبغ الكروموسومات في الطور الاستوائي، وترتب من الأطول إلى الأقصر.",
+              "sourcePage": 249
+            },
+            {
+              "lead": "الإنسان:",
+              "text": "23 زوجا: 22 جسمية، وزوج جنسي.",
               "sourcePage": 249
             }
           ]
@@ -202,36 +520,124 @@
         {
           "type": "heading",
           "level": 1,
-          "text": "قيد الإعداد",
-          "sourcePage": 249
+          "text": "القطع الطرفية (التيلوميرات)",
+          "sourcePage": 250,
+          "textEn": "Telomeres"
         },
         {
           "type": "bullets",
-          "sourcePage": 249,
+          "sourcePage": 250,
           "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 249
+              "lead": "الوظيفة:",
+              "text": "تحمي تركيب الكروموسوم، وقد يكون لها دور في الشيخوخة والسرطان.",
+              "sourcePage": 250
             }
           ]
         },
         {
-          "type": "keyPoints",
-          "sourcePage": 249,
-          "points": [
+          "type": "heading",
+          "level": 1,
+          "text": "عدم الانفصال",
+          "sourcePage": 250,
+          "textEn": "Nondisjunction"
+        },
+        {
+          "type": "bullets",
+          "sourcePage": 250,
+          "items": [
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 249
+              "lead": "السبب:",
+              "text": "عدم انفصالها في المرحلة الأولى أو الثانية من الانقسام المنصف.",
+              "sourcePage": 250
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 249
+              "lead": "الناتج:",
+              "text": "خلية ثلاثية 2n+1، أو أحادية 2n-1.",
+              "sourcePage": 251
             },
             {
-              "text": "قيد الإعداد",
-              "sourcePage": 249
+              "lead": "متلازمة داون:",
+              "text": "ثلاث نسخ من الكروموسوم 21، ويزداد خطرها بتقدم عمر الأم.",
+              "sourcePage": 252
             }
           ]
+        },
+        {
+          "type": "table",
+          "title": "الكروموسومات الجنسية",
+          "headers": [
+            "الطراز",
+            "XO",
+            "XXX",
+            "XXY",
+            "XYY",
+            "OY"
+          ],
+          "rows": [
+            [
+              "الأثر",
+              "تيرنر",
+              "أنثى",
+              "كلينفلتر",
+              "ذكر",
+              "وفاة"
+            ]
+          ],
+          "sourcePage": 252
+        },
+        {
+          "type": "heading",
+          "level": 1,
+          "text": "الفحص الجنيني",
+          "sourcePage": 253,
+          "textEn": "Fetal Testing"
+        },
+        {
+          "type": "table",
+          "title": "فوائد الفحوص وأخطارها",
+          "headers": [
+            "العينة",
+            "تكشف",
+            "الأخطار"
+          ],
+          "rows": [
+            [
+              "السائل الأمنيوني",
+              "التشوهات",
+              "الإجهاض"
+            ],
+            [
+              "خملات الكوريون",
+              "الاختلالات",
+              "تشوه الأطراف"
+            ],
+            [
+              "دم الجنين",
+              "مشكلات الدم",
+              "موت الجنين"
+            ]
+          ],
+          "sourcePage": 253
+        },
+        {
+          "type": "keyPoints",
+          "title": "نقاط مهمة",
+          "points": [
+            {
+              "text": "تنتهي الكروموسومات بقطع طرفية.",
+              "sourcePage": 254
+            },
+            {
+              "text": "عدم الانفصال ينتج عددا غير طبيعي.",
+              "sourcePage": 254
+            },
+            {
+              "text": "متلازمة داون تنتج عن عدم الانفصال.",
+              "sourcePage": 254
+            }
+          ],
+          "sourcePage": 254
         }
       ]
     }
