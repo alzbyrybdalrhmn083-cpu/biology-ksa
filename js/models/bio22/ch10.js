@@ -173,7 +173,7 @@
    * 10-1 المادة الوراثية: DNA (ص 266–273)
    * ================================================================= */
   const AQ = 0.062, TW = 2 * PI / 10.5, SEQ1 = 'CTAGATCGACTGCATGC', NP = 17, LAD = 0.44;
-  const EX1 = { order: [], axis: [0, 1, 0], gap: 0.03, fixed: ['A', 'T', 'G', 'C', 'hbond', 'histone', 'nucleosome', 'fibre', 'chromosome', 'centromere'], out: { strand1: [-1, 0, 0], strand2: [1, 0, 0], sugar: [0, 1, 0], phos: [0, -1, 0] } };
+  const EX1 = { order: [], axis: [0, 1, 0], gap: 0.03, fixed: ['A', 'T', 'G', 'C', 'hbond', 'histone', 'nucleosome', 'fibre', 'chromosome', 'centromere'], out: { strand1: [-1, 0, 0], strand2: [1, 0, 0], sugar: [-1, 0, 0], phos: [1, 0, 0] } };
   D('b22_10_1', {
     name: 'جزيء DNA الحلزوني المزدوج', chapter: 10, lesson: '10-1', sourcePage: 270, explode: EX1,
     alt: 'مجسم لجزيء DNA الحلزوني المزدوج: سلسلتان خارجيتان من السكر والفوسفات ملتفتان إحداهما حول الأخرى باتجاهين متعاكسين، وبينهما أزواج القواعد الملونة، الأدينين مع الثايمين برابطتين هيدروجينيتين والجوانين مع السايتوسين بثلاث، ثم خطوات تبين النيوكليوتيد والسلم المبسوط والتفاف DNA حول الهستونات حتى الكروموسوم.'
@@ -631,7 +631,7 @@
   function sliceGeo(g, i0, i1) { const ix = g.index.array, A = ['position', 'normal', 'color'].map(n => g.attributes[n].array), O = [[], [], []], I = [], M = new Map(); for (let i = i0; i < i1; i++) { let q = M.get(ix[i]); if (q === undefined) { q = O[0].length / 3; M.set(ix[i], q); O.forEach((o, k) => o.push(A[k][ix[i] * 3], A[k][ix[i] * 3 + 1], A[k][ix[i] * 3 + 2])); } I.push(q); } return geom(O[0], O[1], O[2], I); }
   /* قطعة من حلزون ثابت بين الكسرين a وb من طوله */
   function piece(d, a, b, cols) { const cp = LOW ? 2 : 3, one = g => { const nr = g.userData.nr, per = g.index.count / (nr - 1), n = nr - 2 * cp; return sliceGeo(g, (a <= 0 ? 0 : cp + round(a * (n - 1))) * per, (b >= 1 ? nr - 1 : cp + round(b * (n - 1))) * per); }, G = [one(d.a), one(d.b)]; G.forEach(g => cols && tint(g, (C, ao) => C.copy(lin(cols[1])).lerp(lin(cols[0]), ao), (x, y, z, i) => 0.92)); const per = d.bases.index.count / d.N; G.push(sliceGeo(d.bases, round(a * d.N) * per, round(b * d.N) * per)); return U.merge(G); }
-  const EX4 = { order: [], axis: [0, 1, 0], gap: 0.03, fixed: ['regulator', 'promoter', 'operator', 'genes', 'dna', 'mrna', 'activator', 'factors', 'repressor', 'sirna', 'complex', 'normal', 'mutated', 'amino', 'changed', 'uv', 'thymine'], out: { rnap: [0, 1, 0] } };
+  const EX4 = { order: [], axis: [0, 1, 0], gap: 0.03, fixed: ['regulator', 'promoter', 'operator', 'genes', 'dna', 'mrna', 'activator', 'factors', 'repressor', 'sirna', 'complex', 'normal', 'mutated', 'amino', 'changed', 'uv', 'thymine'], out: { rnap: [-1, 0, 0] } };
   D('b22_10_4', {
     name: 'التنظيم الجيني والطفرات', chapter: 10, lesson: '10-4', sourcePage: 283, explode: EX4,
     alt: 'مجسم لقطعة من DNA تمثل المنطقة الفعالة في البكتيريا بأجزائها الملونة: الجين المنظم والمحفز والمشغل والجينات، وعليها إنزيم بلمرة RNA ينسخ mRNA، ثم خطوات تبين عمل المشغل مفتاحا للنسخ، والبروتينات النشطة والمثبطة وتداخل RNA في الخلايا حقيقية النوى، وأنواع الطفرات من استبدال وإضافة وحذف.'
