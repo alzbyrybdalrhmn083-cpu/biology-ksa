@@ -10,5 +10,7 @@ export const WORLDS_BIO22 = {
   25: () => import('./early-embryo.js'),
   26: () => import('./immune-cells.js'),
   27: () => import('./dividing-cells.js'),
-  28: () => import('./chromosomes.js')
+  28: () => import('./chromosomes.js'),
+  29: () => import('./karyotype.js'),
+  30: () => import('./dna-strands.js')
 };

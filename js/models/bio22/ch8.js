@@ -88,9 +88,9 @@
         const g = new THREE.Group(), c = new THREE.Group(), q = new THREE.OctahedronGeometry(0.004, 0); part.add(g); g.add(c);
         let src = null; part.traverse(o => { if (!src && o.isMesh && !o.userData.calloutLine) src = o; });
         const d = new THREE.Mesh(q, src.material); d.visible = false; d.userData.pin = true; c.add(d); K.lab(c, text, [0, 0, 0], [0.001, 0, 0.6]);
-        c.userData.key = part.userData.key; c.userData.mats = []; const e = { g, c, on, at(x, y, z) { g.position.set(x, y, (z || 0) + 0.1); return e; } }; L.push(e); return e;
+        c.userData.key = part.userData.key; c.userData.mats = []; const e = { g, c, on, at(x, y, z) { if (abs(x) > 1.36 && on) { e.far = [x, y, (z || 0) + 0.1]; g.position.set(0, 0, 0); } else { e.far = null; g.position.set(x, y, (z || 0) + 0.1); } return e; } }; L.push(e); return e;
       },
-      tick() { L.forEach(e => { e.c.userData.labelOff = !!(e.on && !e.on()); }); }
+      tick() { L.forEach(e => { const v = !e.on || e.on(); e.c.userData.labelOff = !v; if (e.far) { if (v) e.g.position.set(e.far[0], e.far[1], e.far[2]); else e.g.position.set(0, 0, 0); } }); }
     };
   }
   /* مشاهد تتبادل الموضع نفسه، وهندسة المشهد المؤجلة تبنى عند أول ظهور له */
@@ -162,12 +162,18 @@
     bar([0, 0, 0], [0, 0, PI / 2 - 0.25]); bar([0.1, 0.075, 0.03], [0.45, 0, -0.1]); return tint(nouv(U.merge(G)), duo(0xf5b04a, 0x5e330a), (x, y, z) => 0.5 + 0.5 * sst(-0.05, 0.07, z));
   }
 
+
+  /* قيمة التفكيك الحالية (0 إلى 1): تتبعها العناصر الملحقة بجزء متحرك، وتعمل كذلك عند إيقاف الحركة. tight: تضييق إطار التفكيك */
+  function explodeSync(B, redraw) {
+    const R = B.root, up = R.updateMatrixWorld; let e0 = 0; const ex = () => { const m = S3.state && S3.state.model; return m && m.root === R && m.ex ? m.ex : null; };
+    R.updateMatrixWorld = function (f) { const x = ex(), e = x ? x.value : 0; if (abs(e - e0) > 1e-4) { e0 = e; if (!B.upd) redraw(); } up.call(this, f); };
+    return { get e() { return ease(e0); }, tight(k) { if (e0 > 0.001 && R.userData.focusRadius) R.userData.focusRadius *= mix(1, k, ease(e0)); }, noGuides() { R.children.forEach(o => { if (o.userData.exGuide && o.geometry.drawRange.count) o.geometry.setDrawRange(0, 0); }); } };
+  }
   /* =================================================================
    * 8-1 الانقسام المنصف (ص 200–207)
    * زمن واحد متصل T من 0 (الطور البيني) إلى 9 (النهائي الثاني)، وكل خطوة تشغل جزءا منه.
    * ================================================================= */
-  const EX1 = { order: [], axis: [0, 1, 0], gap: 0.03, fixed: ['green', 'purple', 'plasm', 'fibre', 'equator', 'haploid', 'cross', 'centro'],
-    out: { cell: [1, 0, 0], envelope: [-1, 0, 0], centriole: [0, 1, 0] } };
+  const EX1 = { order: [], axis: [0, 1, 0], gap: 0.09, fixed: ['green', 'purple', 'plasm', 'fibre', 'equator', 'haploid', 'cross', 'centro', 'envelope', 'centriole'], out: { cell: window.innerWidth > window.innerHeight * 1.2 ? [-1, 0, 0] : [0, -1, 0] } };
   D('b22_8_1', {
     name: 'الانقسام المنصف والعبور', chapter: 8, lesson: '8-1', sourcePage: 202, explode: EX1,
     alt: 'مجسم متحرك لخلية ثنائية المجموعة الكروموسومية فيها زوجان من الكروموسومات المتماثلة، الخضراء من أحد الأبوين والأرجوانية من الآخر: يتصالب كل زوج ويتبادل أجزاء بالعبور، ثم ينفصل المتماثلان في المرحلة الأولى والكروماتيدات الشقيقة في المرحلة الثانية، فتنتج أربع خلايا أحادية المجموعة الكروموسومية يختلف بعضها عن بعض.'
@@ -223,22 +229,24 @@
     const L = labels(K, B); let T = 2, step = -1, cut = 1; const W = (a, b) => () => T >= a && T <= b;
     const LB = {
       gr: L.add(gr, 'الكروموسوم الأخضر', () => step < 0 || step === 1), pu: L.add(pu, 'المماثل الأرجواني', () => step < 0 || step === 1), sis: L.add(gr, 'كروماتيدان شقيقان', () => step === 3 || step === 4 || step === 5 || step === 6 || step === 7), sp: L.add(pu, 'كروماتيد', () => step === 8), chr: L.add(gr, 'كروماتين يتكاثف', () => step === 0),
-      ce: L.add(ce, 'السنترومير', () => step !== 0 && step !== 5 && step !== 9), cr: L.add(cr, 'العبور', () => cut > 0.3 && (step < 0 || step === 2)), rec: L.add(gr, 'جزء متبادل', () => step === 2 || step === 9), en: L.add(en, 'الغلاف النووي', () => step < 2 || step === 9),
+      ce: L.add(ce, 'السنترومير', () => step !== 0 && step !== 5 && step !== 9), cr: L.add(cr, 'العبور', () => cut > 0.3 && (step < 0 || step === 2)), rec: L.add(gr, 'جزء متبادل', () => step === 2 || step === 9 || (step < 0 && XE.e > 0.6)), en: L.add(en, 'الغلاف النووي', () => step < 2 || step === 9),
       ct: L.add(ct, 'المريكزات', () => (step >= 3 && step !== 9 && step !== 5) || step === 0), fb: L.add(fb, 'خيوط مغزلية', () => step === 3 || step === 4 || step === 6 || step === 7 || step === 8), eq: L.add(eq, 'خط استواء الخلية', () => step === 3 || step === 7),
       cm: L.add(cm, 'خلية 2n', () => step === 0 || step < 0), cp: L.add(cp, 'تخصر السيتوبلازم', () => step === 5), n1: L.add(ha, 'خلية 1n', () => step === 9), n2: L.add(ha, 'خلية 1n مختلفة وراثيا', () => step === 9)
     };
 
     /* ================= الوضعية عند الزمن T ================= */
     const q1 = new THREE.Quaternion(), Y = V(0, 1, 0), dv = V(0, 0, 0), HID = [0, 0, 0];
-    const POL = [];
+    const POL = [], XE = explodeSync(B, () => pose(T, 0));
+    /* عند التفكيك تخرج الكروموسومات من الخلية ويتباعد المتماثلان وقد فك التصالب، فيظهر الجزء المتبادل على كل كروماتيد */
+    const spread = (s, q, e) => { if (e > 0) { const h = q.h ? 1 : -1; s.c = [s.c[0] + e * (q.i ? 0.2 : -0.2) + e * h * 0.13, s.c[1], s.c[2]]; s.x *= 1 - e; } return s; };
     const pose = (Tn, t) => {
-      T = Tn; const cond = seg(T, 0.12, 0.62), rep = seg(T, 0, 0.3), sway = 0.02 * sin(t * 0.8), kin = [], mid = [];
+      T = Tn; const E9 = XE.e, SPR = step < 0 ? E9 : 0, OF = cm.position, cond = seg(T, 0.12, 0.62), rep = seg(T, 0, 0.3), sway = 0.02 * sin(t * 0.8), kin = [], mid = [];
       /* العبور: ينقطع الكروماتيدان عند الموضع نفسه (pinch) ثم يلتحم كل منهما بجزء الآخر */
       const pin = sst(1.35, 1.5, T) * sst(1.72, 1.56, T), swapped = T > 1.53 ? 1 : 0;
       CH.forEach((q, k) => {
-        const s = at(T, k), sgn = q.s ? 1 : -1, r = q.r, S = k < 4 ? SG : SP, base = [s.c[0] + s.d[0] * sgn * s.w * s.sc * (1 - s.sp), s.c[1] + s.d[1] * sgn * s.w * s.sc * (1 - s.sp), s.c[2] + sway * (q.i ? 1 : -1)];
+        const s = spread(at(T, k), q, SPR), sgn = q.s ? 1 : -1, r = q.r, S = k < 4 ? SG : SP, base = [s.c[0] + s.d[0] * sgn * s.w * s.sc * (1 - s.sp), s.c[1] + s.d[1] * sgn * s.w * s.sc * (1 - s.sp), s.c[2] + sway * (q.i ? 1 : -1)];
         /* شريك التبادل: الكروماتيد المقابل من المتماثل الآخر */
-        let off = null; if (q.x && swapped && s.x > 0.001) { const kp = CH.findIndex(z => z.i === q.i && z.h !== q.h && z.x), p = at(T, kp), sp = CH[kp].s ? 1 : -1; off = [p.c[0] + p.d[0] * sp * p.w - base[0], p.c[1] + p.d[1] * sp * p.w - base[1], 0]; }
+        let off = null; if (q.x && swapped && s.x > 0.001) { const kp = CH.findIndex(z => z.i === q.i && z.h !== q.h && z.x), p = spread(at(T, kp), CH[kp], SPR), sp = CH[kp].s ? 1 : -1; off = [p.c[0] + p.d[0] * sp * p.w - base[0], p.c[1] + p.d[1] * sp * p.w - base[1], 0]; }
         const xs = sst(0.0, 1, s.x), z0 = q.h ? 1 : -1, W2 = [0, 0, 0], long = q.up ? q.b : q.a;
         S.set(k % 4, (x, p) => {
           const y = x * s.sc, ax = abs(x), b = s.bd * sst(0, 0.34, ax), cb = cos(b), sb = sin(b), fl = sgn * s.f * pow(ax / 0.6, 1.4) * s.sc * (1 - s.sp), wv = 0.022 * sin(x * 8 + q.seed) * sst(0.05, 0.3, ax);
@@ -249,7 +257,7 @@
         const cS = cond > 0.4 ? sst(0.4, 0.9, cond) * s.sc : 0; dv.set(s.e[0], s.e[1], s.e[2]); q1.setFromUnitVectors(Y, dv); U.setInst(iC, k, base, q1, cS); kin.push({ p: base, q, s });
         if (q.x && q.h === 0) { const u = q.ux * s.sc; mid[q.i] = [s.c[0] + s.e[0] * u - 0 + (q.h === 0 ? 1 : -1) * 0, s.c[1] + s.e[1] * u, 0.16]; const p2 = at(T, CH.findIndex(z => z.i === q.i && z.h === 1)); mid[q.i][0] = (s.c[0] + p2.c[0]) / 2 + s.e[0] * u; mid[q.i][1] = (s.c[1] + p2.c[1]) / 2 + s.e[1] * u; }
       }); SG.done(); SP.done();
-      cut = sst(1.15, 1.35, T) * sst(3.35, 3.1, T); [0, 1].forEach(i => U.setInst(iX, i, mid[i], null, cut * (1 + 0.05 * sin(t * 2.4)))); iX.visible = cut > 0.01;
+      cut = sst(1.15, 1.35, T) * sst(3.35, 3.1, T) * (1 - sst(0, 0.4, SPR)); c1.forEach(c => c.a.position.copy(OF)); nE.position.copy(OF); iT.position.copy(OF).multiplyScalar(T > 2.1 ? 0 : 1); [0, 1].forEach(i => U.setInst(iX, i, mid[i], null, cut * (1 + 0.05 * sin(t * 2.4)))); iX.visible = cut > 0.01;
 
       /* الخلية: تستطيل ثم تتخصر رأسيا في المرحلة الأولى وأفقيا في الثانية */
       const R1 = 1.32, d1 = T < 3 ? 0 : T < 4 ? mix(0, 0.34, seg(T, 3, 4)) : mix(0.34, 0.88, seg(T, 4, 5)), r1 = T < 3 ? R1 : T < 4 ? mix(R1, 1.17, seg(T, 3, 4)) : mix(1.17, 0.86, seg(T, 4, 4.85)), two2 = T > 7.02;
@@ -277,18 +285,18 @@
       /* مواضع التسميات */
       const G = (k, x) => { const S = k < 4 ? SG : SP, s = S.S[k % 4], i = max(0, s.s.findIndex(v => v - s.q.a >= x)); return [s.P[i * 3], s.P[i * 3 + 1], s.P[i * 3 + 2] + 0.07]; }, put = (l, p) => l.at(p[0], p[1], p[2]);
       put(LB.gr, G(0, 0.5)); put(LB.pu, G(7, 0.25)); put(LB.chr, G(0, 0.1)); put(LB.sis, step >= 5 ? G(1, 0.45) : G(0, -0.4)); put(LB.sp, G(5, 0.3)); put(LB.rec, step === 9 ? G(1, 0.55) : G(1, 0.6)); put(LB.ce, [kin[step === 8 ? 0 : 4].p[0], kin[step === 8 ? 0 : 4].p[1], 0.1]); put(LB.cr, [mid[0][0] - 0.0, mid[0][1] + 0.2, 0.17]);
-      put(LB.en, T < 5 ? [-0.72, -0.62, 0.3] : [0.76, 0.86 + 0.5, 0.1]); if (POL[0]) put(LB.ct, POL[0]); put(LB.fb, s2 ? [0.4, 0.88 + 0.17, 0.1] : [0.32, 0.62, 0.15]); put(LB.eq, s2 ? [0, -1.72, 0.2] : [-1.33, 0, 0.1]);
+      put(LB.en, T < 5 ? [-0.66 + OF.x, -0.56 + OF.y, 0.45] : [0.76, 0.86 + 0.5, 0.1]); if (POL[0]) put(LB.ct, [POL[0][0] + iT.position.x, POL[0][1] + iT.position.y, POL[0][2]]); put(LB.fb, s2 ? [0.4, 0.88 + 0.17, 0.1] : [0.32, 0.62, 0.15]); put(LB.eq, s2 ? [0, -1.72, 0.2] : [-1.33, 0, 0.1]);
       put(LB.cm, [1.0, 0.82, 0.25]); put(LB.cp, [0.3, 0, 0.1]); put(LB.n1, [1.25, 1.25, 0.2]); put(LB.n2, [-1.2, -1.2, 0.2]); L.tick();
     };
 
     /* ================= الخطوات ================= */
     B.root.rotation.set(0.05, 0.1, 0);
-    const fr = framer(B), FROM = [0, 0.3, 1.0, 2, 3, 4, 5, 6, 7, 8], DUR = [2.4, 3.6, 3.6, 3, 3, 3, 3, 2.6, 2.8, 3.2], END = [0.24, 1, 2, 3, 4, 5, 6, 7, 8, 9]; let last = null, t0 = 0;
+    const WIDE1 = window.innerWidth > window.innerHeight * 1.2, fr = framer(B), FROM = [0, 0.3, 1.0, 2, 3, 4, 5, 6, 7, 8], DUR = [2.4, 3.6, 3.6, 3, 3, 3, 3, 2.6, 2.8, 3.2], END = [0.24, 1, 2, 3, 4, 5, 6, 7, 8, 9]; let last = null, t0 = 0;
     const go = i => {
-      step = i; t0 = last === null ? 0 : last; fr.go([i === 2 ? (LOW ? 0.05 : -0.1) : 0, 0, 0], LOW ? [1.5, 1.4, 1.05, 1.4, 1.45, 1.25, 1.25, 1.25, 1.35, 1.45][max(0, i)] : i === 2 ? 1.35 : i > 3 ? 1.92 : 1.72);
+      step = i; t0 = last === null ? 0 : last; fr.go([i === 2 ? (LOW ? 0.05 : -0.1) : 0, 0, 0], LOW ? [1.5, 1.4, 1.05, 1.4, 1.45, 1.25, 1.25, 1.25, 1.35, 1.45][max(0, i)] : i === 2 ? 1.44 : i > 3 ? 1.92 : 1.72);
       if (!B.upd || last === null) pose(i < 0 ? 2 : END[i], 0);
     };
-    K.idle(B, t => { last = t; const e = t - t0; if (step < 0) pose(2, t); else { const k = cl((e - 0.35) / DUR[step], 0, 1); pose(mix(FROM[step], END[step], step === 0 ? k : k), t); } fr.tick(t); });
+    K.idle(B, t => { last = t; const e = t - t0; if (step < 0) pose(2, t); else { const k = cl((e - 0.35) / DUR[step], 0, 1); pose(mix(FROM[step], END[step], k), t); } fr.tick(t); XE.tight(WIDE1 ? 0.68 : 0.6); });
     const ALL = ['green', 'purple', 'centro', 'cell', 'plasm', 'centriole'];
     K.views(B, {
       xray: ['cell', 'plasm', 'envelope', 'haploid'],
@@ -316,17 +324,22 @@
     w: [[[-0.5, 0.55], [-0.24, -0.1], [0, 0.42], [0.24, -0.1], [0.5, 0.55]]], v: [[[-0.36, 0.55], [0, -0.1], [0.36, 0.55]]] };
   function glyph(K, ch, h, r) {
     const G = []; GLY[ch].forEach(l => { const sharp = 'YyAvw'.indexOf(ch) >= 0 && l.length > 2 && !(ch === 'y'); const p = []; l.forEach((q, i) => { p.push([q[0] * h, q[1] * h, 0]); if (sharp && i && i < l.length - 1) p.push([q[0] * h + 0.001, q[1] * h - 0.001, 0]); });
-      const c = sharp ? new THREE.CatmullRomCurve3(p.map(q => K.V3(q[0], q[1], 0)), false, 'catmullrom', 0.02) : curve(p); G.push(nouv(new THREE.TubeGeometry(c, LOW ? 8 : 14, r, LOW ? 5 : 8))); [p[0], p[p.length - 1]].forEach(q => G.push(nouv(U.moved(new THREE.SphereGeometry(r, 6, 5), q)))); });
+      const c = sharp ? new THREE.CatmullRomCurve3(p.map(q => K.V3(q[0], q[1], 0)), false, 'catmullrom', 0.02) : curve(p); G.push(nouv(new THREE.TubeGeometry(c, LOW ? 5 : 9, r, LOW ? 5 : 7))); [p[0], p[p.length - 1]].forEach(q => G.push(nouv(U.moved(new THREE.SphereGeometry(r, 6, 5), q)))); });
     return U.merge(G);
   }
   const imesh = (K, g, geo, m, n) => { const im = K.inst(g, geo, m, Array.from({ length: n }, () => ({ p: [0, 0, 0], s: 0.6 }))); im.frustumCulled = false; for (let i = 0; i < n; i++) U.setInst(im, i, [0, 0, 0], null, 1e-4); return im; };
-  /* عدد النسخ المرسومة فعلا (بلا المتلاشية) */
-  const trim = im => { const a = im.instanceMatrix.array; let n = 0; for (let i = 0; i < im.instanceMatrix.count; i++) if (hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]) > 2e-3) n = i + 1; im.count = max(1, n); im.visible = n > 0; };
+  /* ترص النسخ الظاهرة في أول المصفوفة ولا ترسم المتلاشية */
+  const trim = im => { const a = im.instanceMatrix.array; let n = 0; for (let i = 0; i < im.instanceMatrix.count; i++) if (hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]) > 2e-3) { if (n < i) a.copyWithin(n * 16, i * 16, i * 16 + 16); n++; } im.count = max(1, n); im.visible = n > 0; };
   /* كرة خلية: قاع داكن من الداخل يرى من الأمام فقط، وغشاء زجاجي */
   function ball() { const a = lin(0x3d7098), b = lin(0x0c2036); return tint(nouv(new THREE.SphereGeometry(1, LOW ? 24 : 44, LOW ? 16 : 30)), (C, ao, x, y, z) => C.copy(b).lerp(a, 0.35 + 0.5 * (0.5 + 0.5 * noise(x * 1.7, y * 1.7, z * 1.7)))); }
   const cellPair = (K, g, n) => { const m = vcm(K, 0x1c3248, { r: 0.62 }); m.side = THREE.BackSide; const a = imesh(K, g, ball(), m, n), b = imesh(K, g, nouv(new THREE.SphereGeometry(1, LOW ? 24 : 44, LOW ? 16 : 30)), glass(K, 0x8fcdf5, { k: [0, 1.15], ei: 0.02 }), n); b.renderOrder = 6; b.userData.noOcclude = true; return { set(i, p, s) { U.setInst(a, i, p, null, s); U.setInst(b, i, p, null, s); }, trim() { trim(a); trim(b); } }; };
   /* محور الكروموسوم المفرد عند البعد y (يطابق chromo بكروماتيد واحد) */
   const ROD = { a: 0.42, b: 0.6, r: 0.1, bend: 0.06, seed: 2 }, rodX = y => { const u = y / (y < 0 ? ROD.a : ROD.b); return ROD.bend * u * u + 0.05 * sin(y * 5 + ROD.seed) * abs(u); };
+  /* بطاقة الجين: قرص مدور الحافة بلون الجين عليه حرفه بارزا بلون داكن؛ مركزه نقطة الأصل ونصف قطره r */
+  const INK = 0x1c1530, coin = (K, ch, r, c) => {
+    const m = LOW ? 18 : 28, P = [[0, -0.2], [0.72, -0.2], [0.93, -0.13], [1, 0], [0.95, 0.12], [0.86, 0.19], [0.79, 0.17], [0.4, 0.17], [0, 0.17]].reverse().map(q => new THREE.Vector2(max(q[0] * r, 1e-4), -q[1] * r)), g = new THREE.LatheGeometry(P, m); g.computeVertexNormals();
+    const low = 'yavw'.indexOf(ch) >= 0, h = r * (ch === 'y' ? 1.16 : low ? 1.4 : 1.08), y0 = ch === 'y' ? 0.02 : low ? 0.225 : 0.45; return U.merge([tint(nouv(U.moved(g, null, [-PI / 2, 0, 0])), duo(c[0], c[1]), (x, y, z) => 0.72 + 0.28 * sst(-0.1 * r, 0.16 * r, z)), tint(U.moved(glyph(K, ch, h, r * 0.15), [0, -y0 * h, r * 0.17], null, [1, 1, 0.7]), C => C.copy(lin(INK)))]);
+  };
   /* حلقة الجين: حزام مدور ملتصق بالكروموسوم */
   const band = (K, r, h, c) => { const P = []; for (let i = 0; i <= 10; i++) { const t = i / 10 * PI; P.push(new THREE.Vector2(r * (0.8 + 0.4 * pow(sin(t), 0.45)), -cos(t) * h)); } const g = new THREE.LatheGeometry(P, LOW ? 14 : 24); g.computeVertexNormals(); return tint(nouv(g), duo(c[0], c[1]), (x, y) => 0.62 + 0.38 * (1 - pow(abs(y / h), 3))); };
 
@@ -337,17 +350,34 @@
   /* بذرة بازلاء مفتوحة من الأمام: غلاف وفلقتان وتجويف تظهر فيه خلية مكبرة */
   const peaF = (x, y, z) => hypot(x, y * 1.03, z * 1.04) - 1 + 0.018 * sin(x * 3 + 1) * sin(y * 4 + z * 2);
   function peaOpen(p) {
-    const TM = new THREE.Color(), co = lin(p.c[0]), cd = lin(p.c[1]), fl = lin(p.f), fd = lin(p.fd), rim = lin(p.rim), dk = lin(0x3a2410), hol = (x, y, z) => hypot(x, y, z - 0.55) - 0.82;
-    return net((x, y, z) => { const d = peaF(x, y, z); if (d > 0.2) return d; const g = 0.05 * exp(-pow(x / 0.035, 2)) * sst(0.0, 0.2, -d) * (abs(y) > 0.6 ? 1 : 0); return smax(d + g, -hol(x, y, z), 0.08); }, [-1.08, -1.08, -1.08], [1.08, 1.08, 1.0], 0.07, (C, ao, x, y, z) => {
-      const d = -peaF(x, y, z), q = cl(0.1 + ao, 0, 1), n = 0.5 + 0.5 * noise(x * 1.6, y * 1.6, z * 1.6);
-      { C.copy(cd).lerp(co, cl(0.12 + 0.82 * q - 0.12 * n, 0, 1)); const h = hypot((x + 0.86) * 0.8, (y - 0.32) / 0.2, (z - 0.3) / 0.11); C.lerp(dk, 0.8 * sst(1.15, 0.75, h)); const u = sst(0.012, 0.07, d); if (u > 0) { TM.copy(fd).lerp(fl, cl(0.3 + 0.55 * q + 0.2 * n, 0, 1)).lerp(rim, 0.6 * sst(0.16, 0.06, d)); C.lerp(TM, u); } }
-    }, 0.2, 1.25);
+    const co = lin(p.c[0]), cd = lin(p.c[1]), fl = lin(p.f), fd = lin(p.fd), rim = lin(p.rim), hil = lin(0x7a5426), C = new THREE.Color(), Q = [], n1 = LOW ? 15 : 26, n2 = LOW ? 9 : 15, Z = 0.42, ro = sqrt(1 - Z * Z), T0 = Math.acos(-Z);
+    /* المقطع [نصف القطر، z، المنطقة، الإضاءة]: غلاف خارجي ثم حافة مدورة لسمك الغلاف ثم وجه الفلقتين ثم جدار التجويف */
+    for (let i = 0; i < n1; i++) { const t = T0 * i / n1; Q.push([sin(t), -cos(t), 0, 1]); }
+    for (let i = 0; i <= 6; i++) { const f = i / 6 * PI, h = 0.027, k = 1 - h + h * cos(f); Q.push([ro * k - Z * h * sin(f), Z * k + ro * h * sin(f), i < 1 ? 0 : 1, 1]); }
+    [[0.862, 0.372, 0.1], [0.852, 0.366, 0.25], [0.843, 0.384, 0.7], [0.826, 0.4, 0.95], [0.8, 0.407, 1], [0.77, 0.405, 1], [0.745, 0.392, 0.95], [0.729, 0.368, 0.85]].forEach(q => Q.push([q[0], q[1], 2, q[2]]));
+    for (let i = 0; i <= n2; i++) { const t = mix(1.42, 0, i / n2); Q.push([0.722 * sin(t), 0.45 - 0.722 * cos(t), 3, 0.25 + 0.55 * pow(sin(t), 2)]); }
+    const A = []; for (let i = 0, m = LOW ? 40 : 72; i <= m; i++) A.push(i / m * 2 * PI); [PI / 2, 1.5 * PI].forEach(c => { for (let i = -3; i <= 3; i++) if (i) A.push(c + i * 0.017); }); A.sort((x, y) => x - y);
+    const P = [], N = [], K0 = [], I = [], m = A.length;
+    Q.forEach((q, i) => {
+      const u = Q[max(0, i - 1)], v = Q[min(Q.length - 1, i + 1)]; let nr = v[1] - u[1], nz = u[0] - v[0]; const l = hypot(nr, nz) || 1; nr /= l; nz /= l; if (i === 0) { nr = 0; nz = -1; } if (i === Q.length - 1) { nr = 0; nz = 1; }
+      A.forEach(a => {
+        const c = cos(a), s = sin(a), x = q[0] * c, y = q[0] * s, z = q[1], w = 1 + 0.016 * sin(x * 3 + 1) * sin(y * 4 + z * 2), g = q[2] >= 2 ? exp(-pow(x / 0.02, 2)) * sst(0.45, 0.66, abs(y)) : 0;
+        P.push(x * w, y * w * 0.975, z * w - 0.03 * g * (q[2] === 2 ? 1 : 0)); N.push(nr * c, nr * s, nz);
+        const n = 0.5 + 0.5 * noise(x * 1.3, y * 1.3, z * 1.3);
+        if (q[2] === 0) { C.copy(cd).lerp(co, cl(0.86 + 0.12 * n - 0.16 * sst(0.2, -0.9, z), 0, 1)); C.lerp(hil, 0.6 * sst(1.2, 0.7, hypot((y + 0.1) / 0.24, (x + 0.78) / 0.12)) * (z < 0 ? 1 : 0)); }
+        else if (q[2] === 1) C.copy(co).lerp(rim, 0.75);
+        else C.copy(fd).lerp(fl, cl(q[3] - 0.08 * n, 0, 1)).lerp(fd, 0.75 * g);
+        K0.push(C.r, C.g, C.b);
+      });
+    });
+    for (let i = 0; i < Q.length - 1; i++) for (let j = 0; j < m - 1; j++) { const v = i * m + j, w = v + m; I.push(v, v + 1, w, w, v + 1, w + 1); }
+    return geom(P, N, K0, I);
   }
   /* بذرة كاملة: مستديرة ملساء أو مجعدة بتجاعيد غير منتظمة */
   function peaWhole(p, wr) {
     const co = lin(p.c[0]), cd = lin(p.c[1]), dk = lin(0x3a2410);
     const W = (x, y, z) => { const u = x + 0.3 * sin(y * 2.3 + z * 1.7), v = y + 0.32 * sin(z * 2.1 + x * 1.3), w = z + 0.3 * sin(x * 2.6 + y * 1.1); return pow(abs(sin(u * 3.1 + 1.3 * sin(v * 2.4))), 0.55) * 0.55 + pow(abs(sin(v * 3.6 + 1.5 * sin(w * 2.7) + 1)), 0.6) * 0.45; };
-    return net((x, y, z) => { const d = peaF(x, y, z); if (!wr || d > 0.3) return d; return d + 0.02 + 0.2 * (1 - W(x, y, z)); }, [-1.1, -1.1, -1.1], [1.1, 1.1, 1.1], wr ? 0.1 : 0.16, (C, ao, x, y, z) => { const n = 0.5 + 0.5 * noise(x * 1.6, y * 1.6, z * 1.6), k = wr ? pow(cl(ao, 0, 1), 1.3) * (0.35 + 0.65 * W(x, y, z)) : cl(ao, 0, 1); C.copy(cd).lerp(co, cl(0.14 + 0.86 * k - 0.1 * n, 0, 1)); C.lerp(dk, 0.75 * sst(1.2, 0.7, hypot((y - 0.75) / 0.12, (x - 0.1) / 0.26, (z - 0.65) / 0.3))); }, wr ? 0.16 : 0.2, wr ? 1.35 : 1.25);
+    return net((x, y, z) => { const d = peaF(x, y, z); if (!wr || d > 0.3) return d; return d + 0.02 + 0.2 * (1 - W(x, y, z)); }, [-1.1, -1.1, -1.1], [1.1, 1.1, 1.1], wr ? 0.1 : 0.16, (C, ao, x, y, z) => { const n = 0.5 + 0.5 * noise(x * 1.6, y * 1.6, z * 1.6), k = wr ? pow(cl(ao, 0, 1), 1.3) * (0.35 + 0.65 * W(x, y, z)) : cl(ao, 0, 1); C.copy(cd).lerp(co, cl(0.14 + 0.86 * k - 0.1 * n, 0, 1)); C.lerp(dk, 0.45 * sst(1.2, 0.6, hypot((y - 0.8) / 0.1, (x - 0.1) / 0.22, (z - 0.55) / 0.3))); }, wr ? 0.16 : 0.2, wr ? 1.35 : 1.25);
   }
   /* قرن مفتوح: نصفه الخلفي قشرة سميكة، مع كأس وعنق وطرف منحن */
   const PODY = x => 0.12 * sin((x + 1.7) * 0.92) - 0.06, PODW = x => 0.4 * pow(max(0, 1 - pow(abs(x / 1.74), 4.2)), 0.62) + 0.012;
@@ -363,7 +393,8 @@
     return geom(P, null, C0, I);
   }
 
-  const EX2 = { order: [], axis: [0, 1, 0], gap: 0.03, fixed: ['cells', 'gamete', 'zygote', 'chrom', 'square', 'green', 'wrinkled', 'pod', 'plant', 'flower', 'stem'], out: { yellow: [0, -1, 0], domY: [-1, 0, 0], recy: [1, 0, 0] } };
+  const WIDE = window.innerWidth > window.innerHeight * 1.2;
+  const EX2 = { order: [], axis: [0, 1, 0], gap: 0.09, fixed: ['cells', 'gamete', 'zygote', 'chrom', 'square', 'green', 'wrinkled', 'pod', 'plant', 'flower', 'stem', 'domY', 'recy'], out: { yellow: WIDE ? [-1, 0, 0] : [0, -1, 0] } };
   D('b22_8_2', {
     name: 'الجينات المتقابلة وتجربة مندل', chapter: 8, lesson: '8-2', sourcePage: 211, explode: EX2,
     alt: 'بذرة بازلاء صفراء من الجيل الأول مفتوحة تظهر فيها خلية مكبرة وزوج من الكروموسومات يحمل أحدهما الجين Y والآخر الجين y، ثم خطوات تجربة مندل: نبات البازلاء، وبذور جيل الآباء، وانفصال الجينات المتقابلة في الأمشاج، والإخصاب، والجيل الأول، ثم الجيل الثاني في مربع بانيت وفي قرن مفتوح بنسبة 3 إلى 1، وبذور التلقيح الثنائي. الأحجام غير متناسبة.'
@@ -380,7 +411,7 @@
     const iY = imesh(K, sc.add(ye, GE), peaOpen(PY), mY(), 4), iG = imesh(K, sc.add(gn, GE), peaOpen(PG), mG(), 2);
     const nCl = cellPair(K, sc.add(cl0, GE), 7), nGa = cellPair(K, sc.add(ga, GE), 8), nZy = cellPair(K, sc.add(zy, GE), 1);
     const VIO = [0x7f6df2, 0x231a72], rod = chromo(Object.assign({ one: true, c: VIO, n: LOW ? 30 : 60, m: LOW ? 8 : 14 }, ROD)), iK = imesh(K, sc.add(kr, GE), rod, vcm(K, 0x3a2f8c, { r: 0.36 }), 16);
-    const al = (g, ch, c) => { const y = 0.33, b = U.moved(band(K, ROD.r, 0.07, c), [rodX(y), y, 0]), t = tint(U.moved(glyph(K, ch, 0.2, 0.03), [rodX(y) + 0.27, y - 0.08, 0.06]), C => C.copy(lin(c[2]))); return imesh(K, g, U.merge([b, t]), vcm(K, c[1], { r: 0.3 }), 8); };
+    const al = (g, ch, c) => { const y = 0.33, b = U.moved(band(K, ROD.r, 0.07, c), [rodX(y), y, 0]), t = U.moved(coin(K, ch, 0.155, c), [rodX(y) + 0.245, y, 0.02]); return imesh(K, g, U.merge([b, t]), vcm(K, c[1], { r: 0.3 }), 8); };
     const iA = [al(sc.add(dY, GE), 'Y', [0xffc51f, 0x9a5c00, 0xffd84a]), al(sc.add(ry, GE), 'y', [0x4fd044, 0x126018, 0x7dee6a])];
     const line = tint(nouv(U.moved(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), null, null)), C => C.copy(lin(0xe9d9a0))), iL = imesh(K, sc.add(sq, GE), line, vcm(K, 0x8a7a40, { r: 0.5 }), 6);
     const COLX = [-0.12, 1.0], ROWY = [0.12, -1.02], HX = -1.12, HY = 1.16;
@@ -388,19 +419,19 @@
     let T = 3; const LST = [];
     const put = (n, type, p, s, rz) => { U.setInst(iK, n, p, [0, 0, rz || 0], s); LST.push([type, p, s, rz || 0]); };
     /* زوج الكروموسومات داخل خلية عند p بحجم s: الأيسر 0 والأيمن 1 */
-    const slot = (p, s, i) => [p[0] + (i ? 0.14 : -0.34) * s, p[1] - 0.07 * s, (p[2] || 0) + 0.45 * s], ONE = (p, s) => [p[0] - 0.12 * s, p[1] - 0.05 * s, (p[2] || 0) + 0.1 * s], l3 = (a, b, u) => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2] || 0, b[2] || 0, u)];
+    const slot = (p, s, i) => [p[0] + (i ? 0.17 : -0.4) * s, p[1] - 0.07 * s, (p[2] || 0) + 0.45 * s], ONE = (p, s) => [p[0] - 0.12 * s, p[1] - 0.05 * s, (p[2] || 0) + 0.1 * s], l3 = (a, b, u) => [mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2] || 0, b[2] || 0, u)];
     const genPose = (Tn, t) => {
       T = Tn; const a = seg(T, 0, 1), b = seg(T, 1, 2), c = seg(T, 2, 3), d = seg(T, 3, 4), e = seg(T, 4, 5), bob = i => 0.015 * sin(t * 0.9 + i * 2.1); LST.length = 0;
-      const PA = [0, mix(0.8, 1.3, a), 0], PB = [0, mix(-0.8, -1.3, a), 0], sP = mix(0.76, 0.26, a) * (1 - b), RK = 0.82;
+      const PA = WIDE ? [mix(-1.12, -1.78, a), 0, 0] : [0, mix(0.8, 1.28, a), 0], PB = [-PA[0], -PA[1], 0], S0 = WIDE ? 1.06 : 0.76, sP = mix(S0, WIDE ? 0.5 : 0.3, a) * (1 - b), RK = 0.82;
       const FP = l3([0, 0, 0], [0.44, -0.45, 0], d), sF = (T > 2 ? mix(0.5, 1.28, c) : 0) * mix(1, 0.62, d) * (1 - e);
       const pea = (im, i, p, s) => U.setInst(im, i, p, [0, 0.04 * sin(t * 0.6 + i), 0.05 * sin(t * 0.5 + i)], max(s, 1e-4));
       pea(iY, 0, T > 2 ? FP : PA, T > 2 ? sF : sP); pea(iG, 0, PB, sP);
       const lens = (i, p, s) => nCl.set(i, [p[0], p[1], (p[2] || 0) + 0.45 * s], max(0.69 * s, 1e-4)); lens(0, PA, sP); lens(1, PB, sP); lens(2, FP, sF * sst(0.05, 0.4, c));
       /* أمشاج الآباء: لكل مشيج جين واحد */
-      const GP = [[-0.56, 0.5, 0], [0.56, 0.5, 0], [-0.56, -0.5, 0], [0.56, -0.5, 0]], rG = 0.45, Z = [0, 0, 0];
+      const GP = WIDE ? [[-0.6, 0.58, 0], [-0.6, -0.58, 0], [0.6, 0.58, 0], [0.6, -0.58, 0]] : [[-0.56, 0.5, 0], [0.56, 0.5, 0], [-0.56, -0.5, 0], [0.56, -0.5, 0]], rG = WIDE ? 0.55 : 0.47, Z = [0, 0, 0];
       GP.forEach((g, i) => {
-        const src = i < 2 ? PA : PB, side = i % 2, used = side === 0, ty = i < 2 ? 0 : 1, g2 = used ? l3([g[0], g[1] + bob(i), 0], [0, (i < 2 ? 0.3 : -0.3) * (1 - b), 0], b) : [g[0], g[1] + bob(i), 0], show = sst(0.25, 0.9, a) * (used ? 1 - sst(0.55, 0.95, b) : 1 - sst(0, 0.5, b));
-        nGa.set(i, g2, max(rG * show, 1e-4)); let p = l3(slot(src, sP || 0.01, side), ONE(g2, rG * 1.5), a), s = mix(RK * 0.76, 0.56, a);
+        const src = i < 2 ? PA : PB, side = i % 2, used = side === 0, ty = i < 2 ? 0 : 1, g2 = used ? l3([g[0], g[1] + bob(i), 0], [WIDE ? (i < 2 ? -0.3 : 0.3) * (1 - b) : 0, WIDE ? 0 : (i < 2 ? 0.3 : -0.3) * (1 - b), 0], b) : [g[0], g[1] + bob(i), 0], show = sst(0.25, 0.9, a) * (used ? 1 - sst(0.55, 0.95, b) : 1 - sst(0, 0.5, b));
+        nGa.set(i, g2, max(rG * show, 1e-4)); let p = l3(slot(src, sP || 0.01, side), ONE(g2, rG * 1.5), a), s = mix(RK * S0, WIDE ? 0.68 : 0.58, a);
         if (used) { p = l3(p, slot(Z, 0.72, ty), b); s = mix(s, 0.66, b); p = l3(p, slot(FP, T > 2 ? sF : 0.72, ty), c); s = mix(s, RK * (T > 3 ? sF : 1.28), c); s *= T > 4 ? 1 - e : 1; } else s *= 1 - sst(0, 0.5, b);
         put(i, ty, p, max(s, 1e-4));
       });
@@ -473,9 +504,14 @@
     const hd = () => step < 0 && now('gen');
     const add = (p, tx, on, x, y, z) => L.add(p, tx, on).at(x, y, z);
     add(ye, 'بذرة صفراء هجينة Yy', () => hd() || step === 3, -0.95, -0.72, 0.4); add(dY, 'جين سائد Y', () => hd() || step === 3, -0.42, 0.28, 0.72); add(ry, 'جين متنح y', () => hd() || step === 3, 0.2, 0.28, 0.72); add(kr, 'زوج كروموسومات', () => hd() || step === 3, 0.24, -0.35, 0.7); add(cl0, 'خلية مكبرة', hd, 0.55, 0.62, 0.8);
-    add(ye, 'بذور صفراء YY', IN(1), -0.62, 0.95, 0.35); add(gn, 'بذور خضراء yy', IN(1), -0.62, -0.95, 0.35); add(dY, 'الجين Y', IN(1), 0.2, 0.9, 0.5); add(ry, 'الجين y', IN(1), 0.2, -0.68, 0.5);
-    add(ga, 'أمشاج تحمل Y', IN(2), 0.9, 0.65, 0.2); add(ga, 'أمشاج تحمل y', IN(2), 0.9, -0.65, 0.2); add(ye, 'النبات YY', IN(2), 0.2, 1.35, 0.2); add(gn, 'النبات yy', IN(2), 0.2, -1.35, 0.2);
-    add(ga, 'أمشاج ذكرية', IN(4, 5), COLX[1] + 0.2, HY + 0.2, 0.2); add(ga, 'أمشاج أنثوية', IN(4, 5), HX - 0.2, ROWY[1] - 0.2, 0.2); add(ye, 'Yy من الجيل الأول', IN(4), 0.95, -0.75, 0.4);
+    if (WIDE) {
+      add(ye, 'بذور صفراء YY', IN(1), -1.75, -0.72, 0.45); add(gn, 'بذور خضراء yy', IN(1), 1.75, -0.72, 0.45);
+      add(ga, 'أمشاج تحمل Y', IN(2), -0.75, 1.02, 0.25); add(ga, 'أمشاج تحمل y', IN(2), 0.75, 1.02, 0.25); add(ye, 'النبات YY', IN(2), -1.88, -0.34, 0.2); add(gn, 'النبات yy', IN(2), 1.88, -0.34, 0.2);
+    } else {
+      add(ye, 'بذور صفراء YY', IN(1), -0.62, 0.95 + 0.3, 0.35); add(gn, 'بذور خضراء yy', IN(1), 0.5, -1.25, 0.35); add(dY, 'الجين Y', IN(1), 0.2, 0.97, 0.5); add(ry, 'الجين y', IN(1), 0.2, -0.55, 0.5);
+      add(ga, 'أمشاج تحمل Y', IN(2), 0.9, 0.65, 0.2); add(ga, 'أمشاج تحمل y', IN(2), 0.9, -0.65, 0.2); add(ye, 'النبات YY', IN(2), 0.2, 1.42, 0.2); add(gn, 'النبات yy', IN(2), 0.2, -1.42, 0.2);
+    }
+    add(ga, 'أمشاج ذكرية', IN(4, 5), COLX[1] + 0.2, HY + 0.2, 0.2); add(ga, 'أمشاج أنثوية', IN(4, 5), HX - 0.1, ROWY[1] - 0.14, 0.2); add(ye, 'Yy من الجيل الأول', IN(4), 0.95, -0.75, 0.4);
     add(ye, 'YY', IN(5), COLX[0] - 0.36, ROWY[0] + 0.3, 0.3); add(ye, 'Yy', IN(5), COLX[1] + 0.42, ROWY[0], 0.3); add(ye, 'Yy', IN(5), COLX[0] - 0.36, ROWY[1] + 0.2, 0.3); add(gn, 'yy', IN(5), COLX[1] + 0.42, ROWY[1], 0.3);
     const PS = seeds; add(ye, 'بذور صفراء', () => now('pod'), PS[4].p[0], PS[4].p[1], 0.22); add(gn, 'بذور خضراء', () => now('pod'), PS[6].p[0], PS[6].p[1], 0.22); { const p = tp(-0.9, PODY(-0.9) - 0.36, 0.05); add(po, 'القرن', () => now('pod'), p[0], p[1], p[2]); }
     add(ye, 'صفراء مستديرة 9', () => now('di'), -1.2, 1.2, 0.3); add(gn, 'خضراء مستديرة 3', () => now('di'), 1.3, 1.1, 0.3); add(wk, 'صفراء مجعدة 3', () => now('di'), -1.2, -1.24, 0.3); add(wk, 'خضراء مجعدة 1', () => now('di'), 1.3, -1.24, 0.3);
@@ -485,13 +521,13 @@
     B.root.rotation.set(0.04, 0.12, 0);
     const fr = framer(B), MAP = ['plant', 'gen', 'gen', 'gen', 'gen', 'gen', 'pod', 'di'], FROM = [0, 0, 0, 1, 3, 4], END = [0, 0, 1, 3, 4, 5], DUR = [1, 1, 2.6, 4.6, 2.6, 3], RAD = LOW ? { gen: 1.38, plant: 1.35, pod: 1.35, di: 1.4 } : { gen: 1.8, plant: 1.98, pod: 1.9, di: 1.8 }; let last = null, t0 = 0;
     const run = (t, e, still) => { const s = sc.now; if (s === 'gen') genPose(step < 0 ? 3 : still ? END[step] : mix(FROM[step], END[step], cl((e - 0.35) / DUR[step], 0, 1)), t); else if (s === 'pod') podPose(t, still ? 9 : e); else if (s === 'di') diPose(t, still ? 9 : e); else plantPose(t); L.tick(); };
-    const go = (i, k) => { step = i; t0 = last === null ? 0 : last; sc.set(MAP[i] || (k && k !== 'all' && sc.of(k)) || 'gen'); const s = sc.now; fr.go([LOW && s === 'gen' && i >= 4 ? 0.05 : 0, 0, 0], i < 0 && s === 'gen' ? (LOW ? 1.25 : 1.55) : RAD[s]); run(0, 9, !B.upd || last === null || true); };
-    K.idle(B, t => { last = t; run(t, t - t0, false); fr.tick(t); });
+    const go = (i, k) => { step = i; t0 = last === null ? 0 : last; sc.set(MAP[i] || (k && k !== 'all' && sc.of(k)) || 'gen'); const s = sc.now; fr.go([LOW && s === 'gen' && i >= 4 ? 0.05 : 0, 0, 0], s === 'gen' ? (WIDE ? { 1: 1.5, 2: 1.42, 3: 1.5, 4: 1.74, 5: 1.76 }[i] || 1.5 : { 1: 1.32, 2: 1.32, 3: 1.18, 4: 1.36, 5: 1.38 }[i] || 1.2) : RAD[s]); run(0, 9, !B.upd || last === null || true); };
+    K.idle(B, t => { last = t; run(t, t - t0, false); fr.tick(t); XE.tight(WIDE ? 0.62 : 0.64); }); const XE = explodeSync(B, () => 0);
     B.root.userData.onActive8 = k => { if (step < 0) go(-1, k); };
     const GEN = ['yellow', 'green', 'domY', 'recy', 'chrom', 'cells', 'gamete', 'zygote'];
     K.views(B, {
       xray: ['yellow', 'green', 'cells', 'pod'],
-      cutaway: { parts: ['yellow', 'green', 'cells'], normal: [0, 0, -1], point: [0, 0, 0.5] },
+      cutaway: { parts: ['cells'], normal: [0, 0, -1], point: [0, 0, 0.72] },
       steps: [
         { caption: 'اختار مندل نبات البازلاء لسهولة زراعته ونموه، وتمكن من تلقيحه خلطيا بنقل المشيج الذكري (حبة لقاح) من زهرة نبات إلى زهرة نبات آخر.', sourcePage: 208, parts: ['plant', 'flower', 'stem', 'pod'] },
         { caption: 'جيل الآباء P: نباتات نقية، صفراء البذور طرازها الجيني YY، وخضراء البذور طرازها الجيني yy.', sourcePage: 210, parts: GEN },
@@ -536,33 +572,33 @@
     const RC = 0.138, AL = 0.55, BL = 0.95, XA = 0.74, XB = 0.32, UX = 0.53, cA = [0xffc21f, 0x8a5200], ca = [0xfff0c4, 0xa88a50], cB = [0x22c3f0, 0x08506e], cb = [0xd2f3ff, 0x5a90a8];
     const bd = (a, b) => [{ at: XA, w: 0.062, c: a }, { at: XB, w: 0.062, c: b }], CH = []; [0, 1].forEach(h => [0, 1].forEach(s => { const x = h ? s === 0 : s === 1; CH.push({ h, s, x, a: AL, b: BL, r: RC, c: [h ? PUR : GRN, h ? GRN : PUR], ux: x ? UX : undefined, up: true, pitch: 0.8, bands: h ? bd(ca, cb) : bd(cA, cB), bandsX: h ? bd(x ? cA : ca, cb) : bd(x ? ca : cA, cB), seed: 1.3 + h * 2.1 + s * 3.7 }); }));
     const SA = strands(CH.slice(0, 2), { box: [0.6, 1.0, 0.2], n: LOW ? 76 : 170, m: LOW ? 11 : 20 }), SB = strands(CH.slice(2), { box: [0.6, 1.0, 0.2], n: LOW ? 76 : 170, m: LOW ? 11 : 20 }), gl = sc.add(ge, LK);
-    K.add(sc.add(hA, LK), SA.geo, vcm(K, 0x1c6a44, { r: 0.36 })).frustumCulled = false; K.add(sc.add(hB, LK), SB.geo, vcm(K, 0x4c2a8c, { r: 0.36 })).frustumCulled = false;
-    const GL = [['A', 0xffd052], ['B', 0x5fd8fa], ['a', 0xfff0c4], ['b', 0xd2f3ff]].map(q => imesh(K, gl, tint(glyph(K, q[0], 0.18, 0.028), C => C.copy(lin(q[1]))), vcm(K, 0x5a5030, { r: 0.35 }), 2));
+    const gA = sc.add(hA, LK), gB = sc.add(hB, LK); K.add(gA, SA.geo, vcm(K, 0x1c6a44, { r: 0.36 })).frustumCulled = false; K.add(gB, SB.geo, vcm(K, 0x4c2a8c, { r: 0.36 })).frustumCulled = false;
+    const GL = [['A', cA], ['B', cB], ['a', ca], ['b', cb]].map(q => imesh(K, gl, coin(K, q[0], 0.165, q[1]), vcm(K, 0x3a3428, { r: 0.35 }), 2));
     const beads = imesh(K, gl, tint(nouv(new THREE.SphereGeometry(1, LOW ? 9 : 16, LOW ? 7 : 12)), (C, ao, x, y) => C.setScalar(0.75 + 0.25 * y)), vcm(K, 0x3a3428, { r: 0.35 }), 8); { const a = new Float32Array(24); beads.instanceColor = new THREE.InstancedBufferAttribute(a, 3); }
     const halo = () => tint(nouv(new THREE.TorusGeometry(0.27, 0.014, LOW ? 6 : 8, LOW ? 28 : 48)), C => C.copy(lin(GOLD))), iX = imesh(K, sc.add(cr, LK), halo(), vcm(K, 0xffb52e, { r: 0.4 }), 1); iX.userData.noOcclude = true;
-    const nG = cellPair(K, sc.add(ga, LK), 4); let TX = 0, TU = 0;
+    const nG = cellPair(K, sc.add(ga, LK), 4); let TX = 0, TU = 0, TS = 0; const KX = 0.3;
     /* x: تقدم العبور، u: انفصال المتماثلين، v: انفصال الشقيقين إلى أربعة أمشاج */
     const linkPose = (x, u, v, t) => {
-      TX = x; TU = v; const pin = sst(0.25, 0.45, x) * sst(0.8, 0.55, x), swap = x > 0.5, sw = 0.012 * sin(t * 0.8), n = [0, 0, 0, 0];
+      TX = x; TU = v; TS = u; const pin = sst(0.25, 0.45, x) * sst(0.8, 0.55, x), swap = x > 0.5, sw = 0.012 * sin(t * 0.8), n = [0, 0, 0, 0];
       const base = q => { const sg = q.h ? 1 : -1, ss = q.s ? 1 : -1, P0 = [sg * 0.335 + ss * 0.142, -0.18, 0], P1 = [sg * 0.74 + ss * 0.142 * 0.82, -0.14, 0], P2 = [sg * 0.76 - 0.12, (q.s === (q.h ? 1 : 0) ? 0.78 : -0.78) - 0.1, 0.05]; return [0, 1, 2].map(i => mix(mix(P0[i], P1[i], u), P2[i], v)); }, s = mix(mix(1, 0.86, u), 0.5, v);
       CH.forEach((q, k) => {
         const p0 = base(q), ss = q.s ? 1 : -1; let off = null, z0 = q.h ? 1 : -1; if (q.x && swap && u < 0.999) { const p1 = base(CH[q.h ? 1 : 2]); off = [p1[0] - p0[0], p1[1] - p0[1]]; } const kx = 1 - sst(0, 1, u);
         const ax = (y, p) => { const a = abs(y); p[0] = p0[0] + ss * 0.07 * pow(a / 0.9, 1.5) * s * (1 - v) * (q.x && x > 0 ? 1 - 0.6 * sst(0, 0.3, x) : 1) * (u > 0 ? 1 : 0.6) + 0.02 * s * sin(y * 6 + q.seed); p[1] = p0[1] + y * s; p[2] = p0[2] + sw * (q.h ? 1 : -1) + 0.02 * s * sin(y * 5 + q.seed * 2); if (off) { const w = sst(-0.15, 0.15, y - UX) * kx, m = 4 * w * (1 - w); p[0] += off[0] * w; p[1] += off[1] * w; p[2] += z0 * m * RC * 1.05; } };
         (k < 2 ? SA : SB).set(k % 2, ax, y => s * (q.x ? 1 - 0.97 * pin * exp(-pow((y - UX) / 0.06, 2)) : 1), q.x && swap ? 1 : 0);
         /* الحروف: خارج الزوج في البداية، وعلى يمين كل كروماتيد في الأمشاج */
-        const inner = q.x, sh = inner ? sst(0.5, 1, v) : 1, big = mix(mix(1, 0.95, u), 0.72, v), tA = q.x && swap ? 1 - q.h : q.h, P = [0, 0, 0]; [[XA, tA ? 2 : 0], [XB, q.h ? 3 : 1]].forEach(g => { ax(g[0], P); const sd = q.h ? 1 : -1, ox = mix(sd * 0.36, 0.23, sst(0, 1, v)); U.setInst(beads, k * 2 + (g[0] === XB ? 1 : 0), P, null, [RC * 0.62 * s, 0.062 * s, RC * 0.62 * s]); lin([cA, cB, ca, cb][g[1]][0]).toArray(beads.instanceColor.array, (k * 2 + (g[0] === XB ? 1 : 0)) * 3); U.setInst(GL[g[1]], n[g[1]]++, [P[0] + ox, P[1] - 0.09 * big, 0.12], null, max(1e-4, big * sh)); });
+        const inner = q.x, sh = inner ? sst(0.5, 1, v) : 1, big = mix(mix(1, 0.92, u), 0.64, v), tA = q.x && swap ? 1 - q.h : q.h, P = [0, 0, 0]; [[XA, tA ? 2 : 0], [XB, q.h ? 3 : 1]].forEach(g => { ax(g[0], P); const sd = q.h ? 1 : -1, ox = mix(sd * 0.285 * mix(1, 0.92, u), 0.165, sst(0, 1, v)), X = hB.position.x * (q.h ? KX : -KX); P[0] += X; U.setInst(beads, k * 2 + (g[0] === XB ? 1 : 0), P, null, [RC * 0.62 * s, 0.062 * s, RC * 0.62 * s]); lin([cA, cB, ca, cb][g[1]][0]).toArray(beads.instanceColor.array, (k * 2 + (g[0] === XB ? 1 : 0)) * 3); U.setInst(GL[g[1]], n[g[1]]++, [P[0] + ox, P[1], P[2] + 0.02], null, max(1e-4, big * sh)); });
         nG.set(k, [p0[0] + 0.12 * v, p0[1] + 0.1 * v, 0], max(1e-4, 0.7 * sst(0.25, 1, v)));
-      }); SA.done(); SB.done(); beads.instanceColor.needsUpdate = true; nG.trim(); GL.forEach(trim);
+      }); gA.position.x = hA.position.x * (KX - 1); gB.position.x = hB.position.x * (KX - 1); SA.done(); SB.done(); beads.instanceColor.needsUpdate = true; nG.trim(); GL.forEach(trim);
       U.setInst(iX, 0, [0, -0.18 + UX, 0.2], null, max(1e-4, sst(0.12, 0.3, x) * (1 - sst(0, 0.2, u)) * (1 + 0.05 * sin(t * 2.4)))); trim(iX);
     };
 
     /* ---- الجينات القريبة والبعيدة: كروموسومان متماثلان عليهما y وw وv ---- */
     const LY = 1.2, LW = 0.92, LV = -0.42, XR = 0.155, XC = -0.95, body = (c, sd) => chromo({ one: true, a: 0.42, b: 2.28, r: XR, c, seed: sd, pitch: 0.8, n: LOW ? 110 : 230, m: LOW ? 11 : 20 }), axX = (y, sd) => { const x = y - XC, w = x / (x < 0 ? 0.42 : 2.28); return 0.05 * sin(x * 5 + sd) * abs(w); };
     const LOC = [['y', LY, [0xffd21f, 0x8a5a00], 0xffe05a], ['w', LW, [0xf6f8ff, 0x7886a8], 0xffffff], ['v', LV, [0xff5a3c, 0x7a1206], 0xff9478]];
-    const lociGeo = (sd, x0) => defer(() => U.merge(LOC.map(q => U.moved(band(K, XR, 0.075, q[2]), [x0 + axX(q[1], sd), q[1], 0])))), glyGeo = (x, h) => defer(() => U.merge(LOC.map(q => tint(U.moved(glyph(K, q[0], h || 0.2, 0.03), [x, q[1] + (q[0] === 'y' ? 0.0 : -0.1), 0.05]), C => C.copy(lin(q[3])))))), mL = () => vcm(K, 0x6a5a30, { r: 0.3 });
+    const lociGeo = (sd, x0) => defer(() => U.merge(LOC.map(q => U.moved(band(K, XR, 0.075, q[2]), [x0 + axX(q[1], sd), q[1], 0])))), glyGeo = x => defer(() => U.merge(LOC.map(q => U.moved(coin(K, q[0], 0.138, q[2]), [x, q[1], 0.03])))), mL = () => vcm(K, 0x6a5a30, { r: 0.3 });
     const gfA = sc.add(hA, FQ), gfB = sc.add(hB, FQ), gfl = sc.add(lo, FQ), gfx = sc.add(cr, FQ), X1 = -0.62, X2 = -0.16;
     K.add(gfA, defer(() => U.moved(body(GRN, 1.4), [X1, XC, 0])), vcm(K, 0x1c6a44, { r: 0.36 })); K.add(gfB, defer(() => U.moved(body(PUR, 3.1), [X2, XC, 0])), vcm(K, 0x4c2a8c, { r: 0.36 }));
-    K.add(gfl, lociGeo(1.4, X1), mL()); K.add(gfl, lociGeo(3.1, X2), mL()); K.add(gfl, glyGeo(X1 - 0.42), mL());
+    K.add(gfl, lociGeo(1.4, X1), mL()); K.add(gfl, lociGeo(3.1, X2), mL()); K.add(gfl, glyGeo(X1 - 0.285), mL());
     /* قوسا المسافتين، وخرزة لكل عبور تتجمع بجانب مسافتها */
     const YN = (LY + LW) / 2, YF = (LW + LV) / 2, brk = (y0, y1) => tint(nouv(U.tubeGeo(K, [[0.12, y1, 0], [0.2, y1 - 0.02, 0], [0.22, (y0 + y1) / 2, 0], [0.2, y0 + 0.02, 0], [0.12, y0, 0]], 0.014, null, 24, 6)), C => C.copy(lin(0xffe28a)));
     K.add(gfx, defer(() => U.merge([brk(LW + 0.02, LY - 0.02), brk(LV + 0.02, LW - 0.06)])), vcm(K, 0x8a7030)); const bead = defer(() => tint(net((x, y, z) => min(hypot(hypot(x, y) - 0.6, z) - 0.24, 9), [-1, -1, -0.4], [1, 1, 0.4], 0.16, duo(0xffb52e, 0x8a4a00), 0.3, 1.3), duo(0xffc040, 0x8a4a00), (x, y, z) => 0.55 + 0.45 * sst(-0.2, 0.2, z)));
@@ -572,7 +608,7 @@
 
     /* ---- خريطة الكروموسوم X وذبابة الفاكهة ---- */
     const X3 = -0.72, SLA = [0x4f86d8, 0x10254f]; K.add(sc.add(mc, MP), defer(() => U.moved(body(SLA, 2.2), [X3, XC, 0])), vcm(K, 0x24427c, { r: 0.36 }));
-    const gml = sc.add(lo, MP); K.add(gml, lociGeo(2.2, X3), mL()); K.add(gml, glyGeo(X3 - 0.42, 0.22), mL());
+    const gml = sc.add(lo, MP); K.add(gml, lociGeo(2.2, X3), mL()); K.add(gml, glyGeo(X3 - 0.285), mL());
     K.add(sc.add(un, MP), defer(() => { const G = [], x = X3 + 0.34, bar = (p, q, r) => G.push(nouv(U.tubeGeo(K, [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 0], q], r, null, 6, 6))); bar([x, LV - 0.1, 0], [x, LY + 0.1, 0], 0.013); const N = 32, h = (LY - LV) / N; for (let i = 0; i <= N; i++) bar([x, LY - i * h, 0], [x + (i % 5 ? 0.07 : 0.14), LY - i * h, 0], i % 5 ? 0.008 : 0.012); return tint(U.merge(G), C => C.copy(lin(0xf0e2b4))); }), vcm(K, 0x8a7c50));
     const gfly = sc.add(fl, MP), flyR = new THREE.Group(); gfly.add(flyR); flyR.position.set(0.8, 0.28, 0.1); flyR.scale.setScalar(1.08);
     K.add(flyR, defer(() => {
@@ -615,26 +651,26 @@
 
     /* ---- التسميات ---- */
     let step = -1; const L = labels(K, B), at = (p, tx, on, x, y, z) => L.add(p, tx, on).at(x, y, z), IN = (...s) => () => s.indexOf(step) >= 0, sn = s => sc.now === s, h0 = () => sn('link') && step <= 0;
-    at(hA, 'كروموسوم', h0, -0.48, -0.55, 0.14); at(hB, 'المماثل له', h0, 0.48, -0.55, 0.14); at(ge, 'جينان مرتبطان A وB', h0, -0.86, 0.35, 0.05); at(ge, 'الجينان a وb', h0, 0.86, 0.35, 0.05);
+    const LX = [[hA, 'كروموسوم', -0.48, -0.55, 0.14], [hB, 'المماثل له', 0.48, -0.55, 0.14], [ge, 'جينان مرتبطان A وB', -0.8, 0.55, 0.0], [ge, 'الجينان a وb', 0.8, 0.55, 0.0]].map(q => [at(q[0], q[1], h0, q[2], q[3], q[4]), q]), shiftLab = () => LX.forEach(l => { const q = l[1], X = hB.position.x, s = q[2] < 0 ? -1 : 1; l[0].at(q[2] + s * X * (q[0] === ge ? KX : KX - 1), q[3], q[4]); });
     at(ga, 'مشيج أبوي AB', () => step === 1 && TU > 0.9, -1.35, 0.85, 0.1); at(ga, 'مشيج أبوي ab', () => step === 1 && TU > 0.9, 1.35, -0.85, 0.1);
-    at(cr, 'العبور', () => step === 2 && TU < 0.1, 0.0, 0.62, 0.2); at(ga, 'تركيب جيني جديد aB', () => step === 2 && TU > 0.9, -1.35, -0.85, 0.1); at(ga, 'تركيب جيني جديد Ab', () => step === 2 && TU > 0.9, 1.35, -0.85, 0.1); at(ga, 'مشيج أبوي', () => step === 2 && TU > 0.9, -1.35, 0.85, 0.1);
-    at(cr, 'عبور نادر بين المتقاربة', () => sn('freq'), 0.48, YN + 0.08, 0.05); at(cr, 'عبور أكثر بين المتباعدة', () => sn('freq'), 1.05, YF, 0.05); at(lo, 'y وw متقاربان', () => sn('freq'), X1 - 0.42, LW, 0.08); at(lo, 'v بعيد عنهما', () => sn('freq'), X1 - 0.42, LV, 0.08);
+    at(cr, 'العبور', () => step === 2 && TX > 0.15 && TS < 0.12, 0.0, 0.62, 0.2); at(ga, 'تركيب جيني جديد aB', () => step === 2 && TU > 0.9, -1.35, -0.85, 0.1); at(ga, 'تركيب جيني جديد Ab', () => step === 2 && TU > 0.9, 1.35, -0.85, 0.1); at(ga, 'مشيج أبوي', () => step === 2 && TU > 0.9, -1.35, 0.85, 0.1);
+    at(cr, 'عبور نادر بين المتقاربة', () => sn('freq'), 0.48, YN + 0.08, 0.05); at(cr, 'عبور أكثر بين المتباعدة', () => sn('freq'), 1.05, YF, 0.05); at(lo, 'y وw متقاربان', () => sn('freq'), X1 - 0.36, LW, 0.08); at(lo, 'v بعيد عنهما', () => sn('freq'), X1 - 0.36, LV, 0.08);
     at(lo, 'لون الجسم الأصفر y', () => sn('map'), X3 - 0.12, LY, 0.17); at(lo, 'لون العين الأبيض w', () => sn('map'), X3 - 0.12, LW, 0.17); at(lo, 'لون العين القرمزي v', () => sn('map'), X3 - 0.12, LV, 0.17); at(mc, 'الكروموسوم X', () => sn('map'), X3, -0.8, 0.14); at(un, 'وحدة الخريطة: عبور 1%', () => sn('map'), X3 + 0.42, 0.05, 0.02); at(fl, 'ذبابة الفاكهة (النوع البري)', () => sn('map'), 0.75, 0.0, 0.3);
     let N5 = 2; at(se, 'مجموعتان (2n)', () => sn('poly') && N5 <= 2.05, -0.5, 0.75, 0.15); at(se, 'ثلاث مجموعات كاملة (3n)', () => step === 5 && N5 > 2.6, 0.55, 0.75, 0.15); at(ce, 'خلية', () => step === 5, 0.95, -0.9, 0.2);
     at(se, 'أربع مجموعات (4n)', IN(6), 0.5, 1.2, 0.15); at(se, 'ست مجموعات (6n)', IN(7), 0.5, 1.2, 0.15); at(se, 'ثماني مجموعات (8n)', IN(8), 0.5, 1.2, 0.15); at(co, 'القهوة', IN(6), 0.05, -1.05, 0.35); at(wh, 'القمح', IN(7), 0.1, -1.0, 0.12); at(be, 'الفراولة', IN(8), 0.3, -1.1, 0.4);
 
     /* ================= الحركة والخطوات ================= */
     B.root.rotation.set(0.04, 0.12, 0);
-    const fr = framer(B), MAP = ['link', 'link', 'link', 'freq', 'map', 'poly', 'poly', 'poly', 'poly'], NN = { 5: 3, 6: 4, 7: 6, 8: 8 }, RAD = LOW ? { link: 1.32, freq: 1.25, map: 1.28, poly: 1.4 } : { link: 1.6, freq: 1.6, map: 1.62, poly: 2.0 }; let last = null, t0 = 0;
+    const fr = framer(B), MAP = ['link', 'link', 'link', 'freq', 'map', 'poly', 'poly', 'poly', 'poly'], NN = { 5: 3, 6: 4, 7: 6, 8: 8 }, RAD = LOW ? { link: 1.32, freq: 1.25, map: 1.28, poly: 1.4 } : { link: 1.72, freq: 1.6, map: 1.62, poly: 2.0 }; let last = null, t0 = 0;
     const run = (t, e) => {
       const s = sc.now;
-      if (s === 'link') { if (step === 1) linkPose(0, seg(e, 0.5, 2.2), seg(e, 2.3, 4.2), t); else if (step === 2) linkPose(cl((e - 0.4) / 2.4, 0, 1), seg(e, 4.0, 5.6), seg(e, 5.7, 7.5), t); else linkPose(0, 0, 0, t); }
+      if (s === 'link') { shiftLab(); if (step === 1) linkPose(0, seg(e, 0.5, 2.2), seg(e, 2.3, 4.2), t); else if (step === 2) linkPose(cl((e - 0.4) / 2.4, 0, 1), seg(e, 4.0, 5.6), seg(e, 5.7, 7.5), t); else linkPose(0, 0, 0, t); }
       else if (s === 'freq') freqPose(t, e); else if (s === 'map') { flyR.rotation.set(-0.12 + 0.03 * sin(t * 0.7), -0.25 + 0.08 * sin(t * 0.5), 0.05 * sin(t * 0.6)); const f = max(0, sin(t * 0.55)) * sin(t * 26) * 0.07; wings.forEach(w => { w.rotation.z = PI + w.userData.s * (0.42 + f); }); }
       else { const i = step >= 5 ? step : 5, n = i === 5 ? 2 + seg(e, 1.3, 2.7) : mix(i === 6 ? 2 : NN[i - 1], NN[i], seg(e, 0.4, 2.2)); N5 = n; polyPose(n, i === 5 ? 0 : i === 6 ? seg(e, 0, 1) : 1, t); [6, 7, 8].forEach(q => { const g = FRU[q], on = q === i; g.visible = on; const z = on ? 1 : 1e-3; if (on) { g.position.set(q === 7 ? 0 : 0, q === 6 ? -1.0 : q === 7 ? -1.0 : -0.92, 0.12); g.rotation.set(q === 8 ? 0.28 : 0.06, 0.18 * sin(t * 0.5), q === 7 ? -0.12 : 0.04 * sin(t * 0.7)); } g.scale.setScalar(z * seg(e, 0.2, 1.1) * (q === 6 ? 0.86 : q === 7 ? 0.98 : 1.0) + 1e-3); g.children.forEach(o => { if (o.isMesh) o.visible = on; }); }); }
       L.tick();
     };
     const go = (i, k) => { step = i; t0 = last === null ? 0 : last; sc.set(MAP[i] || (k && k !== 'all' && sc.of(k)) || 'link'); fr.go([0, i >= 6 ? -0.12 : 0, 0], i <= 0 && sc.now === 'link' ? (LOW ? 1.12 : 1.3) : RAD[sc.now]); run(0, 60); };
-    K.idle(B, t => { last = t; run(t, step < 0 && sc.now !== 'link' ? 60 : t - t0); fr.tick(t); });
+    K.idle(B, t => { last = t; run(t, step < 0 && sc.now !== 'link' ? 60 : t - t0); fr.tick(t); XE.noGuides(); XE.tight(WIDE ? 0.46 : 0.52); }); const XE = explodeSync(B, () => { XE.noGuides(); run(0, 60); });
     B.root.userData.onActive8 = k => { if (step < 0) { go(-1, k); const i = ['coffee', 'wheat', 'berry'].indexOf(k); if (i >= 0) { step = 6 + i; run(0, 60); step = -1; } } };
     const LS = ['homA', 'homB', 'genes'], PS = ['sets', 'cell'];
     K.views(B, {

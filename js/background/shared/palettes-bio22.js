@@ -34,6 +34,14 @@ export const PALETTES_BIO22 = {
   28: {
     dark:  { base0: '#0A0920', base1: '#1A1746', haze: '#9F8CFF', ground: '#141138', glow: '#FF9ED0', caustic: '#E6DEFF' },
     light: { base0: '#F5F4FD', base1: '#EBE9FA', haze: '#5A48B5', ground: '#EBE9F8', glow: '#5A48B5', caustic: '#FFFFFF' }
+  },
+  29: {
+    dark:  { base0: '#0D0D16', base1: '#1D2036', haze: '#FFC36B', ground: '#171A2C', glow: '#FFD58F', caustic: '#FFEBC7' },
+    light: { base0: '#F8F6F1', base1: '#F0ECE4', haze: '#96691C', ground: '#EFEBE3', glow: '#96691C', caustic: '#FFFFFF' }
+  },
+  30: {
+    dark:  { base0: '#03131F', base1: '#07304A', haze: '#5CC8FF', ground: '#06263B', glow: '#7CFFD9', caustic: '#CDEFFF' },
+    light: { base0: '#F0F7FC', base1: '#E3EFF8', haze: '#1E6FA8', ground: '#E4EFF7', glow: '#1E6FA8', caustic: '#FFFFFF' }
   }
 };
 export const GROUND_BIO22 = {
@@ -44,5 +52,7 @@ export const GROUND_BIO22 = {
   25: { relief: 0.4, caustic: 0.05 },
   26: { relief: 0.5, caustic: 0.05 },
   27: { relief: 0.45, caustic: 0.05 },
-  28: { relief: 0.45, caustic: 0.0 }
+  28: { relief: 0.45, caustic: 0.0 },
+  29: { relief: 0.4, caustic: 0.0 },
+  30: { relief: 0.45, caustic: 0.1 }
 };

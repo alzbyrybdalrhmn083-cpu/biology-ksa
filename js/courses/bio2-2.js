@@ -84,8 +84,8 @@
       ch6: { motif: 3, world: 26, caption: "Immune System" },
       ch7: { motif: 4, world: 27, caption: "Cellular Reproduction" },
       ch8: { motif: 1, world: 28, caption: "Sexual Reproduction and Genetics" },
-      ch9: { motif: 2, world: 1, caption: "Complex Inheritance and Human Heredity" },
-      ch10: { motif: 1, world: 1, caption: "Molecular Genetics" },
+      ch9: { motif: 2, world: 29, caption: "Complex Inheritance and Human Heredity" },
+      ch10: { motif: 1, world: 30, caption: "Molecular Genetics" },
       ref: { motif: 6, world: 1, caption: "Student Reference" }
     },
     chapterDefaults: { motif: 1, world: 1, caption: "" },
