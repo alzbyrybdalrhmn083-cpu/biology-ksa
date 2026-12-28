@@ -14,3 +14,4 @@
 | 8 | [d6a2a763-biology-ksa.ahyaa-ksa.workers.dev](https://d6a2a763-biology-ksa.ahyaa-ksa.workers.dev) | [PR 37](https://github.com/alzbyrybdalrhmn083-cpu/biology-ksa/pull/37) (أحدث رابط دائما) | `1e210c2` |
 | 9 | [592baad9-biology-ksa.ahyaa-ksa.workers.dev](https://592baad9-biology-ksa.ahyaa-ksa.workers.dev) | [PR 37](https://github.com/alzbyrybdalrhmn083-cpu/biology-ksa/pull/37) (أحدث رابط دائما) | `a8ca919` |
 | 10 | [592baad9-biology-ksa.ahyaa-ksa.workers.dev](https://592baad9-biology-ksa.ahyaa-ksa.workers.dev) | [PR 37](https://github.com/alzbyrybdalrhmn083-cpu/biology-ksa/pull/37) (أحدث رابط دائما) | `a8ca919` |
+| الكتاب كاملاً (النهائية) | [1d560036-biology-ksa.ahyaa-ksa.workers.dev](https://1d560036-biology-ksa.ahyaa-ksa.workers.dev) | [PR 37](https://github.com/alzbyrybdalrhmn083-cpu/biology-ksa/pull/37) (أحدث رابط دائما) | `f4fe187` |
